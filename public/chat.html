@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游戏聊天 - 云栖小站</title>
+<meta name="description" content="云栖小站服务器在线聊天 — 与其他玩家实时交流。">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+
+body{background:var(--bg);height:100vh;overflow:hidden;display:flex;flex-direction:column;transition:background .4s,color .4s}
+.chat-container{max-width:720px;width:100%;margin:0 auto;padding:16px;flex:1;display:flex;flex-direction:column;height:100vh}
+.chat-header{display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:12px}
+.chat-header h1{font-size:18px;font-weight:700}
+.chat-status{font-size:12px;padding:4px 10px;border-radius:20px;font-weight:500}
+.chat-status.online{background:rgba(52,199,89,0.13);color:#34c759}
+.chat-status.offline{background:rgba(255,69,58,0.10);color:#ff453a}
+.chat-messages{flex:1;overflow-y:auto;min-height:0;padding:12px;background:var(--bg-card);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:var(--radius-sm);box-shadow:var(--shadow);margin-bottom:12px;scroll-behavior:smooth}
+.msg{padding:6px 8px;margin-bottom:4px;border-radius:8px;font-size:14px;line-height:1.5;animation:fadeIn .2s}
+.msg:last-child{margin-bottom:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.msg .time{font-size:11px;color:var(--text-secondary);margin-right:8px}
+.msg .user{font-weight:600;margin-right:6px}
+.msg .user.web{color:#8b5cf6}
+.msg.system{color:var(--text-secondary);font-style:italic;font-size:13px}
+.msg.join{color:#34c759;font-size:13px}
+.msg.leave{color:#ff453a;font-size:13px}
+.msg.death{color:#ff6b35;font-size:13px}
+.msg.advancement{color:gold;font-size:13px}
+.chat-input{display:flex;gap:8px;padding:8px 0}
+.chat-input input{flex:1;padding:10px 14px;border:1px solid var(--glass-border);border-radius:12px;font-size:14px;outline:none;background:var(--bg-card);color:var(--text);transition:border .25s}
+.chat-input input:focus{border-color:var(--accent)}
+.chat-input button{padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:filter .25s}
+.chat-input button:hover{filter:brightness(1.1)}
+.chat-input button:disabled{opacity:.4;cursor:default}
+.login-prompt{text-align:center;padding:24px;color:var(--text-secondary);font-size:14px}
+.login-prompt a{color:var(--accent);text-decoration:none;font-weight:600}
+.login-prompt a:hover{text-decoration:underline}
+.loading-msgs{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text-secondary);font-size:13px}
+.chat-nav{display:flex;gap:8px;margin-bottom:12px}
+.chat-nav a{text-decoration:none;font-size:13px;color:var(--text-secondary);padding:4px 10px;border-radius:8px;transition:all .25s}
+.chat-nav a:hover{background:var(--accent-soft);color:var(--accent)}
+</style>
+<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<script>
+  (function() {
+    var saved = null;
+    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = saved !== null ? saved === 'dark' : prefersDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+<nav>
+  <div class="inner">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
+      云栖小站
+    </a>
+    <div class="right">
+      <div class="links">
+        <a href="/">首页</a>
+        <a href="/community">圈子</a>
+        <a href="/chat">聊天</a>
+        <a href="/map">地图</a>
+        <a href="/commands">命令</a>
+        <a href="/gallery">展示</a>
+        <a href="/rules.html">规则</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/collection.html"><strong>收录</strong></a>
+        <a href="/profile">个人</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<div class="chat-container">
+  <div class="chat-header">
+    <div>
+      <h1>💬 游戏聊天</h1>
+    </div>
+    <div class="chat-status offline" id="status">未连接</div>
+  </div>
+  
+  <div class="chat-messages" id="messages"><div class="loading-msgs">连接聊天服务器中...</div></div>
+  <div class="chat-input" id="inputArea" style="display:none">
+    <input type="text" id="msgInput" placeholder="输入消息..." maxlength="200" disabled>
+    <button id="sendBtn" disabled>发送</button>
+  </div>
+  <div class="login-prompt" id="loginPrompt">
+    <a href="/community">登录社区账号</a> 后即可发言<br>
+    <span style="font-size:12px">未登录也能看聊天</span>
+  </div>
+</div>
+
+<script>
+const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+const wsUrl = wsProto + '//' + location.host + '/ws/chat';
+
+let ws = null;
+let username = null;
+let reconnectTimer = null;
+
+const messagesEl = document.getElementById('messages');
+const statusEl = document.getElementById('status');
+const inputArea = document.getElementById('inputArea');
+const msgInput = document.getElementById('msgInput');
+const sendBtn = document.getElementById('sendBtn');
+const loginPrompt = document.getElementById('loginPrompt');
+
+function setStatus(online) {
+  statusEl.textContent = online ? '🟢 已连接' : '🔴 未连接';
+  statusEl.className = 'chat-status ' + (online ? 'online' : 'offline');
+}
+
+function addMessage(data) {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  
+  if (data.type === 'chat') {
+    div.innerHTML = `<span class="time">${data.time||''}</span><span class="user${data.web?' web':''}">${escapeHtml(data.user)}</span>${escapeHtml(data.message)}`;
+  } else if (data.type === 'join') {
+    div.className += ' join';
+    div.textContent = `✦ ${data.user} 加入了游戏`;
+  } else if (data.type === 'leave') {
+    div.className += ' leave';
+    div.textContent = `✧ ${data.user} 离开了游戏`;
+  } else if (data.type === 'death') {
+    div.className += ' death';
+    div.textContent = `☠ ${data.message}`;
+  } else if (data.type === 'system') {
+    div.className += ' system';
+    div.textContent = data.message;
+  } else if (data.type === 'advancement') {
+    div.className += ' advancement';
+    div.textContent = `🏆 ${data.user} ${data.message}`;
+  } else if (data.type === 'info') {
+    div.className += ' system';
+    div.textContent = data.message;
+  } else {
+    div.textContent = JSON.stringify(data);
+  }
+  
+  messagesEl.insertBefore(div, messagesEl.firstChild);
+  // Newest at top: keep scroll at top
+  messagesEl.scrollTop = 0;
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function connect() {
+  if (ws) ws.close();
+  
+  try {
+    ws = new WebSocket(wsUrl);
+  } catch(e) {
+    setStatus(false);
+    messagesEl.innerHTML = '<div class="loading-msgs">连接失败，10秒后重试...</div>';
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, 10000);
+    return;
+  }
+  
+  ws.onopen = () => {
+    setStatus(true);
+    if (messagesEl.querySelector('.loading-msgs')) {
+      messagesEl.innerHTML = '';
+    }
+    // Don't show connect message at top; instead show at bottom once history loads
+    messagesEl.insertAdjacentHTML('beforeend', '<div class="msg system" style="display:none">已连接到聊天服务器</div>');
+  };
+  
+  ws.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data);
+      
+      if (data.type === 'history' && Array.isArray(data.messages)) {
+        messagesEl.innerHTML = '';
+        // History is oldest-first; reverse so newest at top
+        for (let i = data.messages.length - 1; i >= 0; i--) addMessage(data.messages[i]);
+        return;
+      }
+      
+      addMessage(data);
+    } catch(e) {}
+  };
+  
+  ws.onclose = () => {
+    setStatus(false);
+    // Show disconnect notice at bottom (will be pushed up by new messages)
+    messagesEl.insertAdjacentHTML('beforeend', '<div class="msg system">连接断开，5秒后重连...</div>');
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, 5000);
+  };
+  
+  ws.onerror = () => {
+    ws.close();
+  };
+}
+
+function sendMessage() {
+  const text = msgInput.value.trim();
+  if (!text || !ws || ws.readyState !== 1 || !username) return;
+  
+  // Block commands from web chat
+  if (text.startsWith('/')) {
+    addMessage({ type: 'system', message: '\u26a0\ufe0f \u4e0d\u5141\u8bb8\u5728\u7f51\u9875\u804a\u5929\u4e2d\u4f7f\u7528\u547d\u4ee4' });
+    msgInput.value = '';
+    return;
+  }
+  
+  ws.send(JSON.stringify({ type: 'send', user: username, message: text }));
+  msgInput.value = '';
+}
+
+// Check login status
+fetch('/api/auth/me')
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok && data.username) {
+      username = data.username;
+      inputArea.style.display = 'flex';
+      msgInput.disabled = false;
+      sendBtn.disabled = false;
+      loginPrompt.innerHTML = `以 <strong>${escapeHtml(username)}</strong> 身份发言 · <a href="/community" style="font-size:12px">退出</a>`;
+      msgInput.placeholder = `作为 ${username} 输入消息...`;
+      
+      msgInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendMessage();
+      });
+      sendBtn.addEventListener('click', sendMessage);
+    } else {
+      inputArea.style.display = 'flex';
+      msgInput.disabled = true;
+      sendBtn.disabled = true;
+      msgInput.placeholder = '请先登录社区账号';
+    }
+  })
+  .catch(() => {});
+
+// Connect WebSocket
+connect();
+</script>
+<script src="/js/app.js"></script>
+<div class="grain-overlay"></div>
+</body>
+</html>

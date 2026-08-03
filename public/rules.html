@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>服务器规则 · 云栖小站</title>
+<meta name="description" content="云栖小站 Minecraft 服务器规则 — 行为准则、禁令和玩家权益保障政策。">
+<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<style>
+body{background:var(--bg)}
+.rules-wrap{max-width:720px;margin:0 auto;padding:32px 22px 60px}
+
+.rules-header{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.rules-header svg{width:20px;height:20px;color:var(--accent)}
+.rules-header h1{font-size:22px;font-weight:700;color:var(--text)}
+
+.rules-intro{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--nav-border)}
+
+.rule-group{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--nav-border)}
+.rule-group:last-of-type{border-bottom:none}
+
+.rule-group h2{
+  font-size:15px;font-weight:600;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;color:var(--text);
+}
+.rule-group h2 svg{width:16px;height:16px;color:var(--accent);opacity:.7;flex-shrink:0}
+
+.rule-group ul{list-style:none;padding:0}
+.rule-group li{
+  font-size:14px;line-height:1.6;color:var(--text-secondary);
+  padding:5px 0 5px 18px;position:relative;
+}
+.rule-group li::before{content:'';position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--text-tertiary);opacity:.4}
+.rule-group li strong{color:var(--text);font-weight:600}
+
+.warn-box{
+  margin:10px 0 0;padding:10px 14px;
+  border-radius:var(--radius-sm);font-size:13px;line-height:1.6;
+  background:rgba(255,69,58,0.05);color:var(--text-secondary);
+}
+.warn-box strong{color:#e04030}
+
+.team-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.team-tag{
+  padding:4px 14px;border-radius:980px;font-size:13px;font-weight:500;
+  background:var(--accent-soft);color:var(--accent);
+}
+
+.footer-note{text-align:center;padding:24px 0 0;color:var(--text-tertiary);font-size:12px}
+
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--text-tertiary);font-size:13px;margin-bottom:20px;transition:color .2s}
+.back-link:hover{color:var(--text)}
+.back-link svg{width:14px;height:14px}
+
+@media(max-width:680px){
+  .rules-wrap{padding:20px 16px 40px}
+  .rules-header h1{font-size:20px}
+  .rule-group h2{font-size:14px}
+}
+</style>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<script>
+  (function() {
+    var saved = null;
+    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = saved !== null ? saved === 'dark' : prefersDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
+      云栖小站
+    </a>
+    <div class="right">
+      <div class="links">
+        <a href="/">首页</a>
+        <a href="/community">圈子</a>
+        <a href="/chat">聊天</a>
+        <a href="/map">地图</a>
+        <a href="/commands">命令</a>
+        <a href="/gallery">展示</a>
+        <a href="/rules.html">规则</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/collection.html"><strong>收录</strong></a>
+        <a href="/profile">个人</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<div class="rules-wrap">
+  <a href="/" class="back-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+    返回首页
+  </a>
+
+  <div class="rules-header">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <h1>服务器规则</h1>
+  </div>
+
+  <p class="rules-intro">欢迎来到云栖小站。本规则旨在维护公平、友善的游戏环境，请各位玩家共同遵守。</p>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>一、账号安全与秩序</h2>
+    <ul>
+      <li><strong>严禁盗取他人账号。</strong></li>
+      <li><strong>严禁使用他人账号。</strong></li>
+      <li><strong>严禁恶意阻止他人正常进入游戏。</strong></li>
+    </ul>
+    <div class="warn-box">⚠️ 上述行为均视为<strong>严重违规</strong>。</div>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>二、游戏行为规范</h2>
+    <ul>
+      <li>禁止蹲点击杀（守尸）。</li>
+      <li><strong>严禁发表侮辱性言论。</strong></li>
+      <li><strong>严禁进行人身攻击。</strong></li>
+      <li><strong>严禁刷屏。</strong></li>
+      <li>交流时请保持友善，玩笑须适度。</li>
+    </ul>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>三、禁止作弊与利用漏洞</h2>
+    <ul>
+      <li><strong>严禁使用作弊客户端。</strong></li>
+      <li><strong>严禁使用飞行、透视、自瞄等外挂模组。</strong></li>
+      <li><strong>严禁利用插件漏洞牟利。</strong></li>
+      <li><strong>严禁利用游戏漏洞牟利。</strong></li>
+    </ul>
+    <div class="warn-box">🛡️ 服务器已部署 Vulcan 反作弊系统，一经核实<strong>直接封禁</strong>。</div>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>四、红石与机器使用规范</h2>
+    <ul>
+      <li>允许建造合理的自动化设施。</li>
+      <li><strong>严禁搭建导致服务器严重卡顿的高频红石装置。</strong></li>
+      <li><strong>严禁搭建无限刷物品装置。</strong></li>
+    </ul>
+    <div class="warn-box">🧹 若机器导致 TPS 骤降，管理人员有权<strong>直接拆除</strong>。</div>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>五、求助与反馈</h2>
+    <ul>
+      <li>如遇问题，请向管理员求助。</li>
+      <li>亦可在玩家群内进行反馈。</li>
+    </ul>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>六、个人信息保护</h2>
+    <ul>
+      <li><strong>严禁利用他人身份信息进行勒索、威胁或其他侵害行为。</strong></li>
+    </ul>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>七、禁止贿赂与要挟管理</h2>
+    <ul>
+      <li><strong>严禁以金钱、物品贿赂管理人员</strong>以获取特殊待遇。</li>
+      <li><strong>严禁以威胁手段要求管理人员</strong>提供物品或特殊待遇。</li>
+    </ul>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c-4 0-8-3-8-8 0-6 8-12 8-12s8 6 8 12c0 5-4 8-8 8z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>管理团队</h2>
+    <div class="team-tags">
+      <span class="team-tag">yq</span>
+      <span class="team-tag">leothecommunist</span>
+      <span class="team-tag">mo_yu</span>
+      <span class="team-tag">kxsl</span>
+    </div>
+  </div>
+
+  <div class="rule-group">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>违规处罚标准</h2>
+    <ul>
+      <li><strong>轻微违规：</strong>警告或踢出游戏。</li>
+      <li><strong>多次违规：</strong>临时封禁（1 分钟至 7 天）。</li>
+      <li><strong>严重违规：</strong>包括作弊、盗号、利用他人身份信息等，<strong>直接永久封禁</strong>。</li>
+    </ul>
+  </div>
+
+  <div class="footer-note">☁️ 云栖小站 · 祝您游戏愉快</div>
+</div>
+
+<script src="/js/app.js"></script>
+<div class="grain-overlay"></div>
+</body>
+</html>

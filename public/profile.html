@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>个人中心 — 云栖小站</title>
+<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileReady" defer></script>
+<style>
+/* ─── 页面布局 ─── */
+.page-profile{max-width:800px;margin:0 auto;padding:32px 24px 64px}
+.page-title{font-size:20px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.page-desc{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
+
+/* ─── 未登录提示 ─── */
+.guest-box{text-align:center;padding:60px 24px}
+.guest-box svg{width:40px;height:40px;color:var(--text-tertiary);margin-bottom:12px;opacity:.5}
+.guest-box h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.guest-box p{font-size:14px;color:var(--text-secondary);margin-bottom:20px}
+
+/* ─── 用户信息头 ─── */
+.profile-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:20px 24px}
+.profile-avatar{
+  width:56px;height:56px;border-radius:50%;flex-shrink:0;
+  background:var(--accent-soft);display:flex;
+  align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;color:var(--accent);
+  user-select:none;border:2px solid var(--border-light);
+}
+.profile-info{flex:1;min-width:0}
+.profile-name{font-size:20px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profile-name .mc-badge{font-size:11px;padding:2px 8px;border-radius:2em;background:var(--success-soft);color:var(--success);font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.profile-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:6px;font-size:13px;color:var(--text-tertiary)}
+.profile-meta span{display:flex;align-items:center;gap:4px}
+.profile-meta svg{width:14px;height:14px}
+
+/* ─── 统计卡片网格 ─── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+@media(max-width:540px){.stats-grid{grid-template-columns:1fr}}
+
+.stat-card{
+  padding:16px;border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;align-items:center;gap:12px;
+  background:var(--bg-card);transition:box-shadow var(--transition),transform var(--transition);
+}
+.stat-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.stat-icon{
+  width:36px;height:36px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+}
+.stat-icon.blue{background:rgba(9,105,218,0.10);color:var(--accent)}
+.stat-icon.green{background:rgba(26,127,55,0.10);color:var(--success)}
+.stat-icon.red{background:rgba(207,34,46,0.10);color:var(--danger)}
+.stat-icon.purple{background:rgba(130,80,223,0.10);color:#8250df}
+.stat-icon.orange{background:rgba(191,115,31,0.10);color:#bf730f}
+.stat-icon.teal{background:rgba(27,158,140,0.10);color:#1b9e8c}
+.stat-body{flex:1;min-width:0}
+.stat-value{font-size:18px;font-weight:600;color:var(--text);line-height:1.2}
+.stat-label{font-size:12px;color:var(--text-tertiary);margin-top:1px}
+
+/* ─── 关联游戏按钮 ─── */
+.link-section{margin-top:16px}
+.link-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border:1px dashed var(--border);border-radius:var(--radius);
+  background:var(--bg);color:var(--text-secondary);font-size:13px;
+  cursor:pointer;transition:all var(--transition);font-family:inherit;
+}
+.link-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.link-btn.linked{border-style:solid;border-color:var(--success);color:var(--success);cursor:default}
+.link-btn.linked:hover{background:var(--success-soft)}
+
+/* ─── 登录弹窗 ─── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal-box{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:28px 24px;width:100%;max-width:360px;
+  text-align:center;transform:scale(.95);transition:transform .25s;position:relative;
+}
+.modal-overlay.show .modal-box{transform:scale(1)}
+.modal-close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;color:var(--text-tertiary);cursor:pointer;line-height:1;padding:4px}
+.modal-close:hover{color:var(--text)}
+.modal-tabs{display:flex;gap:0;margin-bottom:18px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.modal-tab{flex:1;padding:8px 0;font-size:13px;font-weight:500;cursor:pointer;background:var(--bg);color:var(--text-secondary);border:none;transition:all var(--transition);font-family:inherit}
+.modal-tab.active{background:var(--accent);color:#fff}
+.modal-box h2{font-size:17px;font-weight:600;margin-bottom:2px}
+.modal-box p{font-size:12px;color:var(--text-secondary);margin-bottom:16px}
+.modal-box input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;background:var(--bg);color:var(--text);margin-bottom:8px;font-family:inherit;transition:border var(--transition)}
+.modal-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.modal-btn{width:100%;padding:9px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;transition:filter var(--transition);font-family:inherit}
+.modal-btn:hover{filter:brightness(1.08)}
+.modal-err{color:var(--danger);font-size:12px;margin-bottom:6px;min-height:18px}
+
+/* ─── 无MC数据提示 ─── */
+.empty-mc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 16px;text-align:center;color:var(--text-tertiary)}
+.empty-mc svg{width:28px;height:28px;opacity:.4}
+.empty-mc .hint{font-size:13px}
+
+/* ─── 设备审批 ─── */
+#deviceCard{margin-top:16px}
+#deviceCard .stat-card{margin:0}
+#deviceCard .btn{white-space:nowrap}
+</style>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<script>
+  (function() {
+    var saved = null;
+    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = saved !== null ? saved === 'dark' : prefersDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
+      云栖小站
+    </a>
+    <div class="right">
+      <div class="links">
+        <a href="/">首页</a>
+        <a href="/community">圈子</a>
+        <a href="/chat">聊天</a>
+        <a href="/map">地图</a>
+        <a href="/commands">命令</a>
+        <a href="/gallery">展示</a>
+        <a href="/rules.html">规则</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/collection.html"><strong>收录</strong></a>
+        <a href="/profile">个人</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── 登录弹窗 ─── -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-tab="login">登录</button>
+      <button class="modal-tab" data-tab="register">注册</button>
+    </div>
+    <div id="loginForm">
+      <h2>欢迎回来</h2>
+      <p>登录后查看个人数据</p>
+      <div class="modal-err" id="loginErr"></div>
+      <input id="loginUser" placeholder="用户名" autocomplete="username">
+      <input id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
+      <button class="modal-btn" id="loginBtn">登录</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <h2>创建账号</h2>
+      <p>注册后来圈子留言互动</p>
+      <div class="modal-err" id="registerErr"></div>
+      <input id="registerUser" placeholder="用户名" autocomplete="off">
+      <input id="registerPass" type="password" placeholder="密码" autocomplete="new-password">
+      <input id="registerPass2" type="password" placeholder="确认密码" autocomplete="new-password">
+      <button class="modal-btn" id="registerBtn">注册</button>
+    </div>
+  </div>
+</div>
+
+<div class="page-profile">
+  <div id="profileContent">
+    <div class="loading" id="loadingState">
+      <span class="spinner"></span>加载中...
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── 工具 ───
+const $ = id => document.getElementById(id);
+const API = '';
+
+function toast(msg){
+  let el = document.getElementById('_toast');
+  if (!el){
+    el = document.createElement('div'); el.id = '_toast'; el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function esc(s){
+  if (s === null || s === undefined) return '';
+  const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML;
+}
+
+// ─── 主题 ───
+(function(){
+  const saved = localStorage.getItem('yunqi-theme') || 'light';
+  if (saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme:dark)').matches)){
+    document.documentElement.classList.add('dark');
+    $('themeToggle').textContent = '\u2600\uFE0F';
+  }
+  $('themeToggle').addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    $('themeToggle').textContent = isDark ? '\u2600\uFE0F' : '\uD83C\uDF19';
+    localStorage.setItem('yunqi-theme', isDark ? 'dark' : 'light');
+  });
+})();
+
+// ─── 汉堡菜单 ───
+$('hamburger').addEventListener('click', () => {
+  document.querySelector('.links').classList.toggle('open');
+});
+document.querySelectorAll('.links a').forEach(a => {
+  a.addEventListener('click', () => document.querySelector('.links').classList.remove('open'));
+});
+
+// ─── Auth状态 ───
+let currentUser = null;
+
+function showModal(){ $('authModal').classList.add('show') }
+function hideModal(){ $('authModal').classList.remove('show') }
+$('modalClose').addEventListener('click', hideModal);
+$('authModal').addEventListener('click', e => { if (e.target === $('authModal')) hideModal() });
+
+document.querySelectorAll('.modal-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    $('loginForm').style.display = tab.dataset.tab === 'login' ? '' : 'none';
+    $('registerForm').style.display = tab.dataset.tab === 'login' ? 'none' : '';
+    $('loginErr').textContent = ''; $('registerErr').textContent = '';
+  });
+});
+
+$('loginBtn').addEventListener('click', async () => {
+  const username = $('loginUser').value.trim();
+  const password = $('loginPass').value;
+  $('loginErr').textContent = '';
+  if (!username || !password){ $('loginErr').textContent = '请填写完整'; return }
+  try {
+    const r = await fetch(API + '/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username, password })
+    });
+    const d = await r.json();
+    if (!d.ok){ $('loginErr').textContent = d.error; return }
+    currentUser = d.username; hideModal();
+    $('loginUser').value = ''; $('loginPass').value = '';
+    toast('登录成功');
+    setTimeout(() => location.reload(), 600);
+  } catch { $('loginErr').textContent = '网络错误' }
+});
+
+$('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click() });
+
+$('registerBtn').addEventListener('click', async () => {
+  const username = $('registerUser').value.trim();
+  const password = $('registerPass').value;
+  const password2 = $('registerPass2').value;
+  $('registerErr').textContent = '';
+  if (!username || !password || !password2){ $('registerErr').textContent = '请填写完整'; return }
+  if (password !== password2){ $('registerErr').textContent = '两次密码不一致'; return }
+  if (username.length < 2 || username.length > 16){ $('registerErr').textContent = '用户名2-16个字符'; return }
+  if (password.length < 4){ $('registerErr').textContent = '密码至少4位'; return }
+  try {
+    const r = await fetch(API + '/api/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username, password })
+    });
+    const d = await r.json();
+    if (!d.ok){ $('registerErr').textContent = d.error; return }
+    currentUser = d.username; hideModal();
+    $('registerUser').value = ''; $('registerPass').value = ''; $('registerPass2').value = '';
+    toast('注册成功');
+    setTimeout(() => location.reload(), 600);
+  } catch { $('registerErr').textContent = '网络错误' }
+});
+
+$('registerPass2').addEventListener('keydown', e => { if (e.key === 'Enter') $('registerBtn').click() });
+
+// ─── 渲染 ───
+
+function renderGuest(){
+  $('profileContent').innerHTML = `
+    <div class="guest-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <h2>欢迎来到个人中心</h2>
+      <p>登录后可查看你的游戏数据与个人资料</p>
+      <button class="btn btn-primary" id="guestLoginBtn">登录 / 注册</button>
+    </div>
+  `;
+  $('guestLoginBtn').addEventListener('click', showModal);
+}
+
+function renderProfile(data){
+  const u = data;
+  const mc = u.mc;
+  const initial = (u.username || '?')[0].toUpperCase();
+
+  let mcSection = '';
+  if (mc){
+    mcSection = `
+      <div class="card" style="margin-top:4px">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          MC 游戏数据
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.play_time_str)}</div>
+              <div class="stat-label">游戏时长</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 5l-7 7"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.deaths.toLocaleString())}</div>
+              <div class="stat-label">死亡次数</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.player_kills.toLocaleString())}</div>
+              <div class="stat-label">玩家击杀</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.mob_kills.toLocaleString())}</div>
+              <div class="stat-label">怪物击杀</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.damage_dealt.toLocaleString())}</div>
+              <div class="stat-label">造成伤害</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.damage_taken.toLocaleString())}</div>
+              <div class="stat-label">承受伤害</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.walk_km.toLocaleString())} km</div>
+              <div class="stat-label">行走距离</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.jumps.toLocaleString())}</div>
+              <div class="stat-label">跳跃次数</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value">${esc(mc.advancements_done.toLocaleString())}</div>
+              <div class="stat-label">进度完成</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    mcSection = `
+      <div class="card" style="margin-top:4px">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          MC 游戏数据
+        </div>
+        <div class="empty-mc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><path d="M6 6h.01M6 18h.01"/></svg>
+          <div class="hint">暂未在服务器上游玩</div>
+        </div>
+      </div>
+    `;
+  }
+
+  $('profileContent').innerHTML = `
+    <div class="page-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      个人中心
+      <button class="btn btn-outline" id="logoutBtn" style="margin-left:auto;font-size:12px;padding:3px 10px">退出</button>
+    </div>
+    <div class="page-desc">查看你在服务器上的游戏数据</div>
+
+    <div class="card profile-header">
+      <div class="profile-avatar">${esc(initial)}</div>
+      <div class="profile-info">
+        <div class="profile-name">
+          ${esc(u.username)}
+          <span class="mc-badge">
+            <span class="dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--success)"></span>
+            已注册 ${esc(u.days_since_register)} 天
+          </span>
+        </div>
+        ${u.reg_date ? `<div class="profile-meta"><span>注册于 ${new Date(u.reg_date).toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric'})}</span></div>` : ''}
+      </div>
+    </div>
+
+    ${mcSection}
+
+    <div class="card" id="deviceCard" style="margin-top:16px;display:none">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        设备登录审批
+      </div>
+      <div id="deviceList" style="display:flex;flex-direction:column;gap:8px">
+        <div style="text-align:center;padding:16px;color:var(--text-tertiary);font-size:13px" id="deviceEmpty">
+          <div class="hint">暂无待审批的设备请求</div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ─── CF 人机验证弹窗 ─── -->
+    <div id="turnstileModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);align-items:center;justify-content:center">
+      <div style="background:var(--card-bg,#fff);border-radius:16px;padding:28px;max-width:360px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;color:var(--text)">人机验证</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px">请完成验证后审批设备登录</div>
+        <div id="turnstileWidget" style="display:flex;justify-content:center;margin-bottom:16px"></div>
+        <button class="btn btn-outline" onclick="closeTurnstileModal()" style="font-size:13px;padding:6px 20px">取消</button>
+        <div id="turnstileStatus" style="font-size:12px;color:var(--text-tertiary);margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="link-section">
+      <button class="link-btn linked" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        已关联 MC 账号
+      </button>
+    </div>
+  `;
+
+  $('logoutBtn').addEventListener('click', async () => {
+    try {
+      await fetch(API + '/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch {}
+    currentUser = null;
+    renderGuest();
+    toast('已退出');
+  });
+
+  // 设备审批轮询
+  if (typeof pollDevices === 'function') pollDevices();
+}
+
+let devicePollTimer = null;
+
+async function pollDevices(){
+  try {
+    const r = await fetch(API + '/api/device-requests', { credentials: 'include' });
+    const d = await r.json();
+    if (!d.ok || !d.requests || !d.requests.length) {
+      const card = document.getElementById('deviceCard');
+      if (card) card.style.display = 'none';
+      if (devicePollTimer) clearTimeout(devicePollTimer);
+      devicePollTimer = setTimeout(pollDevices, 5000);
+      return;
+    }
+    const card = document.getElementById('deviceCard');
+    if (card) card.style.display = '';
+    const el = document.getElementById('deviceList');
+    el.innerHTML = d.requests.map(function(req) {
+      const ip = req.ip || '未知';
+      const time = new Date(req.time).toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'});
+      return '<div class="stat-card" style="padding:12px 14px;margin:0">' +
+        '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:13px;font-weight:500;color:var(--text)">IP: ' + ip + '</div>' +
+        '<div style="font-size:11px;color:var(--text-tertiary)">请求时间: ' + time + '</div>' +
+        '</div>' +
+        '<button class="btn btn-primary" onclick="approveDevice(\'' + req.token + '\')" style="font-size:12px;padding:4px 12px;margin-right:6px">同意</button>' +
+        '<button class="btn btn-outline" onclick="rejectDevice(\'' + req.token + '\')" style="font-size:12px;padding:4px 12px">拒绝</button>' +
+        '</div>';
+    }).join('');
+    if (devicePollTimer) clearTimeout(devicePollTimer);
+    devicePollTimer = setTimeout(pollDevices, 5000);
+  } catch(e) {
+    if (devicePollTimer) clearTimeout(devicePollTimer);
+    devicePollTimer = setTimeout(pollDevices, 5000);
+  }
+}
+
+let turnstileReady = false;
+window.onTurnstileReady = function(){ turnstileReady = true; };
+let pendingApproveToken = null;
+
+function closeTurnstileModal(){
+  document.getElementById('turnstileModal').style.display = 'none';
+  document.getElementById('turnstileWidget').innerHTML = '';
+  document.getElementById('turnstileStatus').textContent = '';
+  pendingApproveToken = null;
+}
+
+async function approveDevice(token){
+  pendingApproveToken = token;
+  const modal = document.getElementById('turnstileModal');
+  modal.style.display = 'flex';
+  document.getElementById('turnstileStatus').textContent = '加载验证组件...';
+  // 等待 Turnstile API 就绪
+  if (!turnstileReady) {
+    document.getElementById('turnstileStatus').textContent = '正在加载验证组件，请稍候...';
+    await new Promise(function(resolve) {
+      var check = setInterval(function() {
+        if (turnstileReady) { clearInterval(check); resolve(); }
+      }, 100);
+    });
+  }
+  document.getElementById('turnstileStatus').textContent = '请完成人机验证';
+  turnstile.render('#turnstileWidget', {
+    sitekey: '0x4AAAAAADqP0GaIgcq-yIEU',
+    callback: function(cfToken) {
+      document.getElementById('turnstileStatus').textContent = '验证通过，正在审批...';
+      doApprove(token, cfToken);
+    }
+  });
+}
+
+async function doApprove(token, cfToken){
+  try {
+    const r = await fetch(API + '/api/device-approve', { credentials: 'include',
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, cfToken: cfToken })
+    });
+    const d = await r.json();
+    closeTurnstileModal();
+    if (d.ok){ toast('已批准，请重新进入服务器'); pollDevices() }
+    else { toast(d.error || '操作失败'); pollDevices() }
+  } catch { closeTurnstileModal(); toast('网络错误') }
+}
+
+async function rejectDevice(token){
+  try {
+    const r = await fetch(API + '/api/device-reject', { credentials: 'include',
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token })
+    });
+    const d = await r.json();
+    if (d.ok){ toast('已拒绝'); pollDevices() }
+    else { toast(d.error || '操作失败'); pollDevices() }
+  } catch { toast('网络错误') }
+}
+
+// ─── 加载 ───
+
+async function loadProfile(){
+  // 重置为加载状态（兼容从guest页登录后的场景——此时loadingState已不在DOM中）
+  document.getElementById('profileContent').innerHTML = '<div class="loading"><span class="spinner"></span>加载中...</div>';
+  try {
+    const r = await fetch(API + '/api/user/profile', { credentials: 'include' });
+    const d = await r.json();
+    if (!d.ok){
+      if (d.error === '未登录'){ renderGuest(); return }
+      document.getElementById('profileContent').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-tertiary)">' + esc(d.error) + '</div>';
+      return;
+    }
+    renderProfile(d);
+  } catch {
+    document.getElementById('profileContent').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-tertiary)">加载失败，请刷新重试</div>';
+  }
+}
+
+async function init(){
+  try {
+    const r = await fetch(API + '/api/auth/me', { credentials: 'include' });
+    const d = await r.json();
+    if (d.ok && d.username){ currentUser = d.username }
+  } catch {}
+
+  if (currentUser){
+    loadProfile();
+    // 启动设备审批轮询
+    setTimeout(function(){ if (typeof pollDevices === 'function') pollDevices(); }, 100);
+  } else {
+    renderGuest();
+  }
+}
+
+init();
+</script>
+<div class="grain-overlay"></div>
+<script src="/js/app.js"></script>
+</body>
+</html>

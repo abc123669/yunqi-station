@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云栖小站 · MC 管理</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e17;--card:#111827;--card2:#1f2937;--accent:#3b82f6;--accent2:#8b5cf6;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--text:#f1f5f9;--text2:#94a3b8;--radius:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans SC',sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:40px;width:100%;max-width:360px;text-align:center}
+.login-card h1{font-size:24px;margin-bottom:8px}
+.login-card p{color:var(--text2);font-size:13px;margin-bottom:24px}
+.login-card input{width:100%;padding:12px 16px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:var(--card2);color:var(--text);font-size:15px;outline:none;transition:border-color .2s;margin-bottom:14px}
+.login-card input:focus{border-color:var(--accent)}
+.login-card button{width:100%;padding:12px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.login-card button:hover{opacity:.85}
+.err{color:var(--red);font-size:13px;margin-bottom:12px;display:none}
+/* ─── Layout ─── */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--card);border-right:1px solid rgba(255,255,255,.06);padding:20px 0;flex-shrink:0;display:flex;flex-direction:column}
+.sidebar h2{font-size:14px;padding:0 20px;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.sidebar h2 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);font-size:13px;cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(59,130,246,.08)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid rgba(255,255,255,.06)}
+.sidebar-footer .server-status{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.online{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot.offline{background:var(--red)}
+.main{flex:1;padding:24px;max-width:1400px;overflow-y:auto}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.page-header h1{font-size:20px;font-weight:700}
+.page-header .sub{color:var(--text2);font-size:13px}
+/* ─── Cards ─── */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:20px}
+.card .label{font-size:12px;color:var(--text2);margin-bottom:6px}
+.card .value{font-size:24px;font-weight:700}
+.card .sub{font-size:12px;color:var(--text2);margin-top:4px}
+/* ─── Server Cards ─── */
+.server-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.server-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden}
+.server-card .head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.server-card .head h3{font-size:15px;display:flex;align-items:center;gap:8px}
+.server-card .body{padding:20px}
+.stat-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03)}
+.stat-row:last-child{border-bottom:none}
+.stat-row .label{color:var(--text2)}
+.stat-row .val{font-weight:500}
+/* ─── Players ─── */
+.player-list{max-height:250px;overflow-y:auto}
+.player-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03)}
+.player-item:last-child{border-bottom:none}
+.player-item .name{display:flex;align-items:center;gap:8px}
+.player-item .ping{color:var(--text2);font-size:12px}
+.ping-good{color:var(--green)}
+.ping-ok{color:var(--yellow)}
+.ping-bad{color:var(--red)}
+/* ─── Console ─── */
+.console-wrap{background:#000;border-radius:var(--radius);padding:16px;font-family:'JetBrains Mono','Fira Code','Courier New',monospace;font-size:12px;line-height:1.6;height:400px;overflow-y:auto;border:1px solid rgba(255,255,255,.06)}
+.console-wrap .line{color:#a8b2c1;white-space:pre-wrap;word-break:break-all}
+.console-wrap .line.warn{color:#eab308}
+.console-wrap .line.err{color:#ef4444}
+.console-wrap .line.info{color:#3b82f6}
+.console-input-wrap{display:flex;gap:8px;margin-top:8px}
+.console-input-wrap input{flex:1;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;font-family:'JetBrains Mono',monospace;outline:none}
+.console-input-wrap input:focus{border-color:var(--accent)}
+.console-input-wrap button{padding:10px 20px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer}
+/* ─── File Manager ─── */
+.file-manager{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden}
+.file-toolbar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);align-items:center;flex-wrap:wrap}
+.file-toolbar .path{flex:1;color:var(--text2);font-size:12px;font-family:monospace}
+.file-toolbar select,.file-toolbar button{font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:var(--card2);color:var(--text);cursor:pointer}
+.file-toolbar button{background:var(--accent);border:none;color:#fff}
+.file-list .file-row{display:flex;justify-content:space-between;padding:8px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer;transition:background .1s}
+.file-list .file-row:hover{background:rgba(255,255,255,.03)}
+.file-row .name{display:flex;align-items:center;gap:8px}
+.file-row .size{color:var(--text2);font-size:12px}
+.file-row .dir-icon{color:var(--yellow)}
+.file-row .file-icon{color:var(--accent)}
+/* ─── Config Editor ─── */
+.config-editor{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden}
+.config-editor textarea{width:100%;min-height:400px;padding:16px;background:var(--card2);color:var(--text);border:none;font-family:'JetBrains Mono',monospace;font-size:12px;resize:vertical;outline:none}
+.config-editor .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.config-editor .bar button{padding:8px 16px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer}
+.config-editor .bar button.danger{background:var(--red)}
+.config-editor .bar .file-path{font-size:12px;color:var(--text2);font-family:monospace}
+/* ─── Section ─── */
+.section{display:none}
+.section.active{display:block}
+/* ─── Toast ─── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 22px;border-radius:12px;font-size:13px;z-index:100;transition:opacity .3s;opacity:0;pointer-events:none}
+.toast.show{opacity:1}
+/* ─── Modal ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto}
+.modal h3{font-size:17px;font-weight:700;margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.modal-actions button{padding:8px 18px;border:none;border-radius:8px;font-size:13px;cursor:pointer}
+.modal-actions .btn-cancel{background:var(--card2);color:var(--text)}
+.modal-actions .btn-primary{background:var(--accent);color:#fff}
+.modal-actions .btn-danger{background:var(--red);color:#fff}
+/* ─── Settings ─── */
+.settings-group{margin-bottom:24px}
+.settings-group h3{font-size:14px;margin-bottom:12px;color:var(--text2)}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.settings-row label{font-size:13px}
+.settings-row input[type=password]{padding:8px 12px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;outline:none}
+.settings-row input:focus{border-color:var(--accent)}
+.settings-row button{padding:8px 16px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="loginPage">
+  <div class="login-card">
+    <h1>🔐 管理后台</h1>
+    <p>云栖小站 · MC 服务器管理</p>
+    <div class="err" id="loginErr">密码错误</div>
+    <input type="password" id="pwInput" placeholder="请输入管理密码" autofocus onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()">登录</button>
+  </div>
+</div>
+
+<!-- App -->
+<div class="layout" id="app" style="display:none">
+  <div class="sidebar">
+    <h2><span>☁️ 云栖管理</span></h2>
+    <div class="nav-item active" onclick="switchTab('dashboard')" data-tab="dashboard">
+      仪表盘
+    </div>
+    <div class="nav-item" onclick="switchTab('console')" data-tab="console">
+      <span class="icon">🖥</span> 控制台
+    </div>
+    <div class="nav-item" onclick="switchTab('files')" data-tab="files">
+      <span class="icon">📁</span> 文件管理
+    </div>
+    <div class="nav-item" onclick="switchTab('config')" data-tab="config">
+      <span class="icon">⚙️</span> 配置管理
+    </div>
+    <div class="nav-item" onclick="switchTab('settings')" data-tab="settings">
+      <span class="icon">🔧</span> 设置
+    </div>
+    <div class="sidebar-footer">
+      <div class="server-status" id="relayStatus">
+        <span class="dot offline"></span> 中继: 未连接
+      </div>
+      <div style="margin-top:8px;font-size:12px">
+        <a href="/manage/logout" style="color:var(--text2);text-decoration:none">退出登录 →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- Dashboard -->
+    <div class="section active" id="section-dashboard">
+      <div class="page-header">
+        <div>
+          <h1>仪表盘</h1>
+          <div class="sub" id="lastUpdate">更新中...</div>
+        </div>
+        <button onclick="refreshDashboard()" style="padding:8px 16px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer">刷新</button>
+      </div>
+      <div class="cards" id="summaryCards">
+        <div class="card"><div class="label">在线玩家</div><div class="value" id="totalPlayers">-</div></div>
+        <div class="card"><div class="label">服务器数量</div><div class="value" id="serverCount">-</div></div>
+        <div class="card"><div class="label">中继状态</div><div class="value" id="relayCount">-</div><div class="sub">已连接中继</div></div>
+      </div>
+      <div class="server-cards" id="serverCards"></div>
+    </div>
+
+    <!-- Console -->
+    <div class="section" id="section-console">
+      <div class="page-header">
+        <h1>🖥 控制台</h1>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="consoleTarget" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
+            <option value="velocity">Velocity 代理</option>
+            <option value="survival">生存服</option>
+            <option value="lobby">大厅服</option>
+          </select>
+          <button onclick="refreshConsole()" style="padding:6px 12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;cursor:pointer"></button>
+        </div>
+      </div>
+      <div class="console-wrap" id="consoleOutput"></div>
+      <div class="console-input-wrap">
+        <input type="text" id="consoleInput" placeholder="输入命令 (不要带 /)" onkeydown="if(event.key==='Enter')sendConsoleCmd()">
+        <button onclick="sendConsoleCmd()">执行</button>
+      </div>
+    </div>
+
+    <!-- File Manager -->
+    <div class="section" id="section-files">
+      <div class="page-header">
+        <h1>📁 文件管理</h1>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="fileTarget" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
+            <option value="survival">生存服</option>
+            <option value="lobby">大厅服</option>
+            <option value="velocity">Velocity</option>
+          </select>
+        </div>
+      </div>
+      <div class="file-manager">
+        <div class="file-toolbar">
+          <span class="path" id="currentPath">/</span>
+          <button onclick="goUpDir()">⬆ 上级</button>
+          <button onclick="showNewFileModal()">📄 新建文件</button>
+          <button onclick="showUploadModal()">📤 上传</button>
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+    </div>
+
+    <!-- Config -->
+    <div class="section" id="section-config">
+      <div class="page-header">
+        <h1>⚙️ 配置管理</h1>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="configTarget" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
+            <option value="survival">生存服</option>
+            <option value="lobby">大厅服</option>
+            <option value="velocity">Velocity</option>
+          </select>
+          <select id="configFile" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
+            <option value="server.properties">server.properties</option>
+            <option value="bukkit.yml">bukkit.yml</option>
+            <option value="spigot.yml">spigot.yml</option>
+            <option value="paper.yml">paper.yml</option>
+            <option value="permissions.yml">permissions.yml</option>
+            <option value="commands.yml">commands.yml</option>
+          </select>
+          <button onclick="loadConfig()" style="padding:6px 12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;cursor:pointer">加载</button>
+        </div>
+      </div>
+      <div class="config-editor">
+        <textarea id="configEditor" spellcheck="false"></textarea>
+        <div class="bar">
+          <span class="file-path" id="configFilePath">未加载</span>
+          <button onclick="saveConfig()">💾 保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="section" id="section-settings">
+      <div class="page-header"><h1>🔧 设置</h1></div>
+      <div class="settings-group">
+        <h3>修改管理密码</h3>
+        <div class="settings-row">
+          <label>旧密码</label>
+          <input type="password" id="oldPw" placeholder="••••••">
+        </div>
+        <div class="settings-row">
+          <label>新密码</label>
+          <input type="password" id="newPw" placeholder="至少6位">
+        </div>
+        <div class="settings-row">
+          <label></label>
+          <button onclick="changePassword()">修改密码</button>
+        </div>
+      </div>
+      <div class="settings-group">
+        <h3>中继连接</h3>
+        <div class="settings-row"><label>中继状态</label><span id="relayDetail">检查中...</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ===== State =====
+let currentDir = '.';
+let currentTarget = 'survival';
+let configLoaded = false;
+
+// ===== Auth =====
+async function doLogin() {
+  const pw = document.getElementById('pwInput').value;
+  const r = await fetch('/manage/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ password: pw })
+  });
+  const d = await r.json();
+  if (d.ok) {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    init();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+// ===== Init =====
+function init() {
+  refreshDashboard();
+  setInterval(refreshDashboard, 10000);
+}
+
+// ===== Tab =====
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + tab).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+  if (tab === 'console') refreshConsole();
+  if (tab === 'files') refreshFileList();
+}
+
+// ===== Toast =====
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== Relay check =====
+async function checkRelays() {
+  const r = await fetch('/api/admin/relays');
+  const d = await r.json();
+  const status = document.getElementById('relayStatus');
+  const count = document.getElementById('relayCount');
+  const detail = document.getElementById('relayDetail');
+
+  if (d.ok && d.relays && d.relays.length > 0) {
+    status.innerHTML = '<span class="dot online"></span> 中继: 已连接(' + d.relays.length + ')';
+    if (count) count.textContent = d.relays.length;
+    if (detail) detail.textContent = d.relays.map(r => r.id + ' (' + r.servers.join(',') + ')').join('; ');
+    return d.relays;
+  } else {
+    status.innerHTML = '<span class="dot offline"></span> 中继: 未连接';
+    if (count) count.textContent = '0';
+    if (detail) detail.textContent = '无连接';
+    return [];
+  }
+}
+
+// ===== Dashboard =====
+async function refreshDashboard() {
+  try {
+    document.getElementById('lastUpdate').textContent = '更新中 ' + new Date().toLocaleTimeString();
+
+    // Check relays first
+    await checkRelays();
+
+    const r = await fetch('/api/admin/dashboard');
+    const d = await r.json();
+    if (!d.ok) return;
+
+    document.getElementById('totalPlayers').textContent = d.totalPlayers || 0;
+    document.getElementById('serverCount').textContent = d.serverCount || 0;
+
+    const cards = document.getElementById('serverCards');
+    if (!d.servers || d.servers.length === 0) {
+      cards.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2)">暂无服务器连接</div>';
+      return;
+    }
+
+    cards.innerHTML = d.servers.map(s => `
+      <div class="server-card">
+        <div class="head">
+          <h3><span class="dot ${s.online ? 'online' : 'offline'}"></span> ${s.type}</h3>
+          <span style="font-size:13px;color:var(--text2)">${s.players||0}/${s.maxPlayers||0} 人</span>
+        </div>
+        <div class="body">
+          <div class="stat-row"><span class="label">版本</span><span class="val">${s.version || '-'}</span></div>
+          <div class="stat-row"><span class="label">在线</span><span class="val">${s.online ? '✅' : '❌'}</span></div>
+          <div class="stat-row"><span class="label">操作</span>
+            <span class="val">
+              <button onclick="execQuickCmd('${s.type}','list')" style="padding:4px 8px;border:none;border-radius:4px;background:var(--card2);color:var(--text);font-size:11px;cursor:pointer">list</button>
+              <button onclick="execQuickCmd('${s.type}','tps')" style="padding:4px 8px;border:none;border-radius:4px;background:var(--card2);color:var(--text);font-size:11px;cursor:pointer">tps</button>
+            </span>
+          </div>
+          ${s.playerList && s.playerList.length > 0 ? `
+            <div style="margin-top:8px">
+              <div class="label" style="font-size:12px;color:var(--text2);margin-bottom:4px">玩家列表</div>
+              <div class="player-list">
+                ${s.playerList.map(p => `
+                  <div class="player-item">
+                    <span class="name">⛏ ${p.name}</span>
+                    <span class="ping ${p.ping < 50 ? 'ping-good' : p.ping < 150 ? 'ping-ok' : 'ping-bad'}">${p.ping}ms</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    console.error('Dashboard refresh error:', e);
+  }
+}
+
+async function execQuickCmd(target, cmd) {
+  const r = await fetch('/api/admin/command', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ target, command: cmd })
+  });
+  const d = await r.json();
+  toast(d.message || '执行失败');
+}
+
+// ===== Console =====
+async function refreshConsole() {
+  const target = document.getElementById('consoleTarget').value;
+  try {
+    const r = await fetch('/api/admin/console', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ target, lines: 100 })
+    });
+    const d = await r.json();
+    const out = document.getElementById('consoleOutput');
+    if (d.lines) {
+      out.innerHTML = d.lines.map(l => {
+        let cls = 'line';
+        if (l.includes('WARN') || l.includes('警告')) cls += ' warn';
+        if (l.includes('ERROR') || l.includes('严重') || l.includes('Exception')) cls += ' err';
+        if (l.includes('INFO') || l.includes('信息')) cls += ' info';
+        return '<div class="' + cls + '">' + escapeHtml(l) + '</div>';
+      }).join('');
+      out.scrollTop = out.scrollHeight;
+    }
+  } catch (e) {
+    toast('获取日志失败: ' + e.message);
+  }
+}
+
+let consoleRefreshInterval = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Set up console auto-refresh
+  document.getElementById('consoleTarget').addEventListener('change', () => {
+    refreshConsole();
+    clearInterval(consoleRefreshInterval);
+    consoleRefreshInterval = setInterval(refreshConsole, 5000);
+  });
+  // Start console auto-refresh when console tab is active
+});
+
+async function sendConsoleCmd() {
+  const target = document.getElementById('consoleTarget').value;
+  const input = document.getElementById('consoleInput');
+  const cmd = input.value.trim();
+  if (!cmd) return;
+
+  input.value = '';
+  const r = await fetch('/api/admin/command', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ target, command: cmd })
+  });
+  const d = await r.json();
+  toast(d.message || '已执行');
+  setTimeout(refreshConsole, 500);
+}
+
+// ===== File Manager =====
+async function refreshFileList(dir) {
+  const target = document.getElementById('fileTarget').value;
+  currentTarget = target;
+  if (dir !== undefined) currentDir = dir;
+
+  try {
+    const r = await fetch('/api/admin/file_list', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ target, path: currentDir })
+    });
+    const d = await r.json();
+    document.getElementById('currentPath').textContent = '/' + currentDir;
+
+    const list = document.getElementById('fileList');
+    if (!d.files || d.files.length === 0) {
+      list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text2);font-size:13px">空目录</div>';
+      return;
+    }
+
+    list.innerHTML = d.files.map(f => `
+      <div class="file-row" onclick="${f.isDir ? `enterDir('${currentDir}/${f.name}')` : `openFile('${currentDir}/${f.name}')`}">
+        <span class="name">
+          <span class="${f.isDir ? 'dir-icon' : 'file-icon'}">${f.isDir ? '📁' : '📄'}</span>
+          ${f.name}
+        </span>
+        <span class="size">${f.isDir ? '-' : formatSize(f.size)}</span>
+      </div>
+    `).join('');
+  } catch (e) {
+    toast('获取文件列表失败');
+  }
+}
+
+function enterDir(dir) {
+  currentDir = dir;
+  refreshFileList(dir);
+}
+
+function goUpDir() {
+  const parts = currentDir.split('/').filter(Boolean);
+  parts.pop();
+  const parent = parts.join('/') || '.';
+  enterDir(parent);
+}
+
+function openFile(path) {
+  fetch('/api/admin/file_read', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ target: currentTarget, path })
+  }).then(r => r.json()).then(d => {
+    if (d.content !== undefined) {
+      showModal(`
+        <h3>编辑文件</h3>
+        <textarea style="width:100%;min-height:300px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;font-family:monospace;font-size:12px;resize:vertical" id="editFileContent">${escapeHtml(d.content)}</textarea>
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeModal()">取消</button>
+          <button class="btn-danger" onclick="deleteFile('${path}')">删除</button>
+          <button class="btn-primary" onclick="saveFile('${path}', document.getElementById('editFileContent').value)">保存</button>
+        </div>
+      `);
+    }
+  });
+}
+
+async function saveFile(path, content) {
+  const r = await fetch('/api/admin/file_write', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ target: currentTarget, path, content })
+  });
+  const d = await r.json();
+  toast(d.message || '已保存');
+  if (d.ok) closeModal();
+}
+
+async function deleteFile(path) {
+  if (!confirm('确定删除 ' + path + ' ？')) return;
+  const r = await fetch('/api/admin/file_delete', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ target: currentTarget, path })
+  });
+  const d = await r.json();
+  toast(d.message || '已删除');
+  if (d.ok) { closeModal(); refreshFileList(); }
+}
+
+function showNewFileModal() {
+  showModal(`
+    <h3>新建文件</h3>
+    <input id="newFileName" placeholder="文件名 (如: test.txt)" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:var(--card2);color:var(--text);font-size:14px;outline:none;margin-bottom:12px">
+    <textarea id="newFileContent" placeholder="文件内容" style="width:100%;min-height:200px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;font-family:monospace;font-size:12px;resize:vertical"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="createNewFile()">创建</button>
+    </div>
+  `);
+}
+
+async function createNewFile() {
+  const name = document.getElementById('newFileName').value.trim();
+  const content = document.getElementById('newFileContent').value;
+  if (!name) { toast('请输入文件名'); return; }
+  const path = (currentDir === '.' ? '' : currentDir) + '/' + name;
+  const r = await fetch('/api/admin/file_write', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ target: currentTarget, path, content })
+  });
+  const d = await r.json();
+  toast(d.message || '已创建');
+  if (d.ok) { closeModal(); refreshFileList(); }
+}
+
+function showUploadModal() {
+  showModal(`
+    <h3>上传文件</h3>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">将文件拖拽到下方区域，或点击选择</p>
+    <div style="border:2px dashed rgba(255,255,255,.15);border-radius:12px;padding:40px;text-align:center;cursor:pointer" onclick="document.getElementById('fileUpload').click()">
+      <div style="font-size:32px;margin-bottom:8px">📤</div>
+      <div style="color:var(--text2);font-size:13px">点击选择文件</div>
+    </div>
+    <input type="file" id="fileUpload" style="display:none" multiple onchange="uploadFiles(this.files)">
+    <div id="uploadProgress" style="margin-top:12px;font-size:12px;color:var(--text2)"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">关闭</button>
+    </div>
+  `);
+}
+
+async function uploadFiles(files) {
+  const progress = document.getElementById('uploadProgress');
+  for (const file of files) {
+    progress.textContent = '上传: ' + file.name + '...';
+    const content = await file.text();
+    const path = (currentDir === '.' ? '' : currentDir) + '/' + file.name;
+    const r = await fetch('/api/admin/file_write', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ target: currentTarget, path, content })
+    });
+    const d = await r.json();
+    if (!d.ok) {
+      progress.textContent = '❌ ' + file.name + ' 上传失败';
+      return;
+    }
+  }
+  progress.textContent = '✅ 上传完成';
+  refreshFileList();
+}
+
+// ===== Config =====
+async function loadConfig() {
+  const target = document.getElementById('configTarget').value;
+  const file = document.getElementById('configFile').value;
+
+  try {
+    const r = await fetch('/api/admin/config_get', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ target, file })
+    });
+    const d = await r.json();
+    if (d.content !== undefined) {
+      document.getElementById('configEditor').value = d.content;
+      document.getElementById('configFilePath').textContent = '/' + file + ' (' + target + ')';
+      configLoaded = true;
+    } else {
+      toast('加载失败: ' + (d.error || '未知错误'));
+    }
+  } catch (e) {
+    toast('加载配置失败: ' + e.message);
+  }
+}
+
+async function saveConfig() {
+  if (!configLoaded) { toast('请先加载配置'); return; }
+  const target = document.getElementById('configTarget').value;
+  const file = document.getElementById('configFile').value;
+  const content = document.getElementById('configEditor').value;
+
+  try {
+    const r = await fetch('/api/admin/config_set', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ target, file, content })
+    });
+    const d = await r.json();
+    toast(d.message || (d.ok ? '已保存' : '保存失败'));
+  } catch (e) {
+    toast('保存失败: ' + e.message);
+  }
+}
+
+// ===== Server Action =====
+async function serverAction(target, action) {
+  if (!confirm('确定' + (action === 'stop' ? '停止' : '重启') + ' ' + target + ' 服务器？')) return;
+  const r = await fetch('/api/admin/server_action', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ target, action })
+  });
+  const d = await r.json();
+  toast(d.message || (d.ok ? '已发送' : '失败'));
+}
+
+// ===== Password =====
+async function changePassword() {
+  const oldPw = document.getElementById('oldPw').value;
+  const newPw = document.getElementById('newPw').value;
+  if (!newPw || newPw.length < 6) { toast('新密码至少6位'); return; }
+
+  const r = await fetch('/api/admin/change_password', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw })
+  });
+  const d = await r.json();
+  toast(d.message || (d.ok ? '密码已修改' : '修改失败'));
+  if (d.ok) { document.getElementById('oldPw').value = ''; document.getElementById('newPw').value = ''; }
+}
+
+// ===== Modal =====
+function showModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// ===== Utils =====
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(1) + ' MB';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// Check login status on load
+(async function() {
+  // Try to check if already logged in
+  const r = await fetch('/api/admin/dashboard');
+  if (r.ok) {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    init();
+  }
+})();
+</script>
+</body>
+</html>

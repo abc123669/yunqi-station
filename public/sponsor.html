@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>赞助 - 云栖小站</title>
+<meta name="description" content="支持云栖小站服务器运营 — 赞助可获得游戏内特权、称号和特殊支持。">
+<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<style>
+.page{padding:48px 24px 40px;max-width:900px;margin:0 auto}
+.page-title{font-size:24px;font-weight:600;margin-bottom:4px}
+.page-desc{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
+.vip-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:24px}
+@media(max-width:800px){.vip-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.vip-grid{grid-template-columns:1fr}}
+.vip-card{padding:20px;border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;position:relative}
+.vip-card.svip{border-color:var(--accent)}
+.vip-card.super{background:linear-gradient(135deg,var(--bg),rgba(227,179,65,0.06));border-color:#e3b341}
+.vip-card h3{font-size:17px;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.vip-card .price{font-size:13px;color:var(--text-tertiary);margin-bottom:12px}
+.vip-card ul{list-style:none;display:flex;flex-direction:column;gap:3px;margin-bottom:12px;flex:1}
+.vip-card li{font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+.vip-card li svg{width:14px;height:14px;color:var(--accent);flex-shrink:0}
+.vip-card li.hot{color:var(--text);font-weight:500;color:#e3b341}
+.code-box{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:12px;margin-bottom:6px}
+.code-box code{flex:1;color:var(--accent);user-select:all;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code-box .btn{padding:3px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text-secondary);font-size:11px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.code-box .btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.qr-wrap{text-align:center;padding:16px}
+.qr-wrap img{width:120px;height:120px;border-radius:var(--radius);border:1px solid var(--border)}
+.coopay-info{padding:16px 20px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px}
+.coopay-info h4{font-size:15px;font-weight:600;margin-bottom:8px}
+.coopay-info p{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:6px}
+.coopay-info code{background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px;user-select:all}
+</style>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<script>
+  (function() {
+    var saved = null;
+    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = saved !== null ? saved === 'dark' : prefersDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+<nav>
+  <div class="inner">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
+      云栖小站
+    </a>
+    <div class="right">
+      <div class="links">
+        <a href="/">首页</a>
+        <a href="/community">圈子</a>
+        <a href="/chat">聊天</a>
+        <a href="/map">地图</a>
+        <a href="/commands">命令</a>
+        <a href="/gallery">展示</a>
+        <a href="/rules.html">规则</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/collection.html"><strong>收录</strong></a>
+        <a href="/profile">个人</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </div>
+</nav>
+<div class="page">
+<h1 class="page-title">赞助 - 会员特权</h1>
+<p class="page-desc">支持服务器运营，获得专属游戏特权</p>
+
+<div class="coopay-info">
+<h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" style="vertical-align:-2px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M2 9.5h20"/></svg> CooPay 在线支付</h4>
+<p>在游戏内输入 <code>/cp buy vip wx</code> 等命令即可通过微信支付购买会员。</p>
+<p>支持微信支付（<code>wx</code>）和支付宝（<code>zfb</code>），购买后自动到账。</p>
+</div>
+
+<div class="vip-grid">
+<div class="vip-card">
+<h3>VIP</h3>
+<div class="price"><strong>¥10 / 月</strong></div>
+<ul>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>彩色聊天 / 称号</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M2 9.5h20"/></svg>5 个家 / 5 块领地</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>随身工作台 / 末影箱</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>随机传送 / 防击退</li>
+</ul>
+<div class="code-box"><code>/cp buy vip wx</code><button class="btn" onclick="copyCmd(this,'/cp buy vip wx')">复制</button></div>
+</div>
+
+<div class="vip-card svip">
+<h3>SVIP <svg viewBox="0 0 24 24" fill="#e3b341" stroke="none" width="16" height="16"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></h3>
+<div class="price"><strong>¥30 / 月</strong> - 含全部 VIP 权益</div>
+<ul>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>10 个家 / 10 块领地</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>坐标传送 / 物品修复</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>金色 TAB 前缀</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>烟花 / 深度探测</li>
+</ul>
+<div class="code-box"><code>/cp buy svip wx</code><button class="btn" onclick="copyCmd(this,'/cp buy svip wx')">复制</button></div>
+</div>
+
+<div class="vip-card super">
+<h3>Super VIP <svg viewBox="0 0 24 24" fill="#e3b341" stroke="none" width="16" height="16"><path d="M12 2l2.4 7.2H22l-6 4.6 2.4 7.2L12 16.8l-6.4 4.2L8 13.8 2 9.2h7.6L12 2z"/></svg></h3>
+<div class="price"><strong>¥98 / 月</strong> - 含全部 SVIP 权益 · 50 个家 / 50 块领地 · 飞行</div>
+<ul>
+<li class="hot"><svg viewBox="0 0 24 24" fill="#e3b341" stroke="#e3b341" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>主世界飞行 - 全地图飞行权限</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>50 个家 / 50 块领地</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>坐标传送 / 物品修复</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>金色前缀 + TAB</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>随行床 / 烟火 / 深度探测</li>
+</ul>
+<div class="code-box"><code>/cp buy supervip wx</code><button class="btn" onclick="copyCmd(this,'/cp buy supervip wx')">复制</button></div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>扫码赞助</div>
+<div class="qr-wrap"><img src="/sponsor-qr.jpg" alt="二维码"><p style="margin-top:12px;font-size:13px;color:var(--text-secondary)">微信扫码赞助任意金额<br>赞助后请联系腐竹领取对应权限</p></div>
+</div>
+</div>
+<script>
+function copyCmd(btn,text){navigator.clipboard.writeText(text).then(function(){btn.textContent='已复制';setTimeout(function(){btn.textContent='复制'},2000)})['catch'](function(){var inp=document.createElement('input');inp.value=text;document.body.appendChild(inp);inp.select();document.execCommand('copy');document.body.removeChild(inp);btn.textContent='已复制';setTimeout(function(){btn.textContent='复制'},2000)})}
+</script>
+<script src="/js/app.js"></script>
+<div class="grain-overlay"></div>
+</body>
+</html>

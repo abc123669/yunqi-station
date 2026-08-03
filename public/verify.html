@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>人机验证 — 云栖小站</title>
+<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<style>
+.verify-wrap{max-width:500px;margin:64px auto;padding:0 24px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:32px}
+.card h1{font-size:20px;font-weight:600;margin-bottom:4px}
+.card .sub{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
+
+.steps{margin-bottom:24px;display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.step{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px;color:var(--text-secondary);border-bottom:1px solid var(--border);background:var(--bg)}
+.step:last-child{border-bottom:none}
+.step .num{width:20px;height:20px;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;color:var(--text-tertiary)}
+.step.active{color:var(--text);background:var(--accent-soft);border-color:var(--accent)}
+.step.active .num{background:var(--accent);border-color:var(--accent);color:#fff}
+.step.done{color:var(--text-secondary)}
+.step.done .num{background:var(--success-soft);border-color:var(--success);color:var(--success)}
+
+.status-wrap{margin:24px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.status-wrap .icon svg{width:28px;height:28px;display:block;margin:0 auto}
+.status-wrap .msg{font-size:14px;color:var(--text-secondary)}
+.status-wrap .msg.success{color:var(--success)}
+.status-wrap .msg.error{color:var(--danger)}
+.status-wrap .spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Turnstile 容器 — 不裁剪不隐藏，自适应 */
+.cf-turnstile{margin:16px auto 0;display:flex;justify-content:center;min-height:65px}
+.verify-footer{margin-top:20px;font-size:12px;color:var(--text-tertiary);text-align:center}
+</style>
+<script>
+  (function() {
+    var saved = null;
+    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = saved !== null ? saved === 'dark' : prefersDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
+      云栖小站
+    </a>
+    <div class="right">
+      <div class="links">
+        <a href="/">首页</a>
+        <a href="/community">圈子</a>
+        <a href="/chat">聊天</a>
+        <a href="/map">地图</a>
+        <a href="/commands">命令</a>
+        <a href="/gallery">展示</a>
+        <a href="/rules.html">规则</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/collection.html"><strong>收录</strong></a>
+        <a href="/profile">个人</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<div class="verify-wrap">
+  <div class="card">
+    <h1>人机验证</h1>
+    <div class="sub">检测到大量玩家进出，请确认你为真人玩家</div>
+
+    <div class="steps" id="steps">
+      <div class="step" id="step1"><div class="num">1</div>完成下方人机验证卡片</div>
+      <div class="step" id="step2"><div class="num">2</div>系统自动记录你的验证结果</div>
+      <div class="step" id="step3"><div class="num">3</div>重新加入服务器即可进入游戏</div>
+    </div>
+
+    <div class="status-wrap" id="status">
+      <div class="spinner"></div>
+      <div class="msg">正在加载验证...</div>
+    </div>
+
+    <div id="turnstile-container" style="margin:16px auto 0;display:none;text-align:center"></div>
+
+    <div class="verify-footer">Cloudflare Turnstile 人机验证</div>
+  </div>
+</div>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
+<script>
+var token = new URLSearchParams(location.search).get('token');
+
+function setStep(n, state){
+  var el = document.getElementById('step'+n);
+  el.className = 'step' + (state==='active'?' active':'') + (state==='done'?' done':'');
+}
+
+function svg(name, color){
+  if(name==='shield') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px;color:'+color+'"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+  if(name==='check') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px;color:'+color+'"><polyline points="20 6 9 17 4 12"/></svg>';
+  if(name==='cross') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px;color:'+color+'"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  return '';
+}
+
+if(!token){
+  document.getElementById('status').innerHTML = '<div class="icon">'+svg('cross','var(--danger)')+'</div><div class="msg error">验证链接无效，请重新从服务器获取链接。</div>';
+}else{
+  var checkTimer = setInterval(function(){
+    if(typeof turnstile !== 'undefined' && turnstile.render){
+      clearInterval(checkTimer);
+      initWidget();
+    }
+  }, 200);
+  setTimeout(function(){ clearInterval(checkTimer); }, 20000);
+}
+
+function initWidget(){
+  document.getElementById('status').innerHTML = '<div class="icon">'+svg('shield','var(--accent)')+'</div><div class="msg">请完成下方人机验证</div>';
+  document.getElementById('turnstile-container').style.display = 'block';
+  setStep(1,'active');
+
+  turnstile.render('#turnstile-container', {
+    sitekey: '0x4AAAAAADqP0GaIgcq-yIEU',
+    callback: function(cfToken){
+      setStep(1,'done'); setStep(2,'active');
+      document.getElementById('status').innerHTML = '<div class="spinner"></div><div class="msg">验证中，请稍候...</div>';
+      document.getElementById('turnstile-container').style.display = 'none';
+
+      fetch('/api/verify-turnstile',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token:token, cfToken:cfToken})
+      })
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.ok){
+          setStep(2,'done'); setStep(3,'active');
+          document.getElementById('status').innerHTML = '<div class="icon">'+svg('check','var(--success)')+'</div><div class="msg success">验证通过！<br>现在可以重新加入服务器了。</div>';
+        }else{
+          setStep(1,'active');
+          document.getElementById('status').innerHTML = '<div class="icon">'+svg('cross','var(--danger)')+'</div><div class="msg error">'+(d.error||'验证失败，请重试。')+'</div>';
+          setTimeout(function(){ document.getElementById('turnstile-container').style.display='block'; turnstile.reset(); },2000);
+        }
+      })
+      .catch(function(){
+        setStep(1,'active');
+        document.getElementById('status').innerHTML = '<div class="icon">'+svg('cross','var(--danger)')+'</div><div class="msg error">验证服务异常，请稍后重试。</div>';
+        setTimeout(function(){ document.getElementById('turnstile-container').style.display='block'; turnstile.reset(); },2000);
+      });
+    }
+  });
+}
+</script>
+<div class="grain-overlay"></div>
+<script src="/js/app.js"></script>
+</body>
+</html>

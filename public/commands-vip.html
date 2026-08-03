@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset=UTF-8>
+<meta name=viewport content="width=device-width, initial-scale=1.0">
+<title>VIP专区 - 云栖小站</title>
+<style>
+.page-commands{max-width:900px;margin:0 auto;padding:24px 24px 60px}
+.page-commands h1{font-size:24px;font-weight:700;margin-bottom:4px;color:var(--text)}
+.page-commands .desc{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
+.page-commands .tabs{display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap}
+.page-commands .tab{padding:6px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition);color:var(--text-secondary);border:1px solid var(--border);background:var(--bg)}
+.page-commands .tab:hover{color:var(--accent);border-color:var(--accent)}
+.page-commands .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cat{margin-bottom:28px}
+.cat-title{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px;color:var(--text)}
+.cat-title .badge{font-size:10px;padding:1px 7px;border-radius:2em;font-weight:500;background:var(--accent-soft);color:var(--accent)}
+.cmd-table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.cmd-table td{padding:8px 14px;text-align:left;font-size:13px;border-bottom:1px solid var(--border)}
+.cmd-table th{padding:8px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:var(--bg-elevated);border-bottom:1px solid var(--border);font-weight:600;color:var(--text-secondary)}
+.cmd-table tr:last-child td{border-bottom:none}
+.cmd-table .cmd{font-family:var(--font-mono);font-size:13px;color:var(--accent);font-weight:500}
+.cmd-table .desc{color:var(--text)}
+.cmd-table .perm{font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono)}
+@media(max-width:600px){.page-commands{padding:16px 12px 40px}.cmd-table th,.cmd-table td{padding:6px 8px;font-size:12px}.cmd-table .cmd{font-size:12px}}
+</style>
+<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<script>
+  (function() {
+    var saved = null;
+    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = saved !== null ? saved === 'dark' : prefersDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+<nav>
+  <div class="inner">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
+      云栖小站
+    </a>
+    <div class="right">
+      <div class="links">
+        <a href="/">首页</a>
+        <a href="/community">圈子</a>
+        <a href="/chat">聊天</a>
+        <a href="/map">地图</a>
+        <a href="/commands">命令</a>
+        <a href="/gallery">展示</a>
+        <a href="/rules.html">规则</a>
+        <a href="/leaderboard">排行榜</a>
+        <a href="/collection.html"><strong>收录</strong></a>
+        <a href="/profile">个人</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-commands">
+<h1 class="page-title">👑 VIP专区 <span class="vip-badge">付费特权</span></h1>
+<p class="page-desc">VIP / SVIP 专属权益 · 金色/青色聊天打字即彩 · 更多权益不断更新中</p>
+
+<div class="price-card">
+<div class="item"><div class="price">¥10<span style="font-size:14px;background-clip:text;-webkit-background-clip:text">/月</span></div><div class="label">VIP 月卡</div><div class="cmd-hint">/cp buy vip wx</div></div>
+<div class="item"><div class="price">¥30<span style="font-size:14px;background-clip:text;-webkit-background-clip:text">/月</span></div><div class="label">SVIP 月卡 <span style="font-size:11px;color:var(--text-secondary);-webkit-text-fill-color:var(--text-secondary)">含VIP全部</span></div><div class="cmd-hint">/cp buy svip wx</div></div>
+</div>
+
+<div class="tabs" id="tabs">
+<button class="tab active" data-tab="vip">⭐ VIP 专属</button>
+<button class="tab" data-tab="svip">🌟 SVIP 专属</button>
+<button class="tab" data-tab="supervip">💎 Super VIP</button>
+<button class="tab" data-tab="all">📋 全部命令</button>
+</div>
+
+<!-- VIP 专属 -->
+<div class="tab-content" id="tab-vip">
+<div class="cat"><div class="cat-title">🎯 VIP 特权 <span class="badge">VIP</span></div>
+<table class="cmd-table">
+<tr><th>命令</th><th>说明</th><th>权限</th></tr>
+<tr><td class="cmd">/craft</td><td class="desc">打开随身工作台</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/enderchest 或 /ec</td><td class="desc">打开随身末影箱</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/back</td><td class="desc">返回死亡点/上次位置</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（最多5个）</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/home [名称]</td><td class="desc">传送到家</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/playerwarp create &lt;名称&gt;</td><td class="desc">创建公共传送点</td><td class="perm">所有人</td></tr>
+<tr><td class="cmd">/craft</td><td class="desc">随身工作台</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/ec</td><td class="desc">随身末影箱</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/back</td><td class="desc">返回死亡点/上次位置</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/playerwarp create</td><td class="desc">创建公共传送点</td><td class="perm">所有人</td></tr>
+<tr><td class="cmd">/ptt</td><td class="desc">VIP专属称号</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（VIP 5个）</td><td class="perm">VIP</td></tr>
+</table></div>
+</div>
+
+<!-- SVIP 专属 -->
+<div class="tab-content" id="tab-svip" style="display:none">
+<div class="cat"><div class="cat-title">🌈 SVIP 额外特权 <span class="badge">SVIP</span></div>
+<table class="cmd-table">
+<tr><th>命令</th><th>说明</th><th>权限</th></tr>
+<tr><td class="cmd">/fly</td><td class="desc">飞行（⚠️ 权限未授予 SVIP，仅 Super VIP 可用）</td><td class="perm" style="color:#f59e0b">Super VIP</td></tr>
+<tr><td class="cmd">/feed</td><td class="desc">恢复饱食度</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/repair</td><td class="desc">修复手持物品耐久</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/top</td><td class="desc">传送到头顶最高处</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/workbench</td><td class="desc">随身工作台</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/anvil</td><td class="desc">随身铁砧</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/grindstone</td><td class="desc">随身砂轮</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/cartographytable</td><td class="desc">随身制图台</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/loom</td><td class="desc">随身织布机</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/disposal</td><td class="desc">随身垃圾桶</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/ptt</td><td class="desc">SVIP金色称号</td><td class="perm">SVIP</td></tr>
+</table></div>
+</div>
+
+<!-- Super VIP -->
+<div class="tab-content" id="tab-supervip" style="display:none">
+<div class="cat"><div class="cat-title">💎 Super VIP 额外特权 <span class="badge">Super VIP ¥98</span></div>
+<table class="cmd-table">
+<tr><th>命令</th><th>说明</th><th>权限</th></tr>
+<tr><td class="cmd">/fly</td><td class="desc">所有世界飞行（不含下界/末地）</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/jump</td><td class="desc">跳跃到目标方块（冷却30s）</td><td class="perm">SVIP+</td></tr>
+<tr><td class="cmd">/feed</td><td class="desc">恢复饱食度</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/repair</td><td class="desc">修复手持物品耐久</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/top</td><td class="desc">传送到头顶最高处</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/workbench</td><td class="desc">随身工作台</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/anvil</td><td class="desc">随身铁砧</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/grindstone</td><td class="desc">随身砂轮</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/cartographytable</td><td class="desc">随身制图台</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/loom</td><td class="desc">随身织布机</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/disposal</td><td class="desc">随身垃圾桶</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（上限50个）</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/home [名称]</td><td class="desc">传送到家</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/f peaceful</td><td class="desc">和平派系（免战）</td><td class="perm">Super VIP</td></tr>
+<tr><td class="cmd">/ptt</td><td class="desc">Super VIP专属金色称号</td><td class="perm">Super VIP</td></tr>
+</table>
+<p style="font-size:13px;color:var(--text-secondary);margin-top:16px">💡 自动金色+青色聊天 · 拍卖行免手续费<br>
+💡 游戏内购买：<code style="background:var(--accent-soft);padding:2px 6px;border-radius:4px;color:var(--accent)">/cp buy supervip wx</code>（Super VIP ¥98/月）</p>
+</div>
+
+<!-- 全部命令 -->
+<div class="tab-content" id="tab-all" style="display:none">
+<div class="cat"><div class="cat-title">📋 VIP + SVIP 全部命令 <span class="badge">总览</span></div>
+<table class="cmd-table">
+<tr><th>命令</th><th>说明</th><th>权限</th></tr>
+<tr><td class="cmd">/craft</td><td class="desc">打开随身工作台</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/enderchest 或 /ec</td><td class="desc">打开随身末影箱</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/back</td><td class="desc">返回死亡点/上次位置</td><td class="perm">VIP</td></tr>
+<tr><td class="cmd">/playerwarp create &lt;名称&gt;</td><td class="desc">创建公共传送点</td><td class="perm">所有人</td></tr>
+<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家 — 普通3 / VIP 5 / SVIP 10</td><td class="perm">VIP/SVIP</td></tr>
+<tr><td class="cmd">/home [名称]</td><td class="desc">传送到家</td><td class="perm">VIP/SVIP</td></tr>
+<tr><td class="cmd">/hat</td><td class="desc">头戴物品</td><td class="perm">所有人</td></tr>
+<tr><td class="cmd">/ptt</td><td class="desc">专属称号</td><td class="perm">VIP/SVIP</td></tr>
+<tr><td class="cmd">/feed</td><td class="desc">恢复饱食度</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/repair</td><td class="desc">修复手持物品耐久</td><td class="perm">SVIP</td></tr>
+<tr><td class="cmd">/fly</td><td class="desc">飞行（⚠️ 权限未授予 SVIP，仅 Super VIP 可用）</td><td class="perm" style="color:#f59e0b">Super VIP</td></tr>
+<tr><td class="cmd">/top</td><td class="desc">传送至头顶最高处</td><td class="perm">SVIP</td></tr>
+</table></div>
+</div>
+
+</div>
+
+<script>
+const tabs=document.querySelectorAll('.tab');
+const contents={};
+document.querySelectorAll('.tab-content').forEach(el=>{contents[el.id.replace('tab-','')]=el;});
+tabs.forEach(tab=>{
+tab.addEventListener('click',()=>{
+tabs.forEach(t=>t.classList.remove('active'));
+tab.classList.add('active');
+Object.values(contents).forEach(c=>c.style.display='none');
+const id=tab.dataset.tab;
+if(contents[id])contents[id].style.display='block';
+});
+});
+
+</script>
+<script src="/js/app.js"></script>
+<div class="grain-overlay"></div>
+</body>
+</html>
