@@ -133,6 +133,16 @@ pm2 start server.js --name yunqi-station
 - `data/announcements.json` — 公告数据（JSON 文件，修改后自动生效）
 - `public/uploads/` — 上传文件目录（已 gitignore）
 
+## 💖 赞助支持
+
+如果这个项目帮到了你，或者你想支持云栖小站的服务器运营，可以：
+
+- **爱发电**：[afdian.com/a/yunqi-station](https://afdian.com/a/yunqi-station)（最方便，支持支付宝/微信）
+- **GitHub Sponsors**：仓库右上角 Sponsor 按钮
+- **官网赞助页**：部署后自带 `sponsor.html`（自备收款码图片即可启用）
+
+所有赞助用于覆盖服务器成本（雨云机器 / VPS / 带宽 / 域名），纯自愿，不附带任何游戏内数值回馈。感谢每一位支持者 ❤️
+
 ## 🤝 开源协议
 
 本项目采用 **Apache License 2.0** —— 详见 [LICENSE](LICENSE) 文件。
