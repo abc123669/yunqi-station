@@ -1,103 +1,226 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
 <title>游戏聊天 - 云栖小站</title>
 <meta name="description" content="云栖小站服务器在线聊天 — 与其他玩家实时交流。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* ─── 聊天页（充满视口剩余高度） ─── */
+[data-page="chat"] { block-size: 100dvh; min-block-size: 0; }
+[data-page="chat"] .site-main { display: flex; min-block-size: 0; }
+.chat-container {
+  max-width: 70rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(18px, 3vh, 36px) var(--q-gutter) clamp(56px, 7vh, 74px);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chat-container > .q-sec {
+  margin-bottom: clamp(16px, 2.6vh, 28px);
+}
+.chat-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--q-line);
+  flex-wrap: wrap;
+}
+.chat-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.chat-header h1.yq-page-title {
+  font-size: clamp(2.1rem, 4.4vw, 3.8rem) !important;
+  line-height: 1 !important;
+}
+.chat-header .q-sub {
+  margin-top: 6px;
+  font-size: clamp(.95rem, 1.3vw, 1.2rem);
+}
+.chat-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px;
+  border-radius: 100px;
+  border: 1px solid var(--q-line);
+  font: 400 11px / 1 var(--q-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  color: var(--q-dim);
+}
+.chat-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.chat-status.online {
+  color: var(--q-jade);
+  border-color: rgb(143 209 166 / .45);
+}
+.chat-status.online::before {
+  animation: q-pulse 2.2s infinite;
+}
+.chat-status.offline {
+  color: var(--q-faint);
+}
+.chat-status.offline::before {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(16px, 2.2vw, 26px);
+  margin-bottom: 16px;
+  scroll-behavior: smooth;
+}
+.msg {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--q-line-3);
+  font-family: var(--q-sans);
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  color: var(--q-fg);
+}
+.msg:last-child { border-bottom: 0; }
+.msg .time {
+  font: 400 11px / 1 var(--q-mono);
+  letter-spacing: .06em;
+  color: var(--q-faint);
+  margin-right: 12px;
+}
+.msg .user {
+  font-weight: 600;
+  margin-right: 10px;
+  color: var(--q-fg);
+}
+.msg .user.web { color: var(--q-accent); }
+.msg.system { color: var(--q-faint); font-family: var(--q-mono); font-size: 12px; letter-spacing: .04em; }
+.msg.join { color: var(--q-jade); font-size: 13px; }
+.msg.leave { color: var(--q-accent-ink); font-size: 13px; }
+.msg.death { color: var(--q-amber); font-size: 13px; }
+.msg.advancement { color: var(--q-accent); font-size: 13px; }
 
-
-body{background:var(--bg);height:100vh;overflow:hidden;display:flex;flex-direction:column;transition:background .4s,color .4s}
-.chat-container{max-width:720px;width:100%;margin:0 auto;padding:16px;flex:1;display:flex;flex-direction:column;height:100vh}
-.chat-header{display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:12px}
-.chat-header h1{font-size:18px;font-weight:700}
-.chat-status{font-size:12px;padding:4px 10px;border-radius:20px;font-weight:500}
-.chat-status.online{background:rgba(52,199,89,0.13);color:#34c759}
-.chat-status.offline{background:rgba(255,69,58,0.10);color:#ff453a}
-.chat-messages{flex:1;overflow-y:auto;min-height:0;padding:12px;background:var(--bg-card);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:var(--radius-sm);box-shadow:var(--shadow);margin-bottom:12px;scroll-behavior:smooth}
-.msg{padding:6px 8px;margin-bottom:4px;border-radius:8px;font-size:14px;line-height:1.5;animation:fadeIn .2s}
-.msg:last-child{margin-bottom:0}
-@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-.msg .time{font-size:11px;color:var(--text-secondary);margin-right:8px}
-.msg .user{font-weight:600;margin-right:6px}
-.msg .user.web{color:#8b5cf6}
-.msg.system{color:var(--text-secondary);font-style:italic;font-size:13px}
-.msg.join{color:#34c759;font-size:13px}
-.msg.leave{color:#ff453a;font-size:13px}
-.msg.death{color:#ff6b35;font-size:13px}
-.msg.advancement{color:gold;font-size:13px}
-.chat-input{display:flex;gap:8px;padding:8px 0}
-.chat-input input{flex:1;padding:10px 14px;border:1px solid var(--glass-border);border-radius:12px;font-size:14px;outline:none;background:var(--bg-card);color:var(--text);transition:border .25s}
-.chat-input input:focus{border-color:var(--accent)}
-.chat-input button{padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:filter .25s}
-.chat-input button:hover{filter:brightness(1.1)}
-.chat-input button:disabled{opacity:.4;cursor:default}
-.login-prompt{text-align:center;padding:24px;color:var(--text-secondary);font-size:14px}
-.login-prompt a{color:var(--accent);text-decoration:none;font-weight:600}
-.login-prompt a:hover{text-decoration:underline}
-.loading-msgs{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text-secondary);font-size:13px}
-.chat-nav{display:flex;gap:8px;margin-bottom:12px}
-.chat-nav a{text-decoration:none;font-size:13px;color:var(--text-secondary);padding:4px 10px;border-radius:8px;transition:all .25s}
-.chat-nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.chat-input {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 12px;
+  align-items: stretch;
+}
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+.chat-input button {
+  flex: none;
+  min-height: 48px;
+  padding: 0 26px;
+}
+.login-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  color: var(--q-dim);
+  font-family: var(--q-zh);
+  font-size: 13.5px;
+  letter-spacing: .06em;
+}
+.login-prompt a { color: var(--q-accent); }
+.login-prompt span { font-family: var(--q-mono); font-size: 11px; letter-spacing: .08em; color: var(--q-faint); }
+.loading-msgs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(40px, 8vh, 80px) 16px;
+  font: 400 11px / 1.4 var(--q-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+@media (max-width: 52rem), (pointer: coarse) {
+  .login-prompt a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (max-width: 52rem) {
+  .chat-container {
+    padding: 16px var(--q-gutter) max(20px, env(safe-area-inset-bottom));
+  }
+  .chat-header {
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+  .chat-messages {
+    padding: 14px;
+  }
+  .chat-input {
+    flex-direction: column;
+  }
+  .chat-input button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-status.online::before { animation: none; }
+}
 </style>
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
-      </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
-    </div>
-  </div>
-</nav>
+<body class="site-page" data-page="chat">
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
 
 <div class="chat-container">
+  <div class="q-sec"><span class="n">02</span><span class="zh">社区 — Live Chat</span><span class="rule"></span><span class="end">( 游戏内外实时互通 )</span></div>
   <div class="chat-header">
-    <div>
-      <h1>💬 游戏聊天</h1>
+    <div class="chat-title">
+      <h1 class="yq-page-title q-title" data-q-no-sec>游戏<em>聊天</em></h1>
+      <span class="q-sub">Live relay between server and web</span>
     </div>
     <div class="chat-status offline" id="status">未连接</div>
   </div>
-  
-  <div class="chat-messages" id="messages"><div class="loading-msgs">连接聊天服务器中...</div></div>
+
+  <div class="chat-messages q-panel q-ticks" id="messages"><div class="loading-msgs">连接聊天服务器中…</div></div>
   <div class="chat-input" id="inputArea" style="display:none">
-    <input type="text" id="msgInput" placeholder="输入消息..." maxlength="200" disabled>
-    <button id="sendBtn" disabled>发送</button>
+    <input class="input" type="text" id="msgInput" placeholder="输入消息…" maxlength="200" disabled>
+    <button class="button button-primary" id="sendBtn" disabled>发送</button>
   </div>
   <div class="login-prompt" id="loginPrompt">
-    <a href="/community">登录社区账号</a> 后即可发言<br>
-    <span style="font-size:12px">未登录也能看聊天</span>
+    <div><a class="q-link" href="/community">登录社区账号</a> 后即可发言</div>
+    <span>未登录也能查看实时聊天</span>
   </div>
 </div>
 
@@ -117,14 +240,14 @@ const sendBtn = document.getElementById('sendBtn');
 const loginPrompt = document.getElementById('loginPrompt');
 
 function setStatus(online) {
-  statusEl.textContent = online ? '🟢 已连接' : '🔴 未连接';
+  statusEl.textContent = online ? '已连接' : '未连接';
   statusEl.className = 'chat-status ' + (online ? 'online' : 'offline');
 }
 
 function addMessage(data) {
   const div = document.createElement('div');
   div.className = 'msg';
-  
+
   if (data.type === 'chat') {
     div.innerHTML = `<span class="time">${data.time||''}</span><span class="user${data.web?' web':''}">${escapeHtml(data.user)}</span>${escapeHtml(data.message)}`;
   } else if (data.type === 'join') {
@@ -148,9 +271,8 @@ function addMessage(data) {
   } else {
     div.textContent = JSON.stringify(data);
   }
-  
+
   messagesEl.insertBefore(div, messagesEl.firstChild);
-  // Newest at top: keep scroll at top
   messagesEl.scrollTop = 0;
 }
 
@@ -162,49 +284,46 @@ function escapeHtml(s) {
 
 function connect() {
   if (ws) ws.close();
-  
+
   try {
     ws = new WebSocket(wsUrl);
   } catch(e) {
     setStatus(false);
-    messagesEl.innerHTML = '<div class="loading-msgs">连接失败，10秒后重试...</div>';
+    messagesEl.innerHTML = '<div class="loading-msgs">连接失败，10秒后重试…</div>';
     clearTimeout(reconnectTimer);
     reconnectTimer = setTimeout(connect, 10000);
     return;
   }
-  
+
   ws.onopen = () => {
     setStatus(true);
     if (messagesEl.querySelector('.loading-msgs')) {
       messagesEl.innerHTML = '';
     }
-    // Don't show connect message at top; instead show at bottom once history loads
     messagesEl.insertAdjacentHTML('beforeend', '<div class="msg system" style="display:none">已连接到聊天服务器</div>');
   };
-  
+
   ws.onmessage = (event) => {
     try {
       const data = JSON.parse(event.data);
-      
+
       if (data.type === 'history' && Array.isArray(data.messages)) {
         messagesEl.innerHTML = '';
-        // History is oldest-first; reverse so newest at top
         for (let i = data.messages.length - 1; i >= 0; i--) addMessage(data.messages[i]);
         return;
       }
-      
+
       addMessage(data);
     } catch(e) {}
   };
-  
+
   ws.onclose = () => {
     setStatus(false);
-    // Show disconnect notice at bottom (will be pushed up by new messages)
-    messagesEl.insertAdjacentHTML('beforeend', '<div class="msg system">连接断开，5秒后重连...</div>');
+    messagesEl.insertAdjacentHTML('beforeend', '<div class="msg system">连接断开，5秒后重连…</div>');
     clearTimeout(reconnectTimer);
     reconnectTimer = setTimeout(connect, 5000);
   };
-  
+
   ws.onerror = () => {
     ws.close();
   };
@@ -213,19 +332,17 @@ function connect() {
 function sendMessage() {
   const text = msgInput.value.trim();
   if (!text || !ws || ws.readyState !== 1 || !username) return;
-  
-  // Block commands from web chat
+
   if (text.startsWith('/')) {
     addMessage({ type: 'system', message: '\u26a0\ufe0f \u4e0d\u5141\u8bb8\u5728\u7f51\u9875\u804a\u5929\u4e2d\u4f7f\u7528\u547d\u4ee4' });
     msgInput.value = '';
     return;
   }
-  
+
   ws.send(JSON.stringify({ type: 'send', user: username, message: text }));
   msgInput.value = '';
 }
 
-// Check login status
 fetch('/api/auth/me')
   .then(r => r.json())
   .then(data => {
@@ -234,9 +351,9 @@ fetch('/api/auth/me')
       inputArea.style.display = 'flex';
       msgInput.disabled = false;
       sendBtn.disabled = false;
-      loginPrompt.innerHTML = `以 <strong>${escapeHtml(username)}</strong> 身份发言 · <a href="/community" style="font-size:12px">退出</a>`;
-      msgInput.placeholder = `作为 ${username} 输入消息...`;
-      
+      loginPrompt.innerHTML = `<div>以 <strong>${escapeHtml(username)}</strong> 身份发言 · <a class="q-link" href="/community">退出</a></div><span>支持实时同步到游戏内聊天栏</span>`;
+      msgInput.placeholder = `作为 ${username} 输入消息…`;
+
       msgInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') sendMessage();
       });
@@ -250,10 +367,10 @@ fetch('/api/auth/me')
   })
   .catch(() => {});
 
-// Connect WebSocket
 connect();
 </script>
-<script src="/js/app.js"></script>
-<div class="grain-overlay"></div>
+<script src="/js/app.js?v=20261201s"></script>
+
+</main>
 </body>
 </html>

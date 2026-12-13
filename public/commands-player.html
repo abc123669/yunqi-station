@@ -1,346 +1,342 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN" data-theme-default="dark">
 <head>
-<meta charset=UTF-8>
-<meta name=viewport content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>游戏命令 - 云栖小站</title>
-<style>
-.page-commands{max-width:900px;margin:0 auto;padding:24px 24px 60px}
-.page-commands h1{font-size:24px;font-weight:700;margin-bottom:4px;color:var(--text)}
-.page-commands .desc{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
-.page-commands .tabs{display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap}
-.page-commands .tab{padding:6px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition);color:var(--text-secondary);border:1px solid var(--border);background:var(--bg)}
-.page-commands .tab:hover{color:var(--accent);border-color:var(--accent)}
-.page-commands .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.cat{margin-bottom:28px}
-.cat-title{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px;color:var(--text)}
-.cat-title .badge{font-size:10px;padding:1px 7px;border-radius:2em;font-weight:500;background:var(--accent-soft);color:var(--accent)}
-.cmd-table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.cmd-table td{padding:8px 14px;text-align:left;font-size:13px;border-bottom:1px solid var(--border)}
-.cmd-table th{padding:8px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:var(--bg-elevated);border-bottom:1px solid var(--border);font-weight:600;color:var(--text-secondary)}
-.cmd-table tr:last-child td{border-bottom:none}
-.cmd-table .cmd{font-family:var(--font-mono);font-size:13px;color:var(--accent);font-weight:500}
-.cmd-table .desc{color:var(--text)}
-.cmd-table .perm{font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono)}
-@media(max-width:600px){.page-commands{padding:16px 12px 40px}.cmd-table th,.cmd-table td{padding:6px 8px;font-size:12px}.cmd-table .cmd{font-size:12px}}
-</style>
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<meta name="description" content="云栖生存服常用命令手册 — 基础、传送、经济、领地、技能、商店、反熊与 VIP 命令速查。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/commands.css?v=20261201s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
+<body class="site-page" data-page="commands-player">
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+
+<div class="page-commands-wrap">
+  <header class="q-head">
+    <div class="q-sec"><span class="n">09</span><span class="zh">游戏指南 — Commands</span><span class="rule"></span><span class="end">( 点击命令即可复制 )</span></div>
+    <h1 class="page-title yq-page-title q-title">命令<em>手册</em></h1>
+    <span class="q-sub">Survival &amp; towny command reference</span>
+    <div class="q-head-row">
+      <p class="page-desc yq-page-desc q-lede">云栖生存服常用命令大全，按分类切换或从目录直达，点击命令文本即可复制到剪贴板。</p>
+      <div class="q-meta-list">
+        <div>版本<b>Java · Paper 1.21</b></div>
+        <div>VIP<b><a class="q-link" href="/vip-commands">VIP 专区命令 ↗</a></b></div>
+        <div>运维<b><a class="q-link" href="/admin-cmds">管理员手册 ↗</a></b></div>
       </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </header>
+
+  <div class="page-commands">
+    <aside class="reading-toc">
+      <div class="toc-heading q-mono">分类 — Index</div>
+      <details class="toc-details" id="tocDetails" open>
+        <summary>本页目录</summary>
+        <nav class="toc-links" aria-label="命令分类">
+          <a href="#basic" data-tab-link="basic"><span class="n">01</span><span>基础</span></a>
+          <a href="#teleport" data-tab-link="teleport"><span class="n">02</span><span>传送</span></a>
+          <a href="#economy" data-tab-link="economy"><span class="n">03</span><span>经济</span></a>
+          <a href="#land" data-tab-link="land"><span class="n">04</span><span>领地</span></a>
+          <a href="#skills" data-tab-link="skills"><span class="n">05</span><span>技能</span></a>
+          <a href="#shop" data-tab-link="shop"><span class="n">06</span><span>商店</span></a>
+          <a href="#tools" data-tab-link="tools"><span class="n">07</span><span>实用</span></a>
+          <a href="#fun" data-tab-link="fun"><span class="n">08</span><span>娱乐</span></a>
+          <a href="#protect" data-tab-link="protect"><span class="n">09</span><span>反熊</span></a>
+          <a href="#vip" data-tab-link="vip"><span class="n">10</span><span>VIP</span></a>
+        </nav>
+      </details>
+    </aside>
+
+    <div class="reading-body">
+      <div class="tabs" id="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="basic">基础</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="teleport">传送</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="economy">经济</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="land">领地</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="skills">技能</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="shop">商店</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="tools">实用</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="fun">娱乐</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="protect">反熊</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="vip">VIP</button>
+      </div>
+
+      <!-- 基础 -->
+      <div class="tab-content" id="tab-basic">
+        <div class="cat"><div class="cat-title">基础命令 <span class="badge">所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/spawn</td><td class="desc">回到出生点</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/register &lt;密码&gt; &lt;重复密码&gt;</td><td class="desc">首次进服注册</td><td class="perm">未注册</td></tr>
+        <tr><td class="cmd">/login &lt;密码&gt;</td><td class="desc">登录账号</td><td class="perm">未登录</td></tr>
+        <tr><td class="cmd">/changepassword &lt;旧&gt; &lt;新&gt;</td><td class="desc">修改密码（或 /cp）</td><td class="perm">已登录</td></tr>
+        <tr><td class="cmd">/list</td><td class="desc">查看在线玩家</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/msg &lt;玩家&gt; &lt;消息&gt;</td><td class="desc">私聊玩家</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/r &lt;消息&gt;</td><td class="desc">回复私聊</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/afk</td><td class="desc">离开/暂离状态</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/helpop &lt;消息&gt;</td><td class="desc">向管理发送求助信息</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/kit</td><td class="desc">领取新手礼包</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/playtime</td><td class="desc">查看在线时长</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/rules</td><td class="desc">查看服务器规则</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/ping</td><td class="desc">查看延迟</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/suicide</td><td class="desc">原地去世</td><td class="perm">所有人</td></tr>
+        </table></div></div>
+      </div>
+
+      <!-- 传送 -->
+      <div class="tab-content" id="tab-teleport" style="display:none">
+        <div class="cat"><div class="cat-title">传送类 <span class="badge">HuskHomes · 所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/tpa &lt;玩家&gt;</td><td class="desc">请求传送过去</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/tpahere &lt;玩家&gt;</td><td class="desc">请求传送过来</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/tpaccept</td><td class="desc">接受传送请求</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/tpdeny</td><td class="desc">拒绝传送请求</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/tptoggle</td><td class="desc">开关接收传送请求</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/back</td><td class="desc">返回上次位置</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（默认3个）</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/home [名称]</td><td class="desc">回家</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/delhome [名称]</td><td class="desc">删除家</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/spawn</td><td class="desc">回出生点</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/warp</td><td class="desc">传送到地标</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/warps</td><td class="desc">查看地标列表</td><td class="perm">所有人</td></tr>
+        </table></div></div>
+        <p class="cmd-note">所有传送命令均有3秒预热，移动或受伤将取消传送</p>
+      </div>
+
+      <!-- 经济 -->
+      <div class="tab-content" id="tab-economy" style="display:none">
+        <div class="cat"><div class="cat-title">经济系统 <span class="badge">XConomy</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/money</td><td class="desc">查看余额</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/pay &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">转账</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/baltop</td><td class="desc">富豪排行榜</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/points</td><td class="desc">查看云栖币余额</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/points pay &lt;玩家&gt; &lt;数量&gt;</td><td class="desc">转赠云栖币</td><td class="perm">所有人</td></tr>
+        </table></div>
+        <div class="cat-title">充值 <span class="badge">CooPay</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/cp trade &lt;wx/zfb&gt; &lt;金额&gt;</td><td class="desc">扫码充值（1元=6666币）</td><td class="perm">所有人</td></tr>
+        </table></div></div>
+      </div>
+
+      <!-- 领地 -->
+      <div class="tab-content" id="tab-land" style="display:none">
+        <div class="cat"><div class="cat-title">领地管理 <span class="badge">Dominion · 所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/dom wand</td><td class="desc">获取选区工具（木斧），选两点划领地</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/dom create &lt;名称&gt;</td><td class="desc">将选区创建为领地</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/dom info</td><td class="desc">查看当前所在领地信息</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/dom list</td><td class="desc">查看你的所有领地</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/dom rename &lt;名称&gt;</td><td class="desc">重命名领地</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom expand &lt;格数&gt;</td><td class="desc">向面朝方向扩张领地</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom contract &lt;格数&gt;</td><td class="desc">向面朝方向缩小领地</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom delete [名称]</td><td class="desc">删除领地</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom give &lt;玩家&gt;</td><td class="desc">转让领地所有权</td><td class="perm">领主</td></tr>
+        </table></div></div>
+        <div class="cat"><div class="cat-title">成员管理 <span class="badge">所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/dom addmember &lt;玩家&gt;</td><td class="desc">添加领地成员</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom removemember &lt;玩家&gt;</td><td class="desc">移除领地成员</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom addsubowner &lt;玩家&gt;</td><td class="desc">添加副领主</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom removesubowner &lt;玩家&gt;</td><td class="desc">移除副领主</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom flag &lt;标志&gt; &lt;true/false&gt;</td><td class="desc">设置领地标志（如 creeper_explode、fire_spread 等）</td><td class="perm">领主</td></tr>
+        <tr><td class="cmd">/dom gui</td><td class="desc">图形界面管理领地</td><td class="perm">领主</td></tr>
+        </table></div></div>
+        <div class="cat"><div class="cat-title">传送与查看 <span class="badge">所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/dom map</td><td class="desc">查看附近领地地图</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/dom tp &lt;名称&gt;</td><td class="desc">传送到领地</td><td class="perm">成员+</td></tr>
+        </table></div></div>
+        <p class="cmd-note">创建领地：先用木斧左键选第一角、右键选第二角（或 /dom wand 获取），然后 /dom create 命名即可。<br>
+        每个玩家初始可创建 3 块领地，VIP 享有更多额度。</p>
+      </div>
+
+      <!-- 技能 -->
+      <div class="tab-content" id="tab-skills" style="display:none">
+        <div class="cat"><div class="cat-title">技能系统 <span class="badge">AuraSkills · 所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/skills</td><td class="desc">打开技能界面</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/stats</td><td class="desc">查看角色属性</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/skill &lt;技能名&gt;</td><td class="desc">查看某个技能的详情</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/mana</td><td class="desc">查看魔力值</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/abilitybar</td><td class="desc">切换技能栏显示模式</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/leaderboard &lt;技能名&gt;</td><td class="desc">查看技能排行榜</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/levelup</td><td class="desc">查看上次升级记录</td><td class="perm">所有人</td></tr>
+        </table></div>
+        <div class="cat-title">战斗 <span class="badge">CombatLogX · 全服</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/combatlogx</td><td class="desc">查看战斗状态</td><td class="perm">所有人</td></tr>
+        </table></div></div>
+        <p class="cmd-note">通过挖掘、战斗、钓鱼等日常行为自动提升技能等级，解锁更强能力。<br>
+        战斗中退出游戏会生成替身 NPC，击败替身可掉落战利品。</p>
+      </div>
+
+      <!-- 商店 -->
+      <div class="tab-content" id="tab-shop" style="display:none">
+        <div class="cat"><div class="cat-title">系统商店 <span class="badge">UltimateShop</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/shop</td><td class="desc">打开商店界面</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/sell</td><td class="desc">打开出售界面</td><td class="perm">所有人</td></tr>
+        </table></div>
+        <div class="cat-title">箱子商店 <span class="badge">QuickShop</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">对着箱子左键</td><td class="desc">查看商店信息</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">对着箱子右键</td><td class="desc">购物/出售</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/qs create &lt;价格&gt;</td><td class="desc">创建商店</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/qs remove</td><td class="desc">删除商店</td><td class="perm">店主</td></tr>
+        <tr><td class="cmd">/qs price &lt;价格&gt;</td><td class="desc">修改价格</td><td class="perm">店主</td></tr>
+        <tr><td class="cmd">/qs find &lt;物品&gt;</td><td class="desc">搜索附近商店</td><td class="perm">所有人</td></tr>
+        </table></div></div>
+      </div>
+
+      <!-- 实用 -->
+      <div class="tab-content" id="tab-tools" style="display:none">
+        <div class="cat"><div class="cat-title">实用工具 <span class="badge">所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/near</td><td class="desc">查看附近玩家</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/hat</td><td class="desc">手持物品戴头上</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/ignore &lt;玩家&gt;</td><td class="desc">屏蔽玩家消息</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/mail &lt;send/read&gt;</td><td class="desc">发送/阅读邮件</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/skin &lt;玩家&gt;</td><td class="desc">更换皮肤</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/skin gui</td><td class="desc">打开皮肤选择器</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/pvdc</td><td class="desc">视距设置</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/spark tps</td><td class="desc">查看服务器 TPS</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/co inspect</td><td class="desc">查询模式（左键看放置，右键看破坏）</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/co near [半径]</td><td class="desc">附近方块记录</td><td class="perm">所有人</td></tr>
+        </table></div></div>
+      </div>
+
+      <!-- 娱乐 -->
+      <div class="tab-content" id="tab-fun" style="display:none">
+        <div class="cat"><div class="cat-title">GSit 动作 <span class="badge">所有人</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/sit</td><td class="desc">坐下</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/lay</td><td class="desc">躺下</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/crawl</td><td class="desc">匍匐前进</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/spin</td><td class="desc">旋转</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/bellyflop</td><td class="desc">肚皮拍地</td><td class="perm">所有人</td></tr>
+        </table></div>
+        <div class="cat-title">每日任务 <span class="badge">ODailyQuests</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/dq</td><td class="desc">查看每日任务</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/dailyquests</td><td class="desc">任务菜单（同上）</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/dq reroll &lt;序号&gt;</td><td class="desc">重随机一个任务</td><td class="perm">所有人</td></tr>
+        </table></div>
+        <div class="cat-title">签到 <span class="badge">LiteSignIn</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/signin</td><td class="desc">签到领奖</td><td class="perm">所有人</td></tr>
+        </table></div>
+        <div class="cat-title">称号 <span class="badge">PlayerTitle</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/titles</td><td class="desc">称号界面</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/titles set &lt;id&gt;</td><td class="desc">佩戴称号</td><td class="perm">所有人</td></tr>
+        </table></div>
+        <div class="cat-title">宝箱 <span class="badge">ExcellentCrates</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/crates</td><td class="desc">打开抽奖</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/key</td><td class="desc">查看钥匙</td><td class="perm">所有人</td></tr>
+        </table></div></div>
+      </div>
+
+      <!-- 反熊 -->
+      <div class="tab-content" id="tab-protect" style="display:none">
+        <div class="cat"><div class="cat-title">CoreProtect 查询 <span class="badge">所有人可查</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/co inspect</td><td class="desc">查询模式（左键看放置，右键看破坏）</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/co near [半径]</td><td class="desc">附近方块记录</td><td class="perm">所有人</td></tr>
+        <tr><td class="cmd">/co lookup</td><td class="desc">高级查询</td><td class="perm">管理员</td></tr>
+        <tr><td class="cmd">/co rollback</td><td class="desc">回滚方块</td><td class="perm">管理员</td></tr>
+        </table></div></div>
+      </div>
+
+      <!-- VIP -->
+      <div class="tab-content" id="tab-vip" style="display:none">
+        <div class="cat"><div class="cat-title">VIP 专属 <span class="badge">VIP月卡 ¥10</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/nick &lt;名称&gt;</td><td class="desc">彩色昵称</td><td class="perm">VIP</td></tr>
+        <tr><td class="cmd">/craft</td><td class="desc">随身工作台</td><td class="perm">VIP</td></tr>
+        <tr><td class="cmd">/ec</td><td class="desc">随身末影箱</td><td class="perm">VIP</td></tr>
+        <tr><td class="cmd">/back</td><td class="desc">返回死亡点</td><td class="perm">VIP</td></tr>
+        <tr><td class="cmd">/playerwarp create</td><td class="desc">创建公共传送点</td><td class="perm">VIP</td></tr>
+        <tr><td class="cmd">/ptt</td><td class="desc">VIP专属称号</td><td class="perm">VIP</td></tr>
+        <tr><td class="cmd">/dom create</td><td class="desc">创建领地（最多3块）</td><td class="perm">VIP</td></tr>
+        <tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（VIP 5个）</td><td class="perm">VIP</td></tr>
+        </table></div>
+        <div class="cat-title">SVIP 额外 <span class="badge">SVIP月卡 ¥30</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/fly</td><td class="desc">在领地内飞行</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/flyspeed &lt;速度&gt;</td><td class="desc">调节飞行速度</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/feed</td><td class="desc">恢复饱食度</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/repair</td><td class="desc">修复手持物品</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/heal</td><td class="desc">回复满生命（冷却1h）</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/top</td><td class="desc">传送至最高处</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/workbench</td><td class="desc">随身工作台</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/anvil</td><td class="desc">随身铁砧</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/grindstone</td><td class="desc">随身砂轮</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/cartographytable</td><td class="desc">随身制图台</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/loom</td><td class="desc">随身织布机</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/disposal</td><td class="desc">随身垃圾桶</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/dom create</td><td class="desc">创建领地（最多10块）</td><td class="perm">SVIP</td></tr>
+        <tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（SVIP 10个）</td><td class="perm">SVIP</td></tr>
+        </table></div></div>
+        <div class="cat"><div class="cat-title">Super VIP 特权 <span class="badge">Super VIP ¥98/月</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+        <tr><th>命令</th><th>说明</th><th>权限</th></tr>
+        <tr><td class="cmd">/fly</td><td class="desc">全服飞行（不含下界/末地）</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/flyspeed &lt;速度&gt;</td><td class="desc">调节飞行速度</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/jump</td><td class="desc">跳跃到目标方块（冷却30s）</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/feed</td><td class="desc">恢复饱食度</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/repair</td><td class="desc">修复手持物品</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/heal</td><td class="desc">回复满生命（冷却1h）</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/top</td><td class="desc">传送至最高处</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/workbench</td><td class="desc">随身工作台</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/anvil</td><td class="desc">随身铁砧</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/grindstone</td><td class="desc">随身砂轮</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/cartographytable</td><td class="desc">随身制图台</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/loom</td><td class="desc">随身织布机</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/disposal</td><td class="desc">随身垃圾桶</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/dom create</td><td class="desc">创建领地（上限30块）</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（上限50个）</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/home [名称]</td><td class="desc">传送到家</td><td class="perm">Super VIP</td></tr>
+        <tr><td class="cmd">/ptt</td><td class="desc">Super VIP金色称号</td><td class="perm">Super VIP</td></tr>
+        </table></div>
+        <p class="cmd-note">VIP自动金色 · SVIP自动青色 · Super VIP全特权+金色/青色聊天<br>
+        游戏内购买：<code data-copy="/cp buy vip wx">/cp buy vip wx</code>（VIP ¥10/月）·
+        <code data-copy="/cp buy svip wx">/cp buy svip wx</code>（SVIP ¥30/月）·
+        <code data-copy="/cp buy supervip wx">/cp buy supervip wx</code>（Super VIP ¥98/月）</p></div>
+      </div>
     </div>
   </div>
-</nav>
-
-<div class="page-commands">
-<h1 class="page-title">📖 命令手册</h1>
-<p class="page-desc">云栖生存服 · 常用命令大全 &nbsp;|&nbsp; <a href="/admin-cmds" style="color:var(--accent);text-decoration:none;font-weight:500">👉 管理员手册</a></p>
-
-<div class="tabs" id="tabs">
-<button class="tab active" data-tab="basic">⭐ 基础</button>
-<button class="tab" data-tab="teleport">🌍 传送</button>
-<button class="tab" data-tab="economy">💰 经济</button>
-<button class="tab" data-tab="land">🏠 领地</button>
-<button class="tab" data-tab="skills">⚡ 技能</button>
-<button class="tab" data-tab="shop">🛒 商店</button>
-<button class="tab" data-tab="tools">🔧 实用</button>
-<button class="tab" data-tab="fun">🎮 娱乐</button>
-<button class="tab" data-tab="protect">🛡️ 反熊</button>
-<button class="tab" data-tab="vip">👑 VIP</button>
-</div>
-
-<!-- ⭐ 基础 -->
-<div class="tab-content" id="tab-basic">
-<div class="cat"><div class="cat-title">📌 基础命令 <span class="badge">所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/spawn</td><td class="desc">回到出生点</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/register &lt;密码&gt; &lt;重复密码&gt;</td><td class="desc">首次进服注册</td><td class="perm">未注册</td></tr>
-<tr><td class="cmd">/login &lt;密码&gt;</td><td class="desc">登录账号</td><td class="perm">未登录</td></tr>
-<tr><td class="cmd">/changepassword &lt;旧&gt; &lt;新&gt;</td><td class="desc">修改密码（或 /cp）</td><td class="perm">已登录</td></tr>
-<tr><td class="cmd">/list</td><td class="desc">查看在线玩家</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/msg &lt;玩家&gt; &lt;消息&gt;</td><td class="desc">私聊玩家</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/r &lt;消息&gt;</td><td class="desc">回复私聊</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/afk</td><td class="desc">离开/暂离状态</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/helpop &lt;消息&gt;</td><td class="desc">向管理发送求助信息</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/kit</td><td class="desc">领取新手礼包</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/rules</td><td class="desc">查看服务器规则</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/ping</td><td class="desc">查看延迟</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/suicide</td><td class="desc">原地去世 😵</td><td class="perm">所有人</td></tr>
-</table></div>
-</div>
-
-<!-- 🌍 传送 -->
-<div class="tab-content" id="tab-teleport" style="display:none">
-<div class="cat"><div class="cat-title">📍 传送类 <span class="badge">HuskHomes · 所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/tpa &lt;玩家&gt;</td><td class="desc">请求传送过去</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/tpahere &lt;玩家&gt;</td><td class="desc">请求传送过来</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/tpaccept</td><td class="desc">接受传送请求</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/tpdeny</td><td class="desc">拒绝传送请求</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/tptoggle</td><td class="desc">开关接收传送请求</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/back</td><td class="desc">返回上次位置</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（默认3个）</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/home [名称]</td><td class="desc">回家</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/delhome [名称]</td><td class="desc">删除家</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/spawn</td><td class="desc">回出生点</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/warp</td><td class="desc">传送到地标</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/warps</td><td class="desc">查看地标列表</td><td class="perm">所有人</td></tr>
-</table></div>
-<p style="font-size:13px;color:var(--text-secondary);margin-top:12px">⚡ 所有传送命令均有3秒预热，移动或受伤将取消传送</p>
-</div>
-
-<!-- 💰 经济 -->
-<div class="tab-content" id="tab-economy" style="display:none">
-<div class="cat"><div class="cat-title">💵 经济系统 <span class="badge">XConomy</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/money</td><td class="desc">查看余额</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/pay &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">转账</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/baltop</td><td class="desc">富豪排行榜</td><td class="perm">所有人</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">💳 充值 <span class="badge">CooPay</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/cp trade &lt;wx/zfb&gt; &lt;金额&gt;</td><td class="desc">扫码充值（1元=6666币）</td><td class="perm">所有人</td></tr>
-</table></div>
-</div>
-
-<!-- 🏠 领地 -->
-<div class="tab-content" id="tab-land" style="display:none">
-<div class="cat"><div class="cat-title">🏠 领地管理 <span class="badge">Dominion · 所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/dom wand</td><td class="desc">获取选区工具（木斧），选两点划领地</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/dom create &lt;名称&gt;</td><td class="desc">将选区创建为领地</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/dom info</td><td class="desc">查看当前所在领地信息</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/dom list</td><td class="desc">查看你的所有领地</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/dom rename &lt;名称&gt;</td><td class="desc">重命名领地</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom expand &lt;格数&gt;</td><td class="desc">向面朝方向扩张领地</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom contract &lt;格数&gt;</td><td class="desc">向面朝方向缩小领地</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom delete [名称]</td><td class="desc">删除领地</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom give &lt;玩家&gt;</td><td class="desc">转让领地所有权</td><td class="perm">领主</td></tr>
-</table></div>
-<div class="cat"><div class="cat-title">👥 成员管理 <span class="badge">所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/dom addmember &lt;玩家&gt;</td><td class="desc">添加领地成员</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom removemember &lt;玩家&gt;</td><td class="desc">移除领地成员</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom addsubowner &lt;玩家&gt;</td><td class="desc">添加副领主</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom removesubowner &lt;玩家&gt;</td><td class="desc">移除副领主</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom flag &lt;标志&gt; &lt;true/false&gt;</td><td class="desc">设置领地标志（如 creeper_explode、fire_spread 等）</td><td class="perm">领主</td></tr>
-<tr><td class="cmd">/dom gui</td><td class="desc">图形界面管理领地</td><td class="perm">领主</td></tr>
-</table></div>
-<div class="cat"><div class="cat-title">🗺️ 传送与查看 <span class="badge">所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/dom map</td><td class="desc">查看附近领地地图</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/dom tp &lt;名称&gt;</td><td class="desc">传送到领地</td><td class="perm">成员+</td></tr>
-</table></div>
-<p style="font-size:13px;color:var(--text-secondary);margin-top:12px">💡 创建领地：先用木斧左键选第一角、右键选第二角（或 /dom wand 获取），然后 /dom create 命名即可。<br>
-💡 每个玩家初始可创建 3 块领地，VIP 享有更多额度。</p>
-</div>
-
-<!-- ⚡ 技能 -->
-<div class="tab-content" id="tab-skills" style="display:none">
-<div class="cat"><div class="cat-title">⚡ 技能系统 <span class="badge">AuraSkills · 所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/skills</td><td class="desc">打开技能界面</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/stats</td><td class="desc">查看角色属性</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/skill &lt;技能名&gt;</td><td class="desc">查看某个技能的详情</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/mana</td><td class="desc">查看魔力值</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/abilitybar</td><td class="desc">切换技能栏显示模式</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/leaderboard &lt;技能名&gt;</td><td class="desc">查看技能排行榜</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/levelup</td><td class="desc">查看上次升级记录</td><td class="perm">所有人</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">⚔️ 战斗 <span class="badge">CombatPlus · 全服</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/cpskill</td><td class="desc">查看战斗技能（原 /combatlogx 已替换为 CombatPlus）</td><td class="perm">所有人</td></tr>
-</table></div>
-<p style="font-size:13px;color:var(--text-secondary);margin-top:12px">💡 通过挖掘、战斗、钓鱼等日常行为自动提升技能等级，解锁更强能力。<br>
-💡 战斗中退出游戏会生成替身 NPC，击败替身可掉落战利品。</p>
-</div>
-
-<!-- 🛒 商店 -->
-<div class="tab-content" id="tab-shop" style="display:none">
-<div class="cat"><div class="cat-title">🛍️ 系统商店 <span class="badge">CustomShop</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/shop &lt;商店名&gt;</td><td class="desc">打开商店（CustomShop，/cshop 查看列表）</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/cshop list</td><td class="desc">查看商店列表（原 /sell 不可用）</td><td class="perm">所有人</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">🎁 箱子商店 <span class="badge">QuickShop</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">对着箱子左键</td><td class="desc">查看商店信息</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">对着箱子右键</td><td class="desc">购物/出售</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/qs create &lt;价格&gt;</td><td class="desc">创建商店</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/qs remove</td><td class="desc">删除商店</td><td class="perm">店主</td></tr>
-<tr><td class="cmd">/qs price &lt;价格&gt;</td><td class="desc">修改价格</td><td class="perm">店主</td></tr>
-<tr><td class="cmd">/qs find &lt;物品&gt;</td><td class="desc">搜索附近商店</td><td class="perm">所有人</td></tr>
-</table></div>
-</div>
-
-<!-- 🔧 实用 -->
-<div class="tab-content" id="tab-tools" style="display:none">
-<div class="cat"><div class="cat-title">🛠️ 实用工具 <span class="badge">所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/near</td><td class="desc">查看附近玩家</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/hat</td><td class="desc">手持物品戴头上</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/ignore &lt;玩家&gt;</td><td class="desc">屏蔽玩家消息</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/mail &lt;send/read&gt;</td><td class="desc">发送/阅读邮件</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/skin &lt;玩家&gt;</td><td class="desc">更换皮肤（需要 skinsrestorer.player）</td><td class="perm">所有人*</td></tr>
-<tr><td class="cmd">/skin gui</td><td class="desc">打开皮肤选择器</td><td class="perm">所有人*</td></tr>
-<tr><td class="cmd">/spark tps</td><td class="desc">查看服务器 TPS</td><td class="perm" style="color:#f59e0b">管理员</td></tr>
-<tr><td class="cmd">/co inspect</td><td class="desc">查询模式（左键看放置，右键看破坏）</td><td class="perm" style="color:#f59e0b">管理员</td></tr>
-<tr><td class="cmd">/co near [半径]</td><td class="desc">附近方块记录</td><td class="perm" style="color:#f59e0b">管理员</td></tr>
-</table></div>
-</div>
-
-<!-- 🎮 娱乐 -->
-<div class="tab-content" id="tab-fun" style="display:none">
-<div class="cat"><div class="cat-title">🪑 GSit 动作 <span class="badge">所有人</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/sit</td><td class="desc">坐下</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/lay</td><td class="desc">躺下</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/crawl</td><td class="desc">匍匐前进</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/spin</td><td class="desc">旋转</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/bellyflop</td><td class="desc">肚皮拍地</td><td class="perm">所有人</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">🎲 每日任务 <span class="badge">ODailyQuests</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/dq</td><td class="desc">查看每日任务</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/dailyquests</td><td class="desc">任务菜单（同上）</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/dq reroll &lt;序号&gt;</td><td class="desc">重随机一个任务</td><td class="perm" style="color:#f59e0b">管理员</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">📆 签到 <span class="badge">LiteSignIn</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/signin</td><td class="desc">签到领奖</td><td class="perm">所有人</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">🎊 称号 <span class="badge">PlayerTitle</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/titles</td><td class="desc">称号界面</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/titles set &lt;id&gt;</td><td class="desc">佩戴称号</td><td class="perm">所有人</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">📦 宝箱 <span class="badge">ExcellentCrates</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/crates</td><td class="desc">打开抽奖</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/key</td><td class="desc">查看钥匙</td><td class="perm">所有人</td></tr>
-</table></div>
-</div>
-
-<!-- 🛡️ 反熊 -->
-<div class="tab-content" id="tab-protect" style="display:none">
-<div class="cat"><div class="cat-title">🛡️ CoreProtect 查询 <span class="badge">所有人可查</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/co inspect</td><td class="desc">查询模式（左键看放置，右键看破坏）</td><td class="perm" style="color:#f59e0b">管理员</td></tr>
-<tr><td class="cmd">/co near [半径]</td><td class="desc">附近方块记录</td><td class="perm" style="color:#f59e0b">管理员</td></tr>
-<tr><td class="cmd">/co lookup</td><td class="desc">高级查询</td><td class="perm">管理员</td></tr>
-<tr><td class="cmd">/co rollback</td><td class="desc">回滚方块</td><td class="perm">管理员</td></tr>
-</table></div>
-</div>
-
-<!-- 👑 VIP -->
-<div class="tab-content" id="tab-vip" style="display:none">
-<div class="cat"><div class="cat-title">👑 VIP 专属 <span class="badge">VIP月卡 ¥10</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/craft</td><td class="desc">随身工作台</td><td class="perm">VIP</td></tr>
-<tr><td class="cmd">/ec</td><td class="desc">随身末影箱</td><td class="perm">VIP</td></tr>
-<tr><td class="cmd">/back</td><td class="desc">返回死亡点</td><td class="perm">VIP</td></tr>
-<tr><td class="cmd">/playerwarp create</td><td class="desc">创建公共传送点</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/ptt</td><td class="desc">VIP专属称号</td><td class="perm">VIP</td></tr>
-<tr><td class="cmd">/dom create</td><td class="desc">创建领地（默认上限 10 块）</td><td class="perm">所有人</td></tr>
-<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（VIP 5个）</td><td class="perm">VIP</td></tr>
-</table>
-<div class="cat-title" style="margin-top:20px">🌟 SVIP 额外 <span class="badge">SVIP月卡 ¥30</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/fly</td><td class="desc">飞行（⚠️ 权限未授予 SVIP，仅 Super VIP 可用）</td><td class="perm" style="color:#f59e0b">Super VIP</td></tr>
-<tr><td class="cmd">/feed</td><td class="desc">恢复饱食度</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/repair</td><td class="desc">修复手持物品</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/top</td><td class="desc">传送至最高处</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/workbench</td><td class="desc">随身工作台</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/anvil</td><td class="desc">随身铁砧</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/grindstone</td><td class="desc">随身砂轮</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/cartographytable</td><td class="desc">随身制图台</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/loom</td><td class="desc">随身织布机</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/disposal</td><td class="desc">随身垃圾桶</td><td class="perm">SVIP</td></tr>
-<tr><td class="cmd">/dom create</td><td class="desc">创建领地（上限 50 块）</td><td class="perm">SVIP+</td></tr>
-<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（SVIP 10个）</td><td class="perm">SVIP</td></tr>
-</table>
-</div>
-<div class="cat-title" style="margin-top:20px">💎 Super VIP 特权 <span class="badge">Super VIP ¥98/月</span></div>
-<table class="cmd-table">
-<tr><th>命令</th><th>说明</th><th>权限</th></tr>
-<tr><td class="cmd">/fly</td><td class="desc">全服飞行（不含下界/末地）</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/jump</td><td class="desc">跳跃到目标方块（冷却30s）</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/feed</td><td class="desc">恢复饱食度</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/repair</td><td class="desc">修复手持物品</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/top</td><td class="desc">传送至最高处</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/workbench</td><td class="desc">随身工作台</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/anvil</td><td class="desc">随身铁砧</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/grindstone</td><td class="desc">随身砂轮</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/cartographytable</td><td class="desc">随身制图台</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/loom</td><td class="desc">随身织布机</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/disposal</td><td class="desc">随身垃圾桶</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/dom create</td><td class="desc">创建领地（上限 50 块）</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/sethome [名称]</td><td class="desc">设置家（上限50个）</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/home [名称]</td><td class="desc">传送到家</td><td class="perm">Super VIP</td></tr>
-<tr><td class="cmd">/ptt</td><td class="desc">Super VIP金色称号</td><td class="perm">Super VIP</td></tr>
-</table>
-<p style="font-size:13px;color:var(--text-secondary);margin-top:16px">💡 VIP自动金色 · SVIP自动青色 · Super VIP全特权+金色/青色聊天<br>
-💡 游戏内购买：<code style="background:var(--accent-soft);padding:2px 6px;border-radius:4px;color:var(--accent)">/cp buy vip wx</code>（VIP ¥10/月）· 
-<code style="background:var(--accent-soft);padding:2px 6px;border-radius:4px;color:var(--accent)">/cp buy svip wx</code>（SVIP ¥30/月）· 
-<code style="background:var(--accent-soft);padding:2px 6px;border-radius:4px;color:var(--accent)">/cp buy supervip wx</code>（Super VIP ¥98/月）</p>
-</div>
-
-</div>
-
-</div>
-
 </div>
 
 <script>
@@ -349,16 +345,44 @@ const contents={};
 document.querySelectorAll('.tab-content').forEach(el=>{contents[el.id.replace('tab-','')]=el;});
 tabs.forEach(tab=>{
 tab.addEventListener('click',()=>{
-tabs.forEach(t=>t.classList.remove('active'));
-tab.classList.add('active');
+tabs.forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false');});
+tab.classList.add('active');tab.setAttribute('aria-selected','true');
 Object.values(contents).forEach(c=>c.style.display='none');
 const id=tab.dataset.tab;
 if(contents[id])contents[id].style.display='block';
+document.querySelectorAll('[data-tab-link]').forEach(a=>a.classList.toggle('is-active',a.getAttribute('data-tab-link')===id));
 });
 });
 
+document.querySelectorAll('[data-tab-link]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    e.preventDefault();
+    var btn=document.querySelector('.tab[data-tab="'+a.getAttribute('data-tab-link')+'"]');
+    if(btn)btn.click();
+    var d=document.getElementById('tocDetails');
+    if(d && window.matchMedia('(max-width:52rem)').matches)d.open=false;
+    var body=document.querySelector('.reading-body');
+    var reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(body)body.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+  });
+});
+
+document.querySelectorAll('.cmd-table td.cmd').forEach(function(td){
+  var txt=td.textContent.trim();
+  if(txt.charAt(0)==='/'){ td.setAttribute('data-copy', txt); td.setAttribute('data-cursor','复制'); }
+});
 </script>
-<script src="/js/app.js"></script>
-<div class="grain-overlay"></div>
+<script src="/js/app.js?v=20261201s"></script>
+<script>
+(function(){
+  var d=document.getElementById('tocDetails'); if(!d)return;
+  var mq=window.matchMedia('(max-width:52rem)');
+  function sync(){ d.open=!mq.matches; }
+  sync(); if(mq.addEventListener)mq.addEventListener('change',sync); else if(mq.addListener)mq.addListener(sync);
+})();
+</script>
+
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

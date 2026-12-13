@@ -1,250 +1,187 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>个人中心 — 云栖小站</title>
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<script src="/js/app.js?v=20261201s"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileReady" defer></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
 <style>
-/* ─── 页面布局 ─── */
-.page-profile{max-width:800px;margin:0 auto;padding:32px 24px 64px}
-.page-title{font-size:20px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
-.page-desc{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
+.page-profile{max-width:var(--yq-container-max,1380px);margin:0 auto;padding:clamp(28px,4vw,48px) clamp(18px,4vw,56px) clamp(72px,9vh,112px)}
+.page-profile .q-head{padding-top:clamp(12px,2.5vh,36px);margin-bottom:clamp(24px,4vh,40px)}
+.profile-page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+#logoutBtn{font-family:var(--q-mono);font-size:.76rem;letter-spacing:.08em;min-height:44px;padding:0 18px}
+.page-desc{font-family:var(--q-zh);font-size:clamp(.95rem,1.08vw,1.04rem);color:var(--q-dim);margin:14px 0 32px;line-height:1.9}
 
-/* ─── 未登录提示 ─── */
-.guest-box{text-align:center;padding:60px 24px}
-.guest-box svg{width:40px;height:40px;color:var(--text-tertiary);margin-bottom:12px;opacity:.5}
-.guest-box h2{font-size:18px;font-weight:600;margin-bottom:4px}
-.guest-box p{font-size:14px;color:var(--text-secondary);margin-bottom:20px}
+/* ── 未登录引导面（保留水墨云海意象） ── */
+.profile-guest{position:relative;isolation:isolate;min-height:clamp(22rem,42vh,30rem);padding:clamp(28px,4.2vw,52px);border:1px solid var(--q-line);background:var(--q-panel);border-radius:0}
+.profile-guest .q-head{padding-top:0;margin-bottom:20px}
+.profile-cloudsea{position:absolute;z-index:-1;inset:0 0 0 30%;overflow:hidden;background:url('/images/profile-cloudsea.webp') 63% 55% / cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 66%),linear-gradient(0deg,transparent,#000 20%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 66%),linear-gradient(0deg,transparent,#000 20%,#000 78%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;opacity:.34;mix-blend-mode:screen;pointer-events:none}
+:root[data-theme="light"] .profile-cloudsea{mix-blend-mode:multiply;opacity:.48}
+.profile-guest .yq-page-desc{font-family:var(--q-zh);font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.9;color:var(--q-dim);max-width:44ch;margin:16px 0 28px}
+.profile-guest .button{min-height:46px}
 
-/* ─── 用户信息头 ─── */
-.profile-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:20px 24px}
-.profile-avatar{
-  width:56px;height:56px;border-radius:50%;flex-shrink:0;
-  background:var(--accent-soft);display:flex;
-  align-items:center;justify-content:center;
-  font-size:22px;font-weight:700;color:var(--accent);
-  user-select:none;border:2px solid var(--border-light);
-}
+/* ── 登录态名片栏 ── */
+.profile-header{display:flex;align-items:center;gap:20px;margin-bottom:28px;padding:24px;border:1px solid var(--q-line);background:var(--q-panel);border-radius:0;flex-wrap:wrap}
+.profile-avatar{width:64px;height:64px;border-radius:0;flex-shrink:0;background:var(--yq-accent-soft);display:flex;align-items:center;justify-content:center;font-family:var(--q-mono);font-size:1.4rem;font-weight:600;color:var(--q-accent);user-select:none;border:1px solid var(--q-line-2)}
 .profile-info{flex:1;min-width:0}
-.profile-name{font-size:20px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.profile-name .mc-badge{font-size:11px;padding:2px 8px;border-radius:2em;background:var(--success-soft);color:var(--success);font-weight:500;display:inline-flex;align-items:center;gap:4px}
-.profile-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:6px;font-size:13px;color:var(--text-tertiary)}
-.profile-meta span{display:flex;align-items:center;gap:4px}
+.profile-name{font-family:var(--q-sans);font-size:clamp(1.2rem,2vw,1.5rem);font-weight:600;color:var(--q-fg);display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.profile-name .mc-badge{font-family:var(--q-mono);font-size:.72rem;letter-spacing:.06em;padding:4px 10px;border-radius:0;border:1px solid color-mix(in srgb,var(--yq-success) 38%,transparent);background:var(--yq-success-soft);color:var(--yq-success);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.profile-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-family:var(--q-mono);font-size:.78rem;color:var(--q-faint)}
+.profile-meta span{display:flex;align-items:center;gap:6px}
 .profile-meta svg{width:14px;height:14px}
 
-/* ─── 统计卡片网格 ─── */
-.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
-@media(max-width:540px){.stats-grid{grid-template-columns:1fr}}
+/* ── 数据卡片与统计格网 ── */
+.page-profile .card{border:1px solid var(--q-line);background:var(--q-panel);border-radius:0;padding:clamp(20px,3vw,30px);box-shadow:none}
+.page-profile .card-header{display:flex;align-items:center;gap:10px;font-family:var(--q-mono);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--q-accent);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--q-line-3)}
+.page-profile .card-header svg{width:16px;height:16px;flex-shrink:0}
 
-.stat-card{
-  padding:16px;border:1px solid var(--border);border-radius:var(--radius);
-  display:flex;align-items:center;gap:12px;
-  background:var(--bg-card);transition:box-shadow var(--transition),transform var(--transition);
-}
-.stat-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
-.stat-icon{
-  width:36px;height:36px;border-radius:8px;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:16px;
-}
-.stat-icon.blue{background:rgba(9,105,218,0.10);color:var(--accent)}
-.stat-icon.green{background:rgba(26,127,55,0.10);color:var(--success)}
-.stat-icon.red{background:rgba(207,34,46,0.10);color:var(--danger)}
-.stat-icon.purple{background:rgba(130,80,223,0.10);color:#8250df}
-.stat-icon.orange{background:rgba(191,115,31,0.10);color:#bf730f}
-.stat-icon.teal{background:rgba(27,158,140,0.10);color:#1b9e8c}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--q-line);border:1px solid var(--q-line);margin-top:4px}
+.stat-card{padding:20px 18px;border:0;border-radius:0;display:flex;align-items:center;gap:14px;background:var(--q-panel);min-width:0}
+.stat-icon{width:38px;height:38px;border-radius:0;border:1px solid var(--q-line);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.stat-icon svg{width:18px;height:18px}
+.stat-icon.blue{background:var(--yq-primary-soft);color:var(--yq-primary)}
+.stat-icon.green{background:var(--yq-success-soft);color:var(--yq-success)}
+.stat-icon.red{background:var(--yq-danger-soft);color:var(--yq-danger)}
+.stat-icon.purple{background:var(--yq-accent-soft);color:var(--yq-accent)}
+.stat-icon.orange{background:var(--yq-warning-soft);color:var(--yq-warning)}
+.stat-icon.teal{background:var(--yq-primary-soft);color:var(--yq-info)}
 .stat-body{flex:1;min-width:0}
-.stat-value{font-size:18px;font-weight:600;color:var(--text);line-height:1.2}
-.stat-label{font-size:12px;color:var(--text-tertiary);margin-top:1px}
+.stat-value{font-family:var(--q-mono);font-size:clamp(1.05rem,1.4vw,1.28rem);font-weight:600;color:var(--q-fg);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat-label{font-family:var(--q-zh);font-size:.78rem;color:var(--q-dim);margin-top:4px}
 
-/* ─── 关联游戏按钮 ─── */
-.link-section{margin-top:16px}
-.link-btn{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:8px 16px;border:1px dashed var(--border);border-radius:var(--radius);
-  background:var(--bg);color:var(--text-secondary);font-size:13px;
-  cursor:pointer;transition:all var(--transition);font-family:inherit;
+/* ── 关联状态 ── */
+.link-section{margin-top:24px}
+.link-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px dashed var(--q-line);border-radius:0;background:var(--q-panel);color:var(--q-dim);font-family:var(--q-mono);font-size:.78rem;cursor:pointer;min-height:44px}
+.link-btn.linked{border-style:solid;border-color:color-mix(in srgb,var(--yq-success) 42%,transparent);background:var(--yq-success-soft);color:var(--yq-success);cursor:default}
+
+/* ── 空数据 ── */
+.empty-mc{display:flex;flex-direction:column;align-items:center;gap:10px;padding:42px 16px;text-align:center;color:var(--q-dim)}
+.empty-mc svg{width:28px;height:28px;opacity:.45}
+.empty-mc .hint{font-family:var(--q-zh);font-size:.92rem}
+
+/* ── 设备审批 ── */
+#deviceCard{margin-top:24px}
+#deviceList{display:flex;flex-direction:column;gap:10px}
+.device-row{margin:0;padding:14px 16px;border:1px solid var(--q-line);background:color-mix(in srgb,var(--q-bg) 45%,transparent);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.device-row .button{white-space:nowrap;min-height:44px}
+.device-row .button+.button{margin-left:4px}
+.device-empty{text-align:center;padding:24px;color:var(--q-dim)}
+.device-empty .hint{font-family:var(--q-zh);font-size:.9rem}
+.device-ip{font-family:var(--q-mono);font-size:.86rem;font-weight:500;color:var(--q-fg);overflow-wrap:anywhere}
+.device-time{font-family:var(--q-mono);font-size:.74rem;color:var(--q-faint);margin-top:4px}
+
+/* ── Turnstile 弹窗 ── */
+.turnstile-modal{position:fixed;inset:0;z-index:calc(var(--yq-z-modal) + 100);background:rgba(6,6,10,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.turnstile-modal.open{display:flex}
+.turnstile-box{background:var(--q-panel-solid);border:1px solid var(--q-line-2);border-radius:0;padding:28px 24px;max-width:400px;width:100%;text-align:center;box-shadow:none}
+.turnstile-title{font-family:var(--q-zh);font-size:1.1rem;font-weight:600;margin-bottom:6px;color:var(--q-fg)}
+.turnstile-desc{font-family:var(--q-zh);font-size:.9rem;color:var(--q-dim);margin-bottom:20px}
+.turnstile-status{font-family:var(--q-mono);font-size:.76rem;color:var(--q-faint);margin-top:14px}
+
+/* ── 登录对话框（栖光极细线版） ── */
+.yq-dialog{border:1px solid var(--q-line-2);border-radius:0;background:var(--q-panel-solid);color:var(--q-fg);max-width:420px;width:calc(100% - 28px);padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.yq-dialog::backdrop{background:rgba(6,6,10,.72);backdrop-filter:blur(8px)}
+.yq-dialog .input{border-radius:0;border:1px solid var(--q-line);background:transparent;color:var(--q-fg);min-height:44px}
+.yq-dialog .yq-auth-tabs{border-bottom:1px solid var(--q-line);gap:16px;padding-bottom:8px;margin-bottom:18px}
+.yq-dialog .yq-auth-tabs .tab{border-radius:0;font-family:var(--q-mono);min-height:44px}
+
+@media(max-width:62rem){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.link-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.link-btn.linked{border-style:solid;border-color:var(--success);color:var(--success);cursor:default}
-.link-btn.linked:hover{background:var(--success-soft)}
-
-/* ─── 登录弹窗 ─── */
-.modal-overlay{
-  position:fixed;inset:0;z-index:500;
-  background:rgba(0,0,0,.5);
-  display:flex;align-items:center;justify-content:center;
-  opacity:0;pointer-events:none;transition:opacity .25s;
+@media(max-width:52rem){
+  .page-profile{padding:20px var(--page-gutter) 56px}
+  .profile-guest{min-height:22rem;padding:24px 20px}
+  .profile-cloudsea{inset:38% 0 0;-webkit-mask-image:linear-gradient(0deg,transparent,#000 32%,#000 66%,transparent);mask-image:linear-gradient(0deg,transparent,#000 32%,#000 66%,transparent);opacity:.3}
+  .stats-grid{grid-template-columns:1fr}
+  .profile-header{padding:18px 16px}
+  #logoutBtn{width:100%}
+  .device-row{align-items:stretch}
+  .device-row .button{flex:1}
 }
-.modal-overlay.show{opacity:1;pointer-events:auto}
-.modal-box{
-  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:28px 24px;width:100%;max-width:360px;
-  text-align:center;transform:scale(.95);transition:transform .25s;position:relative;
-}
-.modal-overlay.show .modal-box{transform:scale(1)}
-.modal-close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;color:var(--text-tertiary);cursor:pointer;line-height:1;padding:4px}
-.modal-close:hover{color:var(--text)}
-.modal-tabs{display:flex;gap:0;margin-bottom:18px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
-.modal-tab{flex:1;padding:8px 0;font-size:13px;font-weight:500;cursor:pointer;background:var(--bg);color:var(--text-secondary);border:none;transition:all var(--transition);font-family:inherit}
-.modal-tab.active{background:var(--accent);color:#fff}
-.modal-box h2{font-size:17px;font-weight:600;margin-bottom:2px}
-.modal-box p{font-size:12px;color:var(--text-secondary);margin-bottom:16px}
-.modal-box input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;background:var(--bg);color:var(--text);margin-bottom:8px;font-family:inherit;transition:border var(--transition)}
-.modal-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.modal-btn{width:100%;padding:9px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;transition:filter var(--transition);font-family:inherit}
-.modal-btn:hover{filter:brightness(1.08)}
-.modal-err{color:var(--danger);font-size:12px;margin-bottom:6px;min-height:18px}
-
-/* ─── 无MC数据提示 ─── */
-.empty-mc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 16px;text-align:center;color:var(--text-tertiary)}
-.empty-mc svg{width:28px;height:28px;opacity:.4}
-.empty-mc .hint{font-size:13px}
-
-/* ─── 设备审批 ─── */
-#deviceCard{margin-top:16px}
-#deviceCard .stat-card{margin:0}
-#deviceCard .btn{white-space:nowrap}
 </style>
-<link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
+<body class="site-page" data-page="profile">
 
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
-      </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
-    </div>
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+
+<dialog class="yq-dialog yq-liquid" id="authModal" aria-label="登录或注册">
+  <button class="site-icon yq-dialog-close" id="modalClose" type="button" aria-label="关闭">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="tabs yq-auth-tabs" aria-label="账户操作">
+    <button class="tab active" type="button" data-tab="login" aria-pressed="true" aria-controls="loginForm">登录</button>
+    <button class="tab" type="button" data-tab="register" aria-pressed="false" aria-controls="registerForm">注册</button>
   </div>
-</nav>
-
-<!-- ─── 登录弹窗 ─── -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal-box">
-    <button class="modal-close" id="modalClose">✕</button>
-    <div class="modal-tabs">
-      <button class="modal-tab active" data-tab="login">登录</button>
-      <button class="modal-tab" data-tab="register">注册</button>
-    </div>
-    <div id="loginForm">
+    <form id="loginForm" novalidate>
       <h2>欢迎回来</h2>
       <p>登录后查看个人数据</p>
-      <div class="modal-err" id="loginErr"></div>
-      <input id="loginUser" placeholder="用户名" autocomplete="username">
-      <input id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
-      <button class="modal-btn" id="loginBtn">登录</button>
-    </div>
-    <div id="registerForm" style="display:none">
+      <div class="yq-dialog-error" role="status" id="loginErr"></div>
+      <label class="yq-dialog-field" for="loginUser">用户名<input class="input" id="loginUser" placeholder="用户名" autocomplete="username" autofocus></label>
+      <label class="yq-dialog-field" for="loginPass">密码<input class="input" id="loginPass" type="password" placeholder="密码" autocomplete="current-password"></label>
+      <button class="button button-primary" type="submit" id="loginBtn">登录</button>
+    </form>
+    <form id="registerForm" novalidate hidden>
       <h2>创建账号</h2>
       <p>注册后来圈子留言互动</p>
-      <div class="modal-err" id="registerErr"></div>
-      <input id="registerUser" placeholder="用户名" autocomplete="off">
-      <input id="registerPass" type="password" placeholder="密码" autocomplete="new-password">
-      <input id="registerPass2" type="password" placeholder="确认密码" autocomplete="new-password">
-      <button class="modal-btn" id="registerBtn">注册</button>
-    </div>
-  </div>
-</div>
+      <div class="yq-dialog-error" role="status" id="registerErr"></div>
+      <label class="yq-dialog-field" for="registerUser">用户名<input class="input" id="registerUser" placeholder="用户名" autocomplete="off"></label>
+      <label class="yq-dialog-field" for="registerPass">密码<input class="input" id="registerPass" type="password" placeholder="密码" autocomplete="new-password"></label>
+      <label class="yq-dialog-field" for="registerPass2">确认密码<input class="input" id="registerPass2" type="password" placeholder="确认密码" autocomplete="new-password"></label>
+      <button class="button button-primary" type="submit" id="registerBtn">注册</button>
+    </form>
+</dialog>
 
 <div class="page-profile">
   <div id="profileContent">
-    <div class="loading" id="loadingState">
+    <div class="loading yq-loading" id="loadingState" role="status">
       <span class="spinner"></span>加载中...
     </div>
   </div>
 </div>
 
 <script>
-// ─── 工具 ───
 const $ = id => document.getElementById(id);
 const API = '';
-
-function toast(msg){
-  let el = document.getElementById('_toast');
-  if (!el){
-    el = document.createElement('div'); el.id = '_toast'; el.className = 'toast';
-    document.body.appendChild(el);
-  }
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2000);
-}
 
 function esc(s){
   if (s === null || s === undefined) return '';
   const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML;
 }
 
-// ─── 主题 ───
-(function(){
-  const saved = localStorage.getItem('yunqi-theme') || 'light';
-  if (saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme:dark)').matches)){
-    document.documentElement.classList.add('dark');
-    $('themeToggle').textContent = '\u2600\uFE0F';
-  }
-  $('themeToggle').addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
-    $('themeToggle').textContent = isDark ? '\u2600\uFE0F' : '\uD83C\uDF19';
-    localStorage.setItem('yunqi-theme', isDark ? 'dark' : 'light');
+function activateQiguang(){
+  const root = document.getElementById('profileContent');
+  if (!root) return;
+  root.querySelectorAll('.yq-page-title').forEach(h => {
+    h.classList.add('q-title');
+    if (window.qgSplit) window.qgSplit(h);
   });
-})();
+  const anim = root.querySelectorAll('.q-title, .q-sec, .rv');
+  if (window.qgReveal) window.qgReveal(root.querySelectorAll('.rv'));
+  requestAnimationFrame(() => requestAnimationFrame(() => anim.forEach(el => el.classList.add('in'))));
+}
 
-// ─── 汉堡菜单 ───
-$('hamburger').addEventListener('click', () => {
-  document.querySelector('.links').classList.toggle('open');
-});
-document.querySelectorAll('.links a').forEach(a => {
-  a.addEventListener('click', () => document.querySelector('.links').classList.remove('open'));
-});
-
-// ─── Auth状态 ───
 let currentUser = null;
 
-function showModal(){ $('authModal').classList.add('show') }
-function hideModal(){ $('authModal').classList.remove('show') }
-$('modalClose').addEventListener('click', hideModal);
-$('authModal').addEventListener('click', e => { if (e.target === $('authModal')) hideModal() });
+const authDialog = window.yqAuthDialog($('authModal'));
+const showModal = () => authDialog.show();
+const hideModal = () => authDialog.close();
 
-document.querySelectorAll('.modal-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    $('loginForm').style.display = tab.dataset.tab === 'login' ? '' : 'none';
-    $('registerForm').style.display = tab.dataset.tab === 'login' ? 'none' : '';
-    $('loginErr').textContent = ''; $('registerErr').textContent = '';
-  });
-});
-
-$('loginBtn').addEventListener('click', async () => {
+$('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
   const username = $('loginUser').value.trim();
   const password = $('loginPass').value;
   $('loginErr').textContent = '';
@@ -264,9 +201,8 @@ $('loginBtn').addEventListener('click', async () => {
   } catch { $('loginErr').textContent = '网络错误' }
 });
 
-$('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click() });
-
-$('registerBtn').addEventListener('click', async () => {
+$('registerForm').addEventListener('submit', async event => {
+  event.preventDefault();
   const username = $('registerUser').value.trim();
   const password = $('registerPass').value;
   const password2 = $('registerPass2').value;
@@ -274,7 +210,7 @@ $('registerBtn').addEventListener('click', async () => {
   if (!username || !password || !password2){ $('registerErr').textContent = '请填写完整'; return }
   if (password !== password2){ $('registerErr').textContent = '两次密码不一致'; return }
   if (username.length < 2 || username.length > 16){ $('registerErr').textContent = '用户名2-16个字符'; return }
-  if (password.length < 4){ $('registerErr').textContent = '密码至少4位'; return }
+  if (password.length < 6){ $('registerErr').textContent = '密码至少6位'; return }
   try {
     const r = await fetch(API + '/api/auth/register', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -290,20 +226,21 @@ $('registerBtn').addEventListener('click', async () => {
   } catch { $('registerErr').textContent = '网络错误' }
 });
 
-$('registerPass2').addEventListener('keydown', e => { if (e.key === 'Enter') $('registerBtn').click() });
-
-// ─── 渲染 ───
-
 function renderGuest(){
   $('profileContent').innerHTML = `
-    <div class="guest-box">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <h2>欢迎来到个人中心</h2>
-      <p>登录后可查看你的游戏数据与个人资料</p>
-      <button class="btn btn-primary" id="guestLoginBtn">登录 / 注册</button>
-    </div>
+    <section class="profile-guest q-panel q-ticks rv" aria-labelledby="profile-title">
+      <div class="profile-cloudsea" aria-hidden="true"></div>
+      <div class="q-head">
+        <div class="q-sec" data-q-no-sec><span class="n">12</span><span class="zh">个人中心 — Profile</span><span class="rule"></span><span class="end">( Member Archive )</span></div>
+        <h1 class="yq-page-title q-title" id="profile-title">个人<em>中心</em></h1>
+        <span class="q-sub">Account archive &amp; Minecraft statistics</span>
+      </div>
+      <p class="yq-page-desc">登录后可查看你的游戏数据与个人资料。</p>
+      <button class="button button-primary button-lg" id="guestLoginBtn" type="button">登录 / 注册</button>
+    </section>
   `;
   $('guestLoginBtn').addEventListener('click', showModal);
+  activateQiguang();
 }
 
 function renderProfile(data){
@@ -314,7 +251,7 @@ function renderProfile(data){
   let mcSection = '';
   if (mc){
     mcSection = `
-      <div class="card" style="margin-top:4px">
+      <div class="card card-lite q-panel q-ticks rv">
         <div class="card-header">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
           MC 游戏数据
@@ -406,7 +343,7 @@ function renderProfile(data){
     `;
   } else {
     mcSection = `
-      <div class="card" style="margin-top:4px">
+      <div class="card card-lite q-panel q-ticks rv">
         <div class="card-header">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
           MC 游戏数据
@@ -420,20 +357,25 @@ function renderProfile(data){
   }
 
   $('profileContent').innerHTML = `
-    <div class="page-title">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      个人中心
-      <button class="btn btn-outline" id="logoutBtn" style="margin-left:auto;font-size:12px;padding:3px 10px">退出</button>
+    <div class="q-head">
+      <div class="q-sec" data-q-no-sec><span class="n">12</span><span class="zh">个人中心 — Profile</span><span class="rule"></span><span class="end">( ${esc(u.username)} )</span></div>
+      <header class="profile-page-header">
+        <div>
+          <h1 class="yq-page-title q-title">个人<em>中心</em></h1>
+          <span class="q-sub">Account archive &amp; Minecraft statistics</span>
+          <p class="page-desc" style="margin:14px 0 0">查看你在服务器上的游戏数据</p>
+        </div>
+        <button class="button button-outline" id="logoutBtn" type="button">退出登录</button>
+      </header>
     </div>
-    <div class="page-desc">查看你在服务器上的游戏数据</div>
 
-    <div class="card profile-header">
-      <div class="profile-avatar">${esc(initial)}</div>
+    <div class="profile-header q-panel rv">
+      <div class="avatar profile-avatar">${esc(initial)}</div>
       <div class="profile-info">
         <div class="profile-name">
           ${esc(u.username)}
-          <span class="mc-badge">
-            <span class="dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--success)"></span>
+          <span class="badge mc-badge">
+            <span class="dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--yq-success)"></span>
             已注册 ${esc(u.days_since_register)} 天
           </span>
         </div>
@@ -443,27 +385,25 @@ function renderProfile(data){
 
     ${mcSection}
 
-    <div class="card" id="deviceCard" style="margin-top:16px;display:none">
+    <div class="card card-lite q-panel q-ticks" id="deviceCard" style="display:none">
       <div class="card-header">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         设备登录审批
       </div>
-      <div id="deviceList" style="display:flex;flex-direction:column;gap:8px">
-        <div style="text-align:center;padding:16px;color:var(--text-tertiary);font-size:13px" id="deviceEmpty">
+      <div id="deviceList">
+        <div class="device-empty" id="deviceEmpty">
           <div class="hint">暂无待审批的设备请求</div>
         </div>
       </div>
     </div>
 
-
-    <!-- ─── CF 人机验证弹窗 ─── -->
-    <div id="turnstileModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);align-items:center;justify-content:center">
-      <div style="background:var(--card-bg,#fff);border-radius:16px;padding:28px;max-width:360px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)">
-        <div style="font-size:15px;font-weight:600;margin-bottom:4px;color:var(--text)">人机验证</div>
-        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px">请完成验证后审批设备登录</div>
+    <div id="turnstileModal" class="turnstile-modal">
+      <div class="turnstile-box">
+        <div class="turnstile-title">人机验证</div>
+        <div class="turnstile-desc">请完成验证后审批设备登录</div>
         <div id="turnstileWidget" style="display:flex;justify-content:center;margin-bottom:16px"></div>
-        <button class="btn btn-outline" onclick="closeTurnstileModal()" style="font-size:13px;padding:6px 20px">取消</button>
-        <div id="turnstileStatus" style="font-size:12px;color:var(--text-tertiary);margin-top:8px"></div>
+        <button class="button button-outline button-sm" onclick="closeTurnstileModal()">取消</button>
+        <div id="turnstileStatus" class="turnstile-status"></div>
       </div>
     </div>
     <div class="link-section">
@@ -483,7 +423,7 @@ function renderProfile(data){
     toast('已退出');
   });
 
-  // 设备审批轮询
+  activateQiguang();
   if (typeof pollDevices === 'function') pollDevices();
 }
 
@@ -506,13 +446,13 @@ async function pollDevices(){
     el.innerHTML = d.requests.map(function(req) {
       const ip = req.ip || '未知';
       const time = new Date(req.time).toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'});
-      return '<div class="stat-card" style="padding:12px 14px;margin:0">' +
+      return '<div class="stat-card device-row">' +
         '<div style="flex:1;min-width:0">' +
-        '<div style="font-size:13px;font-weight:500;color:var(--text)">IP: ' + ip + '</div>' +
-        '<div style="font-size:11px;color:var(--text-tertiary)">请求时间: ' + time + '</div>' +
+        '<div class="device-ip">IP: ' + esc(ip) + '</div>' +
+        '<div class="device-time">请求时间: ' + esc(time) + '</div>' +
         '</div>' +
-        '<button class="btn btn-primary" onclick="approveDevice(\'' + req.token + '\')" style="font-size:12px;padding:4px 12px;margin-right:6px">同意</button>' +
-        '<button class="btn btn-outline" onclick="rejectDevice(\'' + req.token + '\')" style="font-size:12px;padding:4px 12px">拒绝</button>' +
+        '<button class="button button-primary button-sm" onclick="approveDevice(\'' + esc(req.token) + '\')">同意</button>' +
+        '<button class="button button-outline button-sm" onclick="rejectDevice(\'' + esc(req.token) + '\')">拒绝</button>' +
         '</div>';
     }).join('');
     if (devicePollTimer) clearTimeout(devicePollTimer);
@@ -539,7 +479,6 @@ async function approveDevice(token){
   const modal = document.getElementById('turnstileModal');
   modal.style.display = 'flex';
   document.getElementById('turnstileStatus').textContent = '加载验证组件...';
-  // 等待 Turnstile API 就绪
   if (!turnstileReady) {
     document.getElementById('turnstileStatus').textContent = '正在加载验证组件，请稍候...';
     await new Promise(function(resolve) {
@@ -550,7 +489,7 @@ async function approveDevice(token){
   }
   document.getElementById('turnstileStatus').textContent = '请完成人机验证';
   turnstile.render('#turnstileWidget', {
-    sitekey: '0x4AAAAAADqP0GaIgcq-yIEU',
+    sitekey: 'YOUR_TURNSTILE_SITEKEY',
     callback: function(cfToken) {
       document.getElementById('turnstileStatus').textContent = '验证通过，正在审批...';
       doApprove(token, cfToken);
@@ -583,22 +522,19 @@ async function rejectDevice(token){
   } catch { toast('网络错误') }
 }
 
-// ─── 加载 ───
-
 async function loadProfile(){
-  // 重置为加载状态（兼容从guest页登录后的场景——此时loadingState已不在DOM中）
-  document.getElementById('profileContent').innerHTML = '<div class="loading"><span class="spinner"></span>加载中...</div>';
+  document.getElementById('profileContent').innerHTML = '<div class="loading yq-loading" role="status"><span class="spinner"></span>加载中...</div>';
   try {
     const r = await fetch(API + '/api/user/profile', { credentials: 'include' });
     const d = await r.json();
     if (!d.ok){
       if (d.error === '未登录'){ renderGuest(); return }
-      document.getElementById('profileContent').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-tertiary)">' + esc(d.error) + '</div>';
+      document.getElementById('profileContent').innerHTML = '<div style="text-align:center;padding:40px;color:var(--q-dim)">' + esc(d.error) + '</div>';
       return;
     }
     renderProfile(d);
   } catch {
-    document.getElementById('profileContent').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-tertiary)">加载失败，请刷新重试</div>';
+    document.getElementById('profileContent').innerHTML = '<div style="text-align:center;padding:40px;color:var(--q-dim)">加载失败，请刷新重试</div>';
   }
 }
 
@@ -611,7 +547,6 @@ async function init(){
 
   if (currentUser){
     loadProfile();
-    // 启动设备审批轮询
     setTimeout(function(){ if (typeof pollDevices === 'function') pollDevices(); }, 100);
   } else {
     renderGuest();
@@ -620,7 +555,8 @@ async function init(){
 
 init();
 </script>
-<div class="grain-overlay"></div>
-<script src="/js/app.js"></script>
+
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

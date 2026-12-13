@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -10,7 +11,7 @@ const { MinecraftServer } = require("mcping-js");
 
 // ─── 管理后台模块 ───
 const adminBackend = require("./admin-backend");
-require('dotenv').config();
+const mountSurveySystem = require("./surveys");
 
 // ─── Session（管理后台登录） ───
 const session = require('express-session');
@@ -127,7 +128,7 @@ const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (!/\\.(jpg|jpeg|png|webp)$/i.test(path.extname(file.originalname))) return cb(new Error('仅支持 jpg/png/webp'));
+    if (!/^\.(?:jpg|jpeg|png|webp)$/i.test(path.extname(file.originalname))) return cb(new Error('仅支持 jpg/png/webp'));
     const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowedMimes.includes(file.mimetype)) return cb(new Error('文件类型不合法'));
     cb(null, true);
@@ -151,14 +152,14 @@ app.use(cors());
 // ─── Session 中间件 ───
 app.set('trust proxy', 1);
 const sessionMiddleware = session({
-  secret: process.env.SESSION_SECRET,
+  secret: process.env.SESSION_SECRET || require('crypto').randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
   cookie: { maxAge: 24 * 60 * 60 * 1000, secure: false, sameSite: "lax" }
 });
 app.use(sessionMiddleware);
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.urlencoded({ extended: true, limit: '512kb' }));
+app.use(express.json({ limit: '512kb' }));
 
 // ─── 安全头 ───
 app.use((req, res, next) => {
@@ -168,7 +169,7 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   if (!res.getHeader('Content-Security-Policy')) {
-    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https://api.mineatar.io; style-src 'self' www.lt123.cloud 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self' ws: wss:; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https://api.mineatar.io; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self' ws: wss:; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com");
   }
   next();
 });
@@ -182,6 +183,44 @@ function requireLogin(req, res, next) {
 // ─── 缓存 ───
 let statusCache = { data: null, time: 0 };
 let announceCache = { data: null, time: 0 };
+
+// ─── 监控数据上游（内网探测机）───
+// 本站对外入口在海外，Minecraft 节点与 Stats API / 在线地图都在国内内网，
+// 本机直连不到。因此状态与监控数据优先取「内网探测机」的结果，本机逻辑仅作降级兜底。
+const PROBE_UPSTREAM = process.env.PROBE_UPSTREAM || '';
+
+// 上游响应缓存：监控页 60 秒才刷一次，没必要每次都跨洋现探
+const upstreamCache = new Map(); // path -> { data, time }
+const UPSTREAM_TTL = { '/api/status': 10000, '/api/monitor': 20000 };
+
+async function proxyUpstream(path, res, fallback) {
+  const ttl = UPSTREAM_TTL[path] || 0;
+  const hit = upstreamCache.get(path);
+  if (ttl && hit && Date.now() - hit.time < ttl) return res.json(hit.data);
+  try {
+    const r = await fetch(PROBE_UPSTREAM + path, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('upstream HTTP ' + r.status);
+    const json = await r.json();
+    if (ttl) upstreamCache.set(path, { data: json, time: Date.now() });
+    res.json(json);
+  } catch (e) {
+    console.log(`[监控代理] ${path} 上游不可用（${e.message}），回退本机探测`);
+    if (hit) return res.json(hit.data); // 上游抖动时先给上一次的数据
+    fallback(res);
+  }
+}
+
+// 后台定时预热上游数据，避免访客撞上冷缓存（首屏就要等 5 秒很难看）
+for (const p of Object.keys(UPSTREAM_TTL)) {
+  const warm = async () => {
+    try {
+      const r = await fetch(PROBE_UPSTREAM + p, { signal: AbortSignal.timeout(20000) });
+      if (r.ok) upstreamCache.set(p, { data: await r.json(), time: Date.now() });
+    } catch { /* 预热失败不影响服务 */ }
+  };
+  warm();
+  setInterval(warm, Math.min(UPSTREAM_TTL[p], 15000)).unref();
+}
 
 // ─── 开服时间计算 ───
 function getLocalNow() {
@@ -235,6 +274,49 @@ function formatTimeDiff(target) {
 }
 
 // ─── MC Ping 封装 ───
+
+// ─── 玩家列表清洗 ───
+// MC 状态 sample 里可能混入服务端文案（如 "§7Players online: §f5§f100"），
+// 必须去除格式控制符并剔除非玩家条目，否则会被当成玩家名展示。
+const MC_COLOR_RE = /[§&][0-9a-fk-orA-FK-OR]/g;
+
+function stripMcCodes(str) {
+  if (typeof str !== 'string') return '';
+  // 先去掉 §x / &x 格式码；再清掉残留的孤立 § / & 控制字符
+  return str.replace(MC_COLOR_RE, '').replace(/[§&]/g, '').trim();
+}
+
+// 判定是否为服务端生成的状态文案（而非真实玩家名）
+function isServerStatusText(name) {
+  if (!name) return true;
+  // 清洗后仍含冒号且形似统计（如 "Players online: 5/100" / "在线人数: 5"）
+  if (/[:：]/.test(name)) return true;
+  // 常见描述性语句
+  if (/players?\s*online/i.test(name)) return true;
+  if (/在线/.test(name)) return true;
+  return false;
+}
+
+function parsePlayerSample(sample) {
+  if (!Array.isArray(sample)) return [];
+  const players = [];
+  for (const p of sample) {
+    if (!p || typeof p !== 'object') continue;
+    const rawName = typeof p.name === 'string' ? p.name : '';
+    const name = stripMcCodes(rawName);
+    const id = typeof p.id === 'string' ? p.id.trim() : '';
+    // 过滤：空名 / 含残留格式码 / 服务端状态文案
+    if (!name) continue;
+    if (/[§&]/.test(name)) continue;          // 仍有未清理的控制符
+    if (isServerStatusText(name)) continue;
+    // 过滤：缺失或全零 UUID
+    if (!id) continue;
+    if (/^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(id)) continue;
+    players.push({ name, id });
+  }
+  return players;
+}
+
 async function doPing(host, port) {
   function extractMOTD(desc) {
   if (typeof desc === "string") return desc;
@@ -245,9 +327,9 @@ async function doPing(host, port) {
     desc.extra.forEach(function(e) { parts.push(extractMOTD(e)); });
   }
   return parts.join("");
-}
+  }
 
-// Try mcping first, then TCP fallback
+  // Try mcping first, then TCP fallback
   if (mcPing) {
     const result = await new Promise((resolve) => {
       try {
@@ -260,7 +342,9 @@ async function doPing(host, port) {
 
           players: res.players ? res.players.online : 0,
           maxPlayers: res.players ? res.players.max : 0,
-          playerList: res.players && res.players.sample ? res.players.sample.map(p => ({ name: p.name, id: p.id })) : [],
+          playerList: res.players && Array.isArray(res.players.sample)
+            ? parsePlayerSample(res.players.sample)
+            : [],
           favicon: res.favicon ? res.favicon : null,
           motd: res.description ? (typeof res.description === "string" ? res.description : extractMOTD(res.description)) : "",
           version: res.version ? res.version.name : config.mcVersion,
@@ -277,25 +361,37 @@ async function doPing(host, port) {
     s.setTimeout(4000);
     s.connect(port, host, () => {
       s.destroy();
-      resolve({ online: true, players: 0, maxPlayers: 50, playerList: [], motd: '', host: host, port: port, version: '1.21.11', tcpFallback: true });
+      resolve({ online: true, players: 0, maxPlayers: 50, playerList: [], motd: '', host: host, port: port, version: config.mcVersion, tcpFallback: true });
     });
     s.on('error', () => { s.destroy(); resolve(null); });
     s.on('timeout', () => { s.destroy(); resolve(null); });
   });
 }
 
+// ─── 公开配置 API（只读，免鉴权）───
+// 仅下发玩家公开地址相关字段；绝不返回密钥、内部 IP/端口、密码或 integration.*。
+app.get('/api/config', (req, res) => {
+  res.json({
+    publicAddress: config.public.address,
+    copyText: config.public.copyText,
+    mcVersion: config.public.mcVersion,
+  });
+});
+
 // ─── Status API ───
 app.get('/api/status', (req, res) => {
-  // 直接返回缓存数据，后端定时刷新
-  res.json(statusCache.data || {
-    online: false,
-    players: 0,
-    maxPlayers: 0,
-    motd: '',
-    version: config.mcVersion,
-    scheduleStatus: 'offline',
-    nextOpen: null,
-    nextOpenText: '',
+  // 优先取内网探测机结果；上游不可用时回退本机缓存/兜底数据
+  proxyUpstream('/api/status', res, (rs) => {
+    rs.json(statusCache.data || {
+      online: false,
+      players: 0,
+      maxPlayers: 0,
+      motd: '',
+      version: config.mcVersion,
+      scheduleStatus: 'offline',
+      nextOpen: null,
+      nextOpenText: '',
+    });
   });
 });
 
@@ -337,8 +433,10 @@ async function refreshStatus() {
     } else {
       best = result;
     }
-    const addrStr = best.host + ":" + best.port;
-    const displayAddr = best.port === 25565 ? best.host : addrStr;
+    const cfgSrv = config.mcServers.find(s => s.host === best.host && s.port === best.port);
+    // 对外只下发公开域名（publicHost），避免泄露内网探测地址
+    const showHost = (cfgSrv && cfgSrv.publicHost) || best.host;
+    const displayAddr = best.port === 25565 ? showHost : showHost + ":" + best.port;
     data = {
       online: true,
       players: best.players,
@@ -396,7 +494,8 @@ app.get('/admin', (req, res) => {
 // ─── 管理员登录页 ───
 app.get('/admin/login', (req, res) => {
   if (req.session && req.session.admin) return res.redirect('/admin/upload');
-  res.send(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>管理员登录 - 云栖小站</title><style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--bg:#f4f6fa;--glass:rgba(255,255,255,0.72);--glass-border:rgba(255,255,255,0.45);--shadow:0 8px 32px rgba(90,100,130,0.10);--accent:#5b7cfa;--text:#1d1e22;--radius:22px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}body{background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.card{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:40px 36px;width:100%;max-width:380px;text-align:center}h1{font-size:24px;font-weight:700;margin-bottom:6px;color:var(--text)}p{font-size:13px;color:#6b7280;margin-bottom:24px}input{width:100%;padding:12px 16px;border:1px solid var(--glass-border);border-radius:12px;font-size:15px;outline:none;background:rgba(255,255,255,0.6);transition:border .25s;margin-bottom:14px}input:focus{border-color:var(--accent)}button{width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:filter .25s}button:hover{filter:brightness(1.08)}.err{color:#ff453a;font-size:13px;margin-bottom:12px}</style></head><body><div class="card"><h1>🔐 管理后台</h1><p>云栖小站 · 图片管理</p>${req.query.err ? '<div class="err">密码错误</div>' : ''}<form method="post" action="/admin/login"><input type="password" name="pw" placeholder="请输入管理员密码" autofocus/><button type="submit">登录</button></form></div></body></html>`);
+  // 统一使用 public/admin/login.html（Yunqi Design System 2.0 登录页）
+  res.sendFile(path.join(__dirname, 'public', 'admin', 'login.html'));
 });
 
 // ─── 管理员登录限流 ───
@@ -424,17 +523,23 @@ app.get('/admin/logout', (req, res) => {
 app.get('/admin/upload', requireLogin, (req, res) => {
   const list = S.listSC.all();
   const featuredIds = list.filter(x => x.featured).map(x => x.id);
-  res.send(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图片管理 - 云栖小站</title><style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--bg:#f4f6fa;--glass:rgba(255,255,255,0.72);--glass-border:rgba(255,255,255,0.45);--shadow:0 8px 32px rgba(90,100,130,0.10);--accent:#5b7cfa;--text:#1d1e22;--radius:22px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}body{background:var(--bg);min-height:100vh;padding:24px;color:var(--text)}.nav{display:flex;align-items:center;justify-content:space-between;max-width:700px;margin:0 auto 20px}.nav h1{font-size:20px;font-weight:700}.nav a{text-decoration:none;color:var(--accent);font-size:13px;font-weight:500}.card{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 32px;max-width:700px;margin:0 auto 20px}.drop-zone{border:2px dashed var(--glass-border);border-radius:14px;padding:40px 20px;text-align:center;cursor:pointer;transition:border-color .3s,background .3s;color:#6b7280;font-size:14px}.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:rgba(91,124,250,0.04)}.drop-zone input{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}.grid-item{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--glass);border:2px solid var(--glass-border)}.grid-item img{width:100%;height:100%;object-fit:cover}.grid-item .del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,0.55);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .25s;z-index:2}.grid-item .del:hover{background:rgba(255,69,58,0.85)}.grid-item .star-btn{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,0.55);color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s;z-index:2}.grid-item .star-btn.active{background:rgba(255,149,0,0.85)}.grid-item.featured{border-color:#f59e0b;box-shadow:0 0 0 1px #f59e0b}.progress-wrap{padding:20px 0 4px}.progress-track{width:100%;height:8px;border-radius:4px;background:var(--glass-border);overflow:hidden}.progress-bar{height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--accent),#a78bfa);transition:width .2s ease}.progress-label{text-align:center;font-size:12px;color:var(--text-secondary);margin-top:8px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:14px;font-size:13px;backdrop-filter:blur(12px);z-index:100;transition:opacity .35s;opacity:0;pointer-events:none}.toast.show{opacity:1}@media(max-width:500px){.card{padding:20px}.grid{grid-template-columns:repeat(2,1fr)}}</style></head><body><div class="nav"><h1>🖼 图片管理</h1><div style="display:flex;gap:12px;align-items:center"><a href="/admin/community" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:500">💬 圈子</a><a href="/admin/announce" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:500">📢 公告</a><a href="/admin/logout" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:500">退出</a></div></div><div class="card"><div class="drop-zone" id="dropZone">拖拽图片到这里，或点击选择<br><span style="font-size:12px;opacity:.7">支持 JPG / PNG / WebP，单张最大 10MB，自动压缩为 WebP</span></div>
+  res.send(`<!DOCTYPE html><html lang="zh-CN" data-theme-default="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图片管理 - 云栖小站</title><script src="/js/theme.js?v=20261201s"></script><link rel="stylesheet" href="/css/style.css?v=20261201s"><link rel="stylesheet" href="/css/site.css?v=20261201s"><link rel="stylesheet" href="/css/admin-legacy.css?v=20261201s"><style>.drop-zone{border:1px dashed var(--q-line-2);border-radius:0;padding:40px 20px;text-align:center;cursor:pointer;transition:border-color .3s,background .3s;color:var(--yq-text-muted);font-size:14px}.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:var(--yq-primary-soft)}.drop-zone input{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px;margin-top:16px}.grid-item{position:relative;aspect-ratio:16/9;border-radius:0;overflow:hidden;background:var(--yq-surface);border:1px solid var(--q-line)}.grid-item img{width:100%;height:100%;object-fit:cover}.grid-item .del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,0.55);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .25s;z-index:2}.grid-item .del:hover{background:rgba(255,69,58,0.85)}.grid-item .star-btn{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,0.55);color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background var(--yq-motion-base);z-index:2}.grid-item .star-btn.active{background:rgba(255,149,0,0.85)}.grid-item.featured{border-color:var(--yq-accent);box-shadow:0 0 0 1px var(--yq-accent)}.progress-wrap{padding:20px 0 4px}.progress-track{width:100%;height:8px;border-radius:0;background:var(--glass-border);overflow:hidden}.progress-bar{height:100%;width:0;border-radius:0;background:linear-gradient(90deg,var(--accent),var(--yq-primary-hover));transition:width .2s ease}.progress-label{text-align:center;font-size:12px;color:var(--text-secondary);margin-top:8px}@media(max-width:500px){.grid{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){.drop-zone,.progress-bar,.grid-item .del,.grid-item .star-btn{transition:none}}</style><link rel="stylesheet" href="/css/qiguang.css?v=20261201s"><script defer src="/js/qiguang.js?v=20261201s"></script></head><body class="legacy-admin" data-page="admin-upload"><header class="legacy-header"><h1>图片管理</h1><nav class="nav-links" aria-label="管理导航"><a href="/manage">运维面板</a><a href="/admin/community">圈子</a><a href="/admin/announce">公告</a><a href="/admin/surveys">问卷</a><a href="/admin/logout">退出</a></nav></header><div class="card"><div class="drop-zone" id="dropZone" role="button" tabindex="0">拖拽图片到这里，或点击选择<br><span style="font-size:12px;opacity:.7">支持 JPG / PNG / WebP，单张最大 10MB，自动压缩为 WebP</span></div>
   <div class="progress-wrap" id="progressWrap" style="display:none">
     <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
     <div class="progress-label"><span id="progressPct">0%</span> · 正在压缩并上传...</div>
   </div>
 </div>
-<div class="card"><div style="font-size:13px;font-weight:600;color:#6b7280;margin-bottom:8px">⭐ 首页精选（点击星星切换，最多3张）</div><div style="font-size:12px;color:#9ca3af;margin-bottom:12px">当前已选 ${featuredIds.filter(Boolean).length}/3 张</div><div class="grid" id="featuredGrid">${list.map(img => `<div class="grid-item${img.featured ? ' featured' : ''}" id="fg-${img.id}"><img src="${img.src}" alt=""><button class="star-btn${img.featured ? ' active' : ''}" onclick="toggleFeatured(${img.id}, this)">${img.featured ? '★' : '☆'}</button></div>`).join('')}</div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;align-items:center"><span id="featuredMsg" style="font-size:13px;color:#6b7280"></span><button class="drop-zone" style="padding:8px 20px;border-style:solid;font-size:13px;cursor:pointer" onclick="saveFeatured()">💾 保存精选</button></div></div><div class="card"><div style="font-size:13px;font-weight:600;color:#6b7280;margin-bottom:8px">全部图片 (${list.length})</div><div class="grid" id="grid">${list.map((img, i) => `<div class="grid-item"><img src="${img.src}" alt=""><button class="del" data-idx="${i}" onclick="delImg(${i})">✕</button></div>`).join('')}</div></div><div class="toast" id="toast"></div><script>
+<div class="card"><div style="font-size:13px;font-weight:600;color:var(--yq-text-muted);margin-bottom:8px">⭐ 首页精选（点击星星切换，最多3张）</div><div id="featuredCount" role="status" style="font-size:var(--yq-text-sm);color:var(--yq-text-muted);margin-bottom:var(--yq-space-3)">当前已选 ${featuredIds.length}/3 张</div><div class="grid" id="featuredGrid">${list.map(img => `<div class="grid-item${img.featured ? ' featured' : ''}" id="fg-${img.id}"><img src="${img.src}" alt=""><button class="star-btn${img.featured ? ' active' : ''}" aria-label="首页精选" aria-pressed="${Boolean(img.featured)}" onclick="toggleFeatured(${img.id}, this)">${img.featured ? '★' : '☆'}</button></div>`).join('')}</div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;align-items:center"><span id="featuredMsg" style="font-size:13px;color:var(--yq-text-muted)"></span><button class="btn btn-primary" type="button" onclick="saveFeatured()">💾 保存精选</button></div></div><div class="card"><div style="font-size:13px;font-weight:600;color:var(--yq-text-muted);margin-bottom:8px">全部图片 (${list.length})</div><div class="grid" id="grid">${list.map((img, i) => `<div class="grid-item"><img src="${img.src}" alt=""><button class="del" data-idx="${i}" onclick="delImg(${i})">✕</button></div>`).join('')}</div></div><div class="toast" role="status" id="toast"></div><script>
 let featuredState = ${JSON.stringify(featuredIds)};
 function showtoast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 const dz=document.getElementById('dropZone'),fi=document.createElement('input');fi.type='file';fi.accept='image/jpeg,image/png,image/webp';fi.multiple=true;
-dz.onclick=()=>fi.click();fi.onchange=()=>upload(fi.files);
+dz.onclick = () => fi.click();
+dz.onkeydown = event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  fi.click();
+};
+fi.onchange = () => upload(fi.files);
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('dragover')};
 dz.ondragleave=()=>dz.classList.remove('dragover');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('dragover');upload(e.dataTransfer.files)};
@@ -443,9 +548,13 @@ function upload(files){
   for(const f of files)if(f.size>maxSize)return showtoast('⚠️ 文件太大，单张不能超过10MB');
   const fd=new FormData();for(const f of files)fd.append('images',f);
   const dz=document.querySelector('.drop-zone');
+  const progress = document.getElementById('progressWrap');
   const bar=document.getElementById('progressBar');
   const pct=document.getElementById('progressPct');
-  dz.style.display='none';bar.style.display='block';pct.textContent='0%';
+  dz.hidden = true;
+  progress.style.display = '';
+  bar.style.width = '0%';
+  pct.textContent = '0%';
   const xhr=new XMLHttpRequest();
   xhr.open('POST','/api/upload',true);
   xhr.upload.onprogress=function(e){
@@ -459,16 +568,27 @@ function upload(files){
     }else showtoast('网络错误');
   };
   xhr.onerror=function(){showtoast('网络错误')};
+  xhr.onloadend = () => {
+    dz.hidden = false;
+    progress.style.display = 'none';
+    fi.value = '';
+  };
   xhr.send(fd);
 }
 function delImg(i){if(!confirm('确定删除这张图片？'))return;fetch('/api/upload',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({index:i})}).then(r=>r.json()).then(d=>{if(d.ok)location.reload();else showtoast(d.error||'删除失败')})}
-function toggleFeatured(id, btn) {
-  const idx = featuredState.indexOf(id);
-  if (idx >= 0) { featuredState.splice(idx, 1); 
-
-... [OUTPUT TRUNCATED - 383 chars omitted out of 50383 total] ...
-
-eviousElementSibling.textContent = '当前已选 ' + featuredState.length + '/3 张';
+function toggleFeatured(id, button) {
+  const index = featuredState.indexOf(id);
+  const selecting = index === -1;
+  if (selecting && featuredState.length >= 3) {
+    showtoast('最多选择 3 张图片');
+    return;
+  }
+  if (selecting) featuredState.push(id);
+  else featuredState.splice(index, 1);
+  button.classList.toggle('active', selecting);
+  button.closest('.grid-item').classList.toggle('featured', selecting);
+  button.setAttribute('aria-pressed', String(selecting));
+  document.getElementById('featuredCount').textContent = '当前已选 ' + featuredState.length + '/3 张';
 }
 async function saveFeatured() {
   document.getElementById('featuredMsg').textContent = '⏳ 保存中...';
@@ -499,7 +619,7 @@ app.get('/admin/announce', requireLogin, (req, res) => {
     </div>
   `).join('');
 
-  res.send(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公告管理 - 云栖小站</title><style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--bg:#f4f6fa;--glass:rgba(255,255,255,0.72);--glass-border:rgba(255,255,255,0.45);--shadow:0 8px 32px rgba(90,100,130,0.10);--accent:#5b7cfa;--text:#1d1e22;--radius:22px;--radius-sm:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}body{background:var(--bg);min-height:100vh;padding:24px;color:var(--text)}.nav{display:flex;align-items:center;justify-content:space-between;max-width:700px;margin:0 auto 20px}.nav h1{font-size:20px;font-weight:700}.nav-links{display:flex;gap:12px;align-items:center}.nav-links a{font-size:13px;color:var(--accent);text-decoration:none;font-weight:500}.card{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 28px;max-width:700px;margin:0 auto 20px}.card h2{font-size:15px;font-weight:600;margin-bottom:12px;color:var(--text)}input,textarea{width:100%;padding:10px 14px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);font-size:14px;outline:none;background:rgba(255,255,255,0.6);transition:border .25s;margin-bottom:10px;font-family:inherit}input:focus,textarea:focus{border-color:var(--accent)}textarea{resize:vertical;min-height:80px}.btn{padding:8px 18px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{filter:brightness(1.08)}.btn-sm{padding:5px 12px;font-size:12px;border-radius:8px}.btn-outline{background:transparent;border:1px solid var(--glass-border);color:var(--text-secondary)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}.btn-warn{background:#f59e0b;color:#fff}.btn-warn:hover{filter:brightness(1.1)}.btn-danger{background:#ff453a;color:#fff}.btn-danger:hover{filter:brightness(1.1)}.announce-row{padding:14px 0;border-bottom:1px solid rgba(0,0,0,.03)}.announce-row:last-child{border-bottom:none}.announce-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.announce-title-text{font-size:14px;font-weight:600}.announce-date{font-size:11px;color:var(--text-secondary)}.announce-body{font-size:13px;color:var(--text-secondary);margin-bottom:8px;line-height:1.5;white-space:pre-wrap}.announce-actions{display:flex;gap:6px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:14px;font-size:13px;backdrop-filter:blur(12px);z-index:100;transition:opacity .35s;opacity:0;pointer-events:none}.toast.show{opacity:1}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}.modal-overlay.open{opacity:1;pointer-events:auto}.modal{background:var(--bg);border-radius:var(--radius);padding:28px;width:90%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.2)}.modal h3{font-size:17px;font-weight:700;margin-bottom:14px}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}@media(max-width:500px){.card{padding:20px}}</style></head><body><div class="nav"><h1>📢 公告管理</h1><div class="nav-links"><a href="/admin/upload">🖼 图片</a><a href="/admin/community">💬 圈子</a><a href="/admin/logout">退出</a></div></div><div class="card"><h2>添加公告</h2><input id="newTitle" placeholder="公告标题" /><textarea id="newContent" placeholder="公告内容（可选）"></textarea><button class="btn btn-primary" onclick="addAnn()">添加</button></div><div class="card"><h2>已有公告 (${list.length})</h2><div id="annList">${list.length ? itemsHtml : '<div style="padding:12px;text-align:center;color:var(--text-secondary);font-size:13px">暂无公告</div>'}</div></div><div class="toast" id="toast"></div><div class="modal-overlay" id="modal"><div class="modal"><h3>编辑公告</h3><input id="editId" type="hidden" /><input id="editTitle" placeholder="公告标题" /><textarea id="editContent" placeholder="公告内容（可选）"></textarea><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveEdit()">保存</button></div></div></div><script>function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}async function api(method,url,body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return r.json()}async function addAnn(){const t=document.getElementById('newTitle').value.trim();const c=document.getElementById('newContent').value.trim();if(!t)return toast('标题不能为空');const d=await api('POST','/api/admin/announcements',{title:t,content:c});if(d.ok){toast('✅ 添加成功');location.reload()}else toast(d.error||'添加失败')}function editAnn(id){const row=document.querySelector(\`.announce-row[data-id="\${id}"]\`);if(!row)return;const title=row.querySelector('.announce-title-text').textContent.replace(/^📌 /,'');const content=row.querySelector('.announce-body').textContent;document.getElementById('editId').value=id;document.getElementById('editTitle').value=title;document.getElementById('editContent').value=content;document.getElementById('modal').classList.add('open')}function closeModal(){document.getElementById('modal').classList.remove('open')}async function saveEdit(){const id=parseInt(document.getElementById('editId').value);const t=document.getElementById('editTitle').value.trim();const c=document.getElementById('editContent').value.trim();if(!t)return toast('标题不能为空');const d=await api('PUT',\`/api/admin/announcements/\${id}\`,{title:t,content:c});if(d.ok){toast('✅ 修改成功');closeModal();location.reload()}else toast(d.error||'修改失败')}async function pinAnn(id){const d=await api('POST',\`/api/admin/announcements/\${id}/pin\`);if(d.ok){toast(d.pinned?'✅ 已置顶':'✅ 已取消置顶');location.reload()}else toast(d.error||'操作失败')}async function delAnn(id){if(!confirm('确定删除这条公告？'))return;const d=await api('DELETE',\`/api/admin/announcements/\${id}\`);if(d.ok){toast('✅ 已删除');location.reload()}else toast(d.error||'删除失败')}</script></body></html>`);
+  res.send(`<!DOCTYPE html><html lang="zh-CN" data-theme-default="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公告管理 - 云栖小站</title><script src="/js/theme.js?v=20261201s"></script><link rel="stylesheet" href="/css/style.css?v=20261201s"><link rel="stylesheet" href="/css/site.css?v=20261201s"><link rel="stylesheet" href="/css/admin-legacy.css?v=20261201s"><style>.announce-row{padding:14px 0;border-bottom:1px solid var(--yq-divider)}.announce-row:last-child{border-bottom:none}.announce-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.announce-title-text{font-size:14px;font-weight:600}.announce-date{font-size:11px;color:var(--text-secondary)}.announce-body{font-size:13px;color:var(--text-secondary);margin-bottom:8px;line-height:1.5;white-space:pre-wrap}.announce-actions{display:flex;gap:6px}</style><link rel="stylesheet" href="/css/qiguang.css?v=20261201s"><script defer src="/js/qiguang.js?v=20261201s"></script></head><body class="legacy-admin" data-page="admin-announce"><header class="legacy-header"><h1>公告管理</h1><nav class="nav-links" aria-label="管理导航"><a href="/manage">运维面板</a><a href="/admin/upload">图片</a><a href="/admin/community">圈子</a><a href="/admin/surveys">问卷</a><a href="/admin/logout">退出</a></nav></header><div class="card"><h2>添加公告</h2><input id="newTitle" placeholder="公告标题" /><textarea id="newContent" placeholder="公告内容（可选）"></textarea><button class="btn btn-primary" onclick="addAnn()">添加</button></div><div class="card"><h2>已有公告 (${list.length})</h2><div id="annList">${list.length ? itemsHtml : '<div style="padding:12px;text-align:center;color:var(--text-secondary);font-size:13px">暂无公告</div>'}</div></div><div class="toast" role="status" id="toast"></div><div class="modal-overlay" id="modal"><div class="modal"><h3>编辑公告</h3><input id="editId" type="hidden" /><input id="editTitle" placeholder="公告标题" /><textarea id="editContent" placeholder="公告内容（可选）"></textarea><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveEdit()">保存</button></div></div></div><script>function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}async function api(method,url,body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return r.json()}async function addAnn(){const t=document.getElementById('newTitle').value.trim();const c=document.getElementById('newContent').value.trim();if(!t)return toast('标题不能为空');const d=await api('POST','/api/admin/announcements',{title:t,content:c});if(d.ok){toast('✅ 添加成功');location.reload()}else toast(d.error||'添加失败')}function editAnn(id){const row=document.querySelector(\`.announce-row[data-id="\${id}"]\`);if(!row)return;const title=row.querySelector('.announce-title-text').textContent.replace(/^📌 /,'');const content=row.querySelector('.announce-body').textContent;document.getElementById('editId').value=id;document.getElementById('editTitle').value=title;document.getElementById('editContent').value=content;document.getElementById('modal').classList.add('open')}function closeModal(){document.getElementById('modal').classList.remove('open')}async function saveEdit(){const id=parseInt(document.getElementById('editId').value);const t=document.getElementById('editTitle').value.trim();const c=document.getElementById('editContent').value.trim();if(!t)return toast('标题不能为空');const d=await api('PUT',\`/api/admin/announcements/\${id}\`,{title:t,content:c});if(d.ok){toast('✅ 修改成功');closeModal();location.reload()}else toast(d.error||'修改失败')}async function pinAnn(id){const d=await api('POST',\`/api/admin/announcements/\${id}/pin\`);if(d.ok){toast(d.pinned?'✅ 已置顶':'✅ 已取消置顶');location.reload()}else toast(d.error||'操作失败')}async function delAnn(id){if(!confirm('确定删除这条公告？'))return;const d=await api('DELETE',\`/api/admin/announcements/\${id}\`);if(d.ok){toast('✅ 已删除');location.reload()}else toast(d.error||'删除失败')}</script></body></html>`);
 });
 
 // ─── 图片上传 API ───
@@ -618,7 +738,7 @@ app.get('/admin/community', requireLogin, (req, res) => {
       </div>
     </div>
   `).join('');
-  res.send(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圈子管理 - 云栖小站</title><style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--bg:#f4f6fa;--glass:rgba(255,255,255,0.72);--glass-border:rgba(255,255,255,0.45);--shadow:0 8px 32px rgba(90,100,130,0.10);--accent:#5b7cfa;--text:#1d1e22;--radius:22px;--radius-sm:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}body{background:var(--bg);min-height:100vh;padding:24px;color:var(--text)}.nav{display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 20px}.nav h1{font-size:20px;font-weight:700}.nav-links{display:flex;gap:12px;align-items:center}.nav-links a{font-size:13px;color:var(--accent);text-decoration:none;font-weight:500}.card{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 28px;max-width:900px;margin:0 auto 20px}.card h2{font-size:15px;font-weight:600;margin-bottom:12px;color:var(--text)}.post-row{padding:12px 0;border-bottom:1px solid rgba(0,0,0,.03)}.post-row:last-child{border-bottom:none}.post-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}.post-nick{font-size:13px;font-weight:600}.post-time{font-size:11px;color:var(--text-secondary)}.post-likes{font-size:11px;color:#ff453a;margin-left:auto}.post-body{font-size:13px;color:var(--text-secondary);margin-bottom:8px;line-height:1.5;white-space:pre-wrap}.post-actions{display:flex;gap:6px}.btn{padding:8px 18px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}.btn-sm{padding:5px 12px;font-size:12px;border-radius:8px}.btn-outline{background:transparent;border:1px solid var(--glass-border);color:var(--text-secondary)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}.btn-danger{background:#ff453a;color:#fff}.btn-danger:hover{filter:brightness(1.1)}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.78);color:#fff;padding:10px 22px;border-radius:14px;font-size:13px;backdrop-filter:blur(12px);z-index:100;transition:opacity .35s;opacity:0;pointer-events:none}.toast.show{opacity:1}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}.modal-overlay.open{opacity:1;pointer-events:auto}.modal{background:var(--bg);border-radius:var(--radius);padding:28px;width:90%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,0.2)}.modal h3{font-size:17px;font-weight:700;margin-bottom:14px}textarea{width:100%;padding:10px 14px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;transition:border .25s;resize:vertical;min-height:80px}textarea:focus{border-color:var(--accent)}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.empty{text-align:center;padding:20px;color:var(--text-secondary);font-size:13px}@media(max-width:500px){.card{padding:20px}}</style></head><body><div class="nav"><h1>💬 圈子管理</h1><div class="nav-links"><a href="/admin/upload">🖼 图片</a><a href="/admin/announce">📢 公告</a><a href="/admin/logout">退出</a></div></div><div class="card"><h2>圈子帖子 (${list.length})</h2><div id="postList">${list.length ? itemsHtml : '<div class="empty">暂无帖子</div>'}</div></div><div class="toast" id="toast"></div><div class="modal-overlay" id="modal"><div class="modal"><h3>编辑帖子</h3><input id="editId" type="hidden" /><textarea id="editContent" placeholder="帖子内容" maxlength="500"></textarea><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveEdit()" style="padding:8px 18px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff">保存</button></div></div></div><script>function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}async function api(method,url,body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return r.json()}async function delPost(id){if(!confirm('确定删除这条帖子？'))return;const d=await api('DELETE','/api/admin/community/'+id);if(d.ok){toast('✅ 已删除');document.querySelector('[data-id="'+id+'"]').remove()}else toast(d.error||'删除失败')}function editPost(id){const row=document.querySelector('[data-id="'+id+'"]');if(!row)return;const body=row.querySelector('.post-body').textContent;document.getElementById('editId').value=id;document.getElementById('editContent').value=body;document.getElementById('modal').classList.add('open')}function closeModal(){document.getElementById('modal').classList.remove('open')}async function saveEdit(){const id=document.getElementById('editId').value;const c=document.getElementById('editContent').value.trim();if(!c)return toast('内容不能为空');const d=await api('PUT','/api/admin/community/'+id,{content:c});if(d.ok){toast('✅ 修改成功');closeModal();window.location.reload()}else toast(d.error||'修改失败')}</script></body></html>`);
+  res.send(`<!DOCTYPE html><html lang="zh-CN" data-theme-default="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圈子管理 - 云栖小站</title><script src="/js/theme.js?v=20261201s"></script><link rel="stylesheet" href="/css/style.css?v=20261201s"><link rel="stylesheet" href="/css/site.css?v=20261201s"><link rel="stylesheet" href="/css/admin-legacy.css?v=20261201s"><style>.post-row{padding:12px 0;border-bottom:1px solid var(--yq-divider)}.post-row:last-child{border-bottom:none}.post-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}.post-nick{font-size:13px;font-weight:600}.post-time{font-size:11px;color:var(--text-secondary)}.post-likes{font-size:11px;color:var(--yq-danger);margin-left:auto}.post-body{font-size:13px;color:var(--text-secondary);margin-bottom:8px;line-height:1.5;white-space:pre-wrap}.post-actions{display:flex;gap:6px}.empty{text-align:center;padding:20px;color:var(--text-secondary);font-size:13px}</style><link rel="stylesheet" href="/css/qiguang.css?v=20261201s"><script defer src="/js/qiguang.js?v=20261201s"></script></head><body class="legacy-admin" data-page="admin-community"><header class="legacy-header"><h1>圈子管理</h1><nav class="nav-links" aria-label="管理导航"><a href="/manage">运维面板</a><a href="/admin/upload">图片</a><a href="/admin/announce">公告</a><a href="/admin/surveys">问卷</a><a href="/admin/logout">退出</a></nav></header><div class="card"><h2>圈子帖子 (${list.length})</h2><div id="postList">${list.length ? itemsHtml : '<div class="empty">暂无帖子</div>'}</div></div><div class="toast" role="status" id="toast"></div><div class="modal-overlay" id="modal"><div class="modal"><h3>编辑帖子</h3><input id="editId" type="hidden" /><textarea id="editContent" placeholder="帖子内容" maxlength="500"></textarea><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveEdit()" >保存</button></div></div></div><script>function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}async function api(method,url,body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return r.json()}async function delPost(id){if(!confirm('确定删除这条帖子？'))return;const d=await api('DELETE','/api/admin/community/'+id);if(d.ok){toast('✅ 已删除');document.querySelector('[data-id="'+id+'"]').remove()}else toast(d.error||'删除失败')}function editPost(id){const row=document.querySelector('[data-id="'+id+'"]');if(!row)return;const body=row.querySelector('.post-body').textContent;document.getElementById('editId').value=id;document.getElementById('editContent').value=body;document.getElementById('modal').classList.add('open')}function closeModal(){document.getElementById('modal').classList.remove('open')}async function saveEdit(){const id=document.getElementById('editId').value;const c=document.getElementById('editContent').value.trim();if(!c)return toast('内容不能为空');const d=await api('PUT','/api/admin/community/'+id,{content:c});if(d.ok){toast('✅ 修改成功');closeModal();window.location.reload()}else toast(d.error||'修改失败')}</script></body></html>`);
 });
 
 // ─── 管理：删除圈子帖子 ───
@@ -646,6 +766,20 @@ app.put('/api/admin/community/:id', requireLogin, (req, res) => {
 // 所有数据操作使用 S 对象中的预编译语句
 
 // ─── 密码加密 ───
+// 弱密码检查：与游戏内 LimboAuth 的 unsafe_passwords.txt 保持一致，
+// 避免玩家在官网注册后同步到游戏时被拒。
+let _weakSet = null;
+function isWeakPassword(pw) {
+  if (!_weakSet) {
+    try {
+      const fs2 = require('fs');
+      _weakSet = new Set(fs2.readFileSync(path.join(__dirname, 'data', 'unsafe_passwords.txt'), 'utf8')
+        .split('\n').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean));
+    } catch (e) { _weakSet = new Set(); }
+  }
+  return _weakSet.has(String(pw).trim().toLowerCase());
+}
+
 function hashPw(pw) {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.pbkdf2Sync(pw, salt, 10000, 64, 'sha512').toString('hex');
@@ -685,26 +819,39 @@ function uaCheck(req, res, next) {
 
 // ─── 待同步注册（MC 服 stats-api 拉取，需 token） ───
 app.get('/api/auth/pending-sync', (req, res) => {
-  if (req.headers['x-sync-token'] !== (process.env.SYNC_TOKEN))
+  if (!process.env.SYNC_TOKEN || req.headers['x-sync-token'] !== process.env.SYNC_TOKEN)
     return res.json({ ok: false, error: 'invalid token' });
   res.json({ ok: true, users: S.getPendingAuthSyncs.all() });
 });
 
 app.post('/api/auth/pending-sync/mark', (req, res) => {
-  if (req.headers['x-sync-token'] !== (process.env.SYNC_TOKEN))
+  if (!process.env.SYNC_TOKEN || req.headers['x-sync-token'] !== process.env.SYNC_TOKEN)
     return res.json({ ok: false, error: 'invalid token' });
   const { username } = req.body || {};
   if (username) S.markPendingAuthSync.run(username);
   res.json({ ok: true });
 });
 
+// 游戏账号 → 官网社区：由 mc99 的 stats-api 每 10 秒推送新注册的游戏账号。
+// 本地不设密码（密码由游戏侧 LimboAuth 保管），官网登录时走游戏密码验证。
+app.post('/api/auth/sync-mc-user', (req, res) => {
+  const name = ((req.body && req.body.username) ? String(req.body.username).trim() : '');
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(name))
+    return res.json({ ok: false, error: '无效用户名' });
+  if (S.getUser.get(name)) return res.json({ ok: false, error: '用户名已存在' });
+  S.insertUser.run(name, '', Date.now());
+  res.json({ ok: true, username: name });
+});
+
 app.post('/api/auth/register', (req, res) => {
   const { username, password } = req.body;
   const name = username ? username.trim() : '';
-  if (!name || name.length < 2 || name.length > 16)
-    return res.json({ ok: false, error: '用户名需 2-16 个字符' });
+  if (!name || !/^[A-Za-z0-9_]{3,16}$/.test(name))
+    return res.json({ ok: false, error: '用户名需 3-16 位字母、数字或下划线' });
   if (!password || password.length < 6)
     return res.json({ ok: false, error: '密码至少 6 位' });
+  if (isWeakPassword(password))
+    return res.json({ ok: false, error: '密码强度太弱，请换一个' });
   if (S.getUser.get(name)) return res.json({ ok: false, error: '用户名已存在' });
   S.insertUser.run(name, hashPw(password), Date.now());
   S.insertPendingAuthSync.run(name, password, Date.now());
@@ -718,6 +865,14 @@ app.post('/api/auth/login', (req, res) => {
   const { username, password } = req.body;
   const name = username ? username.trim() : '';
   if (!name || !password) return res.json({ ok: false, error: '请输入用户名和密码' });
+
+  // 0. 社区账号密码优先本地校验：命中直接放行（毫秒级），不必跨洋问 AuthMe。
+  //    纯游戏账号在库里的 password 为空，自然落到下面的 AuthMe 分支。
+  const localUser = S.getUser.get(name);
+  if (localUser && localUser.password && verifyPw(password, localUser.password)) {
+    req.session.communityUser = { username: name };
+    return res.json({ ok: true, username: name, from_game: false });
+  }
 
   // 1. 尝试通过 AuthMe 验证游戏密码
   const httpMod = require('http');
@@ -755,6 +910,12 @@ app.post('/api/auth/login', (req, res) => {
       // 3. 都不行
       res.json({ ok: false, error: '用户名或密码错误' });
     });
+  });
+  vReq.on('timeout', function() {
+    // http.request 的 timeout 只是发事件，不会自动中断；必须自己 destroy，
+    // 否则请求永久挂起，前端按钮会一直禁用。
+    vReq.destroy();
+    return res.json({ ok: false, error: '验证服务超时' });
   });
   vReq.on('error', function() {
     // MC 服不可达时，仅使用社区账号
@@ -976,6 +1137,15 @@ app.get('/api/community/posts', (req, res) => {
   } catch { res.json({ ok: false, list: [] }); }
 });
 
+// ─── 社区：读取单条留言 ───
+app.get('/api/community/posts/:id', (req, res) => {
+  const post = S.getPost.get(req.params.id);
+  if (!post) return res.status(404).json({ ok: false, error: '留言不存在' });
+  const username = req.session?.communityUser?.username;
+  const { id, nickname, content, time, likes } = post;
+  res.json({ ok: true, post: { id, nickname, content, time, likes, liked: !!(username && S.hasLike.get(id, username)) } });
+});
+
 // ─── 社区：点赞 ───
 app.post('/api/community/like/:id', requireCommunityLogin, likeLimiter, uaCheck, (req, res) => {
   const username = req.session.communityUser.username;
@@ -1060,10 +1230,15 @@ app.get('/gallery', (req, res) => {
 });
 
 // ─── 静态托管：根路径返回 index.html ───
-app.use('/public', express.static(path.join(__dirname, 'public')));
-
-// ─── 静态文件托管（根路径优先，用于 .well-known 等） ───
-app.use(express.static(path.join(__dirname, 'public')));
+const publicFiles = express.static(path.join(__dirname, 'public'), {
+  setHeaders(res, file) {
+    if (/(?:hero-ink-(?:wide|portrait)\.webp|profile-cloudsea\.webp|hero-mc-wide\.webp|yunqi-wenkai\.woff2)$/.test(file)) {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    }
+  }
+});
+app.use('/public', publicFiles);
+app.use(publicFiles);
 
 // 标准路由 — 根路径
 app.get('/', (req, res) => {
@@ -1073,6 +1248,9 @@ app.get('/', (req, res) => {
 // 社区页
 app.get('/community', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'community.html'));
+});
+app.get('/collection', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'collection.html'));
 });
 
 app.get('/stats', (req, res) => {
@@ -1130,22 +1308,207 @@ app.get('/admin-cmds', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'commands-admin.html'));
 });
 
-// ─── 404 兜底（标准中间件，无通配符） ───
-// ─── Dynmap 地图代理 ───
-app.get("/map", (req, res) => {
-  const options = {
-    hostname: config.integration.dynmapHost,
-    port: config.integration.dynmapPort,
-    path: "/",
-    method: "GET",
-    headers: { host: config.integration.dynmapHost + ":" + config.integration.dynmapPort }
-  };
-  const proxyReq = http.request(options, (proxyRes) => {
-    res.writeHead(proxyRes.statusCode, proxyRes.headers);
-    proxyRes.pipe(res);
+// ─── 监控页面（服务端渲染，避免 CSP 拦截） ───
+// 用于存储在线人数趋势数据（内存中，重启后清空）
+const playerTrendCache = [];
+const MAX_TREND_POINTS = 30;
+
+app.get("/monitor", async (req, res) => {
+  try {
+    // 监控数据优先取内网探测机，本机仅作降级
+    let data;
+    try {
+      const r = await fetch(PROBE_UPSTREAM + '/api/monitor', { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      data = await r.json();
+    } catch (upErr) {
+      console.log(`[监控页] 上游不可用（${upErr.message}），回退本机探测`);
+      data = await getMonitorData();
+    }
+    
+    // 读取 HTML 模板
+    let html = fs.readFileSync(path.join(__dirname, 'public', 'monitor.html'), 'utf-8');
+    
+    // 注入数据到 HTML
+    const payload = JSON.stringify(data).replaceAll('<', '\\u003c');
+    html = html.replace('<!-- monitor-data -->', () =>
+      `<script type="application/json" id="monitorData">${payload}</script>`);
+    
+    res.send(html);
+  } catch (e) {
+    res.status(500).send('监控数据加载失败');
+  }
+});
+
+// ─── 获取监控数据 ───
+async function getMonitorData() {
+  // 1. MC 服务器状态
+  const mcServers = [];
+  for (const srv of config.mcServers) {
+    const result = await doPing(srv.host, srv.port);
+    if (result && result.online) {
+      // 获取 TPS (通过 RCON)
+      let tps = null;
+      try {
+        if (process.env.RCON_HOST && process.env.RCON_PASSWORD) {
+          tps = await getRconTps(process.env.RCON_HOST, parseInt(process.env.RCON_PORT || '25575', 10), process.env.RCON_PASSWORD, 'tps');
+        }
+        console.log(`[监控] ${srv.label} TPS: ${tps}`);
+      } catch (rconErr) {
+        console.log(`[监控] ${srv.label} RCON 失败: ${rconErr.message}`);
+      }
+      mcServers.push({
+        name: srv.label || srv.host,
+        host: srv.host,
+        port: srv.port,
+        online: true,
+        players: result.players,
+        maxPlayers: result.maxPlayers,
+        tps: tps,
+        version: result.version,
+        motd: result.motd
+      });
+    } else {
+      mcServers.push({
+        name: srv.label || srv.host,
+        host: srv.host,
+        port: srv.port,
+        online: false,
+        players: 0,
+        maxPlayers: 100,
+        tps: null
+      });
+    }
+  }
+
+  // 2. 服务可用性
+  const services = await checkServices();
+
+  // 3. 在线人数趋势
+  const playerCount = mcServers.length > 0 ? (mcServers[0].players || 0) : 0;
+  playerTrendCache.push({
+    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    players: playerCount
   });
-  proxyReq.on("error", () => res.status(502).send("Map proxy error"));
-  proxyReq.end();
+  if (playerTrendCache.length > MAX_TREND_POINTS) playerTrendCache.shift();
+
+  // 4. 计算总体可用性
+  const allServices = [...mcServers.map(s => ({ name: s.name, status: s.online ? 'up' : 'down' })), ...services];
+  const totalServices = allServices.length;
+  const healthyServices = allServices.filter(s => s.status === 'up').length;
+  const overallPercent = totalServices > 0 ? Math.round((healthyServices / totalServices) * 100) : 0;
+
+  // 对外只保留展示所需字段，剥离内部探测地址（host / port / url）
+  const safeMc = mcServers.map(s => ({
+    name: s.name, online: s.online, players: s.players, maxPlayers: s.maxPlayers,
+    tps: s.tps, version: s.version, motd: s.motd
+  }));
+  const safeServices = services.map(s => ({
+    name: s.name, status: s.status, uptime: s.uptime, latency: s.latency
+  }));
+
+  return {
+    overallPercent,
+    healthyServices,
+    totalServices,
+    mcServers: safeMc,
+    services: safeServices,
+    playerTrend: [...playerTrendCache],
+    timestamp: Date.now()
+  };
+}
+
+// ─── 监控 API（保留用于其他用途） ───
+app.get("/api/monitor", (req, res) => {
+  proxyUpstream('/api/monitor', res, async (rs) => {
+    try {
+      rs.json(await getMonitorData());
+    } catch (e) {
+      rs.json({ error: e.message });
+    }
+  });
+});
+
+// ─── RCON TPS 获取（使用 rcon-client 模块） ───
+async function getRconTps(host, port, password, command) {
+  const { Rcon } = require(path.join(__dirname, 'node_modules', 'rcon-client'));
+  const r = new Rcon({ host, port, password });
+  await r.connect();
+  const result = await r.send(command);
+  r.end();
+  
+  // 解析 TPS（去掉颜色码）
+  const cleanText = result.replace(/§[0-9a-fk-or]/g, '');
+  const match = cleanText.match(/(\d+\.?\d*),\s*(\d+\.?\d*),\s*(\d+\.?\d*)(?:,\s*(\d+\.?\d*))?/);
+  if (match) {
+    return parseFloat(match[1]);
+  }
+  return null;
+}
+
+// ─── 服务可用性检测 ───
+async function checkServices() {
+  // 只列「本站链路 + 实际在跑」的服务；停用的旧服务（PVP 25567 / MCSM 23333 /
+  // 排行榜 8092 / 聊天记录 8085 / 聊天桥 3001）已移除，避免拉低可用率分母。
+  const services = [
+    { name: '官网', url: 'http://127.0.0.1:4999', type: 'http' },
+    { name: 'Stats API', url: process.env.STATS_API_URL || 'http://your-server.example.com:8321/api/stats/global', type: 'http' },
+    { name: '在线地图', url: process.env.MAP_INTERNAL_URL || 'http://your-server.example.com:8804', type: 'http' },
+  ];
+
+  const results = await Promise.allSettled(services.map(async (s) => {
+    const start = Date.now();
+    try {
+      if (s.type === 'mc') {
+        // MC 服务器用 TCP 连接检测
+        const online = await checkTcp(s.host, s.port);
+        const latency = Date.now() - start;
+        return { ...s, status: online ? 'up' : 'down', latency, uptime: online ? 100 : 0 };
+      } else {
+        // HTTP 服务用 fetch 检测
+        const r = await fetch(s.url, { method: 'GET', signal: AbortSignal.timeout(5000) });
+        const latency = Date.now() - start;
+        const status = r.ok ? 'up' : 'degraded';
+        return { ...s, status, latency, uptime: r.ok ? 100 : 0 };
+      }
+    } catch (e) {
+      return { ...s, status: 'down', latency: 0, uptime: 0 };
+    }
+  }));
+
+  return results.map(r => r.status === 'fulfilled' ? r.value : { name: '未知', status: 'down' });
+}
+
+// ─── TCP 连接检测 ───
+function checkTcp(host, port) {
+  return new Promise((resolve) => {
+    const net = require('net');
+    const socket = new net.Socket();
+    const timeout = setTimeout(() => {
+      socket.destroy();
+      resolve(false);
+    }, 3000);
+    socket.connect(port, host, () => {
+      clearTimeout(timeout);
+      socket.destroy();
+      resolve(true);
+    });
+    socket.on('error', () => {
+      clearTimeout(timeout);
+      socket.destroy();
+      resolve(false);
+    });
+    socket.on('timeout', () => {
+      socket.destroy();
+      resolve(false);
+    });
+  });
+}
+
+// ─── 404 兜底（标准中间件，无通配符） ───
+// ─── squaremap 在线地图跳转 ───
+app.get("/map", (req, res) => {
+  res.redirect(process.env.MAP_PUBLIC_URL || "https://map.example.com");
 });
 
 // ─── Dynmap 资源代理（支持多级路径） ───
@@ -1208,6 +1571,12 @@ app.get('/shop', (req, res) => {
 // 人机验证页面
 app.get('/verify', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'verify.html'));
+});
+app.get('/rules', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'rules.html'));
+});
+app.get('/download', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'download.html'));
 });
 
 // 人机验证回调（验证 CF Turnstile -> 记录结果，MC 服插件轮询 /api/verify-consume）
@@ -1444,6 +1813,9 @@ const server = http.createServer(app);
 // ─── 管理后台初始化（WebSocket 中继 + 管理 API） ───
 adminBackend(app, server, sessionMiddleware);
 
+// ─── 问卷与投票系统模块 ───
+mountSurveySystem(app, db);
+
 const wss = new WebSocketServer({ server, path: '/ws/chat' });
 
 wss.on('connection', (clientWs, req) => {
@@ -1463,7 +1835,9 @@ wss.on('connection', (clientWs, req) => {
 
   function connectToWin() {
     try {
-      winWs = new (require('ws'))('ws://127.0.0.1:3001');
+      const cbHost = (config.integration && config.integration.chatBridgeHost) || '127.0.0.1';
+      const cbPort = (config.integration && config.integration.chatBridgePort) || 3001;
+      winWs = new (require('ws'))('ws://' + cbHost + ':' + cbPort);
       winWs.on('open', () => {
         console.log('[ChatBridge] Connected to Windows bridge');
         connected = true;
@@ -1510,7 +1884,15 @@ wss.on('connection', (clientWs, req) => {
   });
 });
 
-server.listen(config.server.port, "0.0.0.0", () => {
-  console.log(`🌤 云栖小站后端已启动 → http://localhost:${config.server.port}`);
-  console.log(`💬 聊天桥 WebSocket → ws://localhost:${config.server.port}/ws/chat`);
+// Browser page requests get the shared error page. API and asset responses keep their existing behavior.
+app.use((req, res, next) => {
+  const accept = req.get('accept') || '';
+  if (req.method !== 'GET' || !accept.includes('text/html') || /^\/(api|ws)(?:\/|$)/.test(req.path)) return next();
+  res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+});
+
+const listenPort = parseInt(process.env.PORT, 10) || config.server.port;
+server.listen(listenPort, "0.0.0.0", () => {
+  console.log(`🌤 云栖小站后端已启动 → http://localhost:${listenPort}`);
+  console.log(`💬 聊天桥 WebSocket → ws://localhost:${listenPort}/ws/chat`);
 });

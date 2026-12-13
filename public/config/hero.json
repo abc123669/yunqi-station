@@ -1,0 +1,8 @@
+{
+  "heroBackgroundEnabled": true,
+  "heroBackgroundImage": "/images/hero-ink-wide.webp",
+  "heroBackgroundImageMobile": "/images/hero-ink-portrait.webp",
+  "heroBackgroundPosition": "74% 45%",
+  "heroBackgroundPositionMobile": "50% 64%",
+  "heroBackgroundOverlay": ""
+}

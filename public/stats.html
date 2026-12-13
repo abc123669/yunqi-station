@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme-default="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>服务器统计 — 云栖小站</title>
+<meta name="description" content="浏览服务器累计数据和注册记录。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+.page-stats {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding: 0 var(--q-gutter) clamp(60px, 10vh, 120px);
+}
+.stats-grid-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+}
+.yq-data-section { margin: 0 !important; }
+.yq-data-section h2 {
+  font: 400 clamp(1.35rem, 2.1vw, 1.85rem) / 1.2 var(--q-zh) !important;
+  letter-spacing: .04em;
+  margin-bottom: 18px !important;
+}
+#noRegistrations {
+  font-family: var(--q-zh);
+  color: var(--q-faint);
+  padding: 18px 0;
+}
+@media (max-width: 52rem) {
+  .stats-grid-wrap { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
+</head>
+<body class="site-page" data-page="stats">
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+  <div class="page-stats">
+    <header class="q-head">
+      <div class="q-sec"><span class="n">—</span><span class="zh">服务器 — Statistics</span><span class="rule"></span><span class="end">( 数据统计 )</span></div>
+      <h1 class="yq-page-title q-title">服务器<em>统计</em></h1>
+      <span class="q-sub">Cumulative server history &amp; registrations</span>
+      <div class="q-head-row">
+        <p class="yq-page-desc q-lede">浏览服务器累计运行数据与历次注册记录。</p>
+        <div class="q-meta-list">
+          <div>监控<b><a class="q-link" href="/monitor">查看实时监控 ↗</a></b></div>
+          <div>数据源<b>SQLite 统计归档</b></div>
+        </div>
+      </div>
+    </header>
+
+    <p class="loading yq-loading" id="statsStatus" role="status">正在加载统计数据</p>
+    <div id="serverStats" class="stats-grid-wrap" hidden>
+      <section class="yq-data-section q-panel q-ticks">
+        <span class="q-mono q-accent" style="display:block;margin-bottom:10px">01 · Totals</span>
+        <h2>累计统计</h2>
+        <div class="yq-table-wrap">
+          <table class="data-table" aria-label="累计统计"><thead><tr><th scope="col">指标</th><th scope="col">累计值</th></tr></thead><tbody id="statsTotals"></tbody></table>
+        </div>
+      </section>
+      <section class="yq-data-section q-panel q-ticks">
+        <span class="q-mono q-dim" style="display:block;margin-bottom:10px">02 · Registrations</span>
+        <h2>注册记录</h2>
+        <p id="noRegistrations" hidden>暂无注册记录。</p>
+        <div class="yq-table-wrap" id="registrationTable" hidden>
+          <table class="data-table" aria-label="注册记录"><thead><tr><th scope="col">日期</th><th scope="col">新增注册</th></tr></thead><tbody id="statsRegistrations"></tbody></table>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="/js/app.js?v=20261201s"></script>
+  <script src="/js/stats.js?v=20261201s"></script>
+</main>
+<footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

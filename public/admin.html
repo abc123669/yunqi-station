@@ -1,165 +1,122 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>云栖小站 - 节点管理</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh}
-nav{background:#fff;border-bottom:1px solid #e5e5ea;padding:0 20px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99}
-nav h1{font-size:17px;font-weight:600}
-nav .sub{color:#86868b;font-size:12px}
-.nav-actions{display:flex;gap:8px;align-items:center}
-.container{max-width:960px;margin:0 auto;padding:24px 16px}
-
-.card{background:#fff;border-radius:20px;padding:24px;margin-bottom:16px}
-.card h2{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
-.card h2 .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;color:#fff}
-
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.stat{text-align:center;padding:16px 8px;background:#f5f5f7;border-radius:16px}
-.stat .num{font-size:28px;font-weight:700}
-.stat .lbl{font-size:12px;color:#86868b;margin-top:4px}
-.stat.online .num{color:#30b158}
-.stat.offline .num{color:#ff3b30}
-.stat.warning .num{color:#ff9500}
-
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;padding:10px 8px;color:#86868b;font-weight:500;border-bottom:1px solid #e5e5ea}
-td{padding:10px 8px;border-bottom:1px solid #f0f0f2;vertical-align:middle}
-tr:last-child td{border-bottom:none}
-.role-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500}
-.role-hybrid{background:#e3f2fd;color:#1565c0}
-.role-cdn{background:#e8f5e9;color:#2e7d32}
-.role-storage{background:#fce4ec;color:#c62828}
-.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.status-dot.online{background:#30b158}
-.status-dot.offline{background:#ff3b30}
-.status-dot.degraded{background:#ff9500}
-
-.token-bar{display:flex;gap:8px;margin-bottom:16px}
-.token-bar input{flex:1;padding:8px 14px;border:1px solid #d1d1d6;border-radius:12px;font-size:14px;outline:none}
-.token-bar input:focus{border-color:#0071e3}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 20px;border:none;border-radius:50px;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;transition:all .2s cubic-bezier(.22,1,.36,1)}
-.btn-primary{background:#0071e3;color:#fff}
-.btn-primary:hover{background:#0077ed}
-.btn-secondary{background:#e5e5ea;color:#1d1d1f}
-.btn-secondary:hover{background:#d1d1d6}
-.btn-danger{background:#ff3b30;color:#fff}
-.btn-danger:hover{background:#d62d20}
-.btn-sm{padding:4px 14px;font-size:12px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-
-.node-detail{display:none;margin-top:12px;padding:16px;background:#f5f5f7;border-radius:16px;font-size:13px}
-.node-detail.open{display:block}
-.node-detail .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e5e5ea}
-.node-detail .row:last-child{border-bottom:none}
-.node-detail .label{color:#86868b}
-
-.sync-list{max-height:300px;overflow-y:auto}
-.sync-item{padding:8px 0;border-bottom:1px solid #f0f0f2;font-size:13px;display:flex;justify-content:space-between;align-items:center}
-.sync-item:last-child{border-bottom:none}
-
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:12px 24px;border-radius:14px;font-size:14px;z-index:999;opacity:0;transition:opacity .3s}
-.toast.show{opacity:1}
-
-@media(max-width:640px){
-  .stats-grid{grid-template-columns:repeat(2,1fr)}
-  nav h1{font-size:15px}
-  .container{padding:16px 8px}
-  .card{padding:16px}
-  table{font-size:12px}
-  th,td{padding:8px 4px}
-}
-
-/* spinner */
-.spinner{display:inline-block;width:16px;height:16px;border:2px solid #e5e5ea;border-top-color:#0071e3;border-radius:50%;animation:spin .6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* version info / update section */
-.update-info{font-size:13px;color:#86868b;margin-top:8px}
-.update-actions{display:flex;gap:8px;margin-top:12px}
-
-/* self-update history */
-.hist-item{font-size:12px;padding:6px 0;border-bottom:1px solid #f0f0f2;display:flex;justify-content:space-between}
-</style>
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<style>
+.container{max-width:var(--yq-container-max,1380px);margin:0 auto;padding:clamp(24px,4vw,44px) clamp(18px,4vw,56px) clamp(64px,8vh,96px)}
+.container .q-head{padding-top:clamp(16px,3vh,40px);margin-bottom:28px}
+.card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:var(--q-panel);border:1px solid var(--q-line);border-radius:0;padding:clamp(20px,2.8vw,30px);margin-bottom:20px;box-shadow:none}
+.card h2{font-family:var(--q-zh);font-size:1.05rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--q-fg);flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--q-line-3)}
+.node-count-badge{font-family:var(--q-mono);font-size:.72rem;font-weight:500;padding:2px 10px;border-radius:0;background:var(--yq-accent-soft);border:1px solid color-mix(in srgb,var(--q-accent) 42%,transparent);color:var(--q-accent)}
+.stats-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--q-line);border:1px solid var(--q-line)}
+.stat{text-align:left;padding:16px 14px;background:var(--q-panel);border-radius:0;border:0}
+.stat .num{font-family:var(--q-mono);font-size:clamp(1.3rem,2vw,1.7rem);font-weight:500;line-height:1.15;color:var(--q-fg);font-variant-numeric:tabular-nums}
+.stat .lbl{font-family:var(--q-mono);font-size:.7rem;letter-spacing:.1em;color:var(--q-faint);margin-top:6px}
+.stat.online .num{color:var(--yq-success)}
+.stat.offline .num{color:var(--yq-danger)}
+.stat.warning .num{color:var(--yq-warning)}
+.table-wrap{overflow-x:auto;border:1px solid var(--q-line)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;padding:12px 14px;font-family:var(--q-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--q-faint);font-weight:500;border-bottom:1px solid var(--q-line);white-space:nowrap;background:color-mix(in srgb,var(--q-bg) 45%,transparent)}
+td{padding:12px 14px;border-bottom:1px solid var(--q-line-3);vertical-align:middle;overflow-wrap:anywhere;color:var(--q-fg)}
+tr:last-child td{border-bottom:none}
+.role-badge{display:inline-block;padding:2px 8px;border-radius:0;font-family:var(--q-mono);font-size:.7rem;font-weight:500;border:1px solid transparent}
+.role-hybrid{background:var(--yq-primary-soft);border-color:color-mix(in srgb,var(--yq-primary) 35%,transparent);color:var(--yq-primary)}
+.role-cdn{background:var(--yq-success-soft);border-color:color-mix(in srgb,var(--yq-success) 35%,transparent);color:var(--yq-success)}
+.role-storage{background:var(--yq-danger-soft);border-color:color-mix(in srgb,var(--yq-danger) 35%,transparent);color:var(--yq-danger)}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px}
+.status-dot.online{background:var(--yq-success)}
+.status-dot.offline{background:var(--yq-danger)}
+.status-dot.degraded{background:var(--yq-warning)}
+.token-bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.token-bar input{flex:1;min-width:min(100%,240px);min-height:44px;padding:10px 14px;border:1px solid var(--q-line);border-radius:0;font-size:.9rem;outline:none;background:color-mix(in srgb,var(--q-bg) 55%,transparent);color:var(--q-fg);font-family:var(--q-mono);transition:border-color .2s ease}
+.token-bar input:focus{border-color:var(--q-accent);box-shadow:none}
+.token-bar .button{min-height:44px}
+.node-detail{display:none;margin-top:8px;padding:16px;background:color-mix(in srgb,var(--q-bg) 55%,transparent);border-radius:0;font-size:.86rem;border:1px solid var(--q-line)}
+.node-detail.open{display:block}
+.node-detail .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--q-line-3);flex-wrap:wrap}
+.node-detail .row:last-child{border-bottom:none}
+.node-detail .label{font-family:var(--q-mono);font-size:.76rem;color:var(--q-faint)}
+.sync-list{max-height:300px;overflow-y:auto}
+.sync-item{padding:10px 0;border-bottom:1px solid var(--q-line-3);font-size:.88rem;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sync-item:last-child{border-bottom:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--q-panel-solid);color:var(--q-fg);border:1px solid var(--q-line-2);box-shadow:none;padding:10px 20px;border-radius:0;font-family:var(--q-mono);font-size:.82rem;z-index:600;opacity:0;transition:opacity .2s ease;pointer-events:none}
+.toast.show{opacity:1}
+.spinner{display:inline-block;width:16px;height:16px;border:1.5px solid var(--q-line-2);border-top-color:var(--q-accent);border-radius:50%;animation:yq-spin .6s linear infinite}
+@keyframes yq-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none;border-color:var(--q-accent)}}
+.update-info{font-family:var(--q-mono);font-size:.84rem;color:var(--q-dim);margin-top:6px;line-height:1.7}
+.update-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.update-actions .button{min-height:44px}
+.hist-item{font-family:var(--q-mono);font-size:.76rem;padding:8px 0;border-bottom:1px solid var(--q-line-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.muted{color:var(--q-dim)}
+.hint{color:var(--q-faint);font-family:var(--q-zh);font-size:.82rem}
+@media(max-width:62rem){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:52rem){
+  .container{padding:20px var(--page-gutter) 56px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:18px 16px}
+  th,td{padding:10px 8px}
+  .token-bar .button{width:100%}
+}
+</style>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
+<body class="site-page" data-page="admin">
 
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
-      </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
-    </div>
-  </div>
-</nav>
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
 
 <div class="container">
+  <header class="q-head">
+    <div class="q-sec" data-q-no-sec><span class="n">ADM</span><span class="zh">运维 — Orchestrator</span><span class="rule"></span><span class="end">( Cluster Nodes )</span></div>
+    <h1 class="yq-page-title q-title" data-q-no-sec>节点<em>管理</em></h1>
+    <span class="q-sub">Cluster orchestrator, storage nodes &amp; self-update</span>
+  </header>
 
-  <!-- Token Input -->
-  <div class="card">
+  <div class="card q-panel q-ticks">
     <div class="token-bar">
       <input type="password" id="tokenInput" placeholder="输入管理令牌 (ORCH_ADMIN_TOKEN)" onkeydown="if(event.key==='Enter')saveToken()">
-      <button class="btn btn-primary" onclick="saveToken()">确认</button>
+      <button class="button button-primary" onclick="saveToken()">确认</button>
     </div>
-    <div style="font-size:12px;color:#86868b">
-      💡 令牌保存在浏览器本地，不会上传到第三方
+    <div class="hint">
+      令牌保存在浏览器本地，不会上传到第三方
     </div>
   </div>
 
-  <!-- Cluster Stats -->
-  <div class="card" id="statsCard" style="display:none">
-    <h2>📊 集群总览</h2>
+  <div class="card q-panel q-ticks" id="statsCard" style="display:none">
+    <h2>集群总览</h2>
     <div class="stats-grid" id="statsGrid"></div>
   </div>
 
-  <!-- Version / Self-Update -->
-  <div class="card" id="versionCard" style="display:none">
-    <h2>🔄 自我更新</h2>
+  <div class="card q-panel q-ticks" id="versionCard" style="display:none">
+    <h2>自我更新</h2>
     <div id="versionInfo" class="update-info"></div>
     <div class="update-actions">
-      <button class="btn btn-secondary btn-sm" onclick="checkUpdate()">检查更新</button>
-      <button class="btn btn-primary btn-sm" onclick="applyUpdate()" id="applyBtn" disabled>应用更新</button>
-      <button class="btn btn-danger btn-sm" onclick="rollbackUpdate()" id="rollbackBtn" disabled>回滚</button>
+      <button class="button button-outline button-sm" onclick="checkUpdate()">检查更新</button>
+      <button class="button button-primary button-sm" onclick="applyUpdate()" id="applyBtn" disabled>应用更新</button>
+      <button class="button button-danger-solid button-sm" onclick="rollbackUpdate()" id="rollbackBtn" disabled>回滚</button>
     </div>
-    <div id="updateResult" style="margin-top:8px;font-size:13px"></div>
-    <div id="updateHistory" style="margin-top:12px"></div>
+    <div id="updateResult" style="margin-top:10px;font-family:var(--q-mono);font-size:13px"></div>
+    <div id="updateHistory" style="margin-top:14px"></div>
   </div>
 
-  <!-- Nodes Table -->
-  <div class="card" id="nodesCard" style="display:none">
-    <h2>🖥️ 节点列表 <span class="badge" id="nodeCount" style="background:#0071e3">0</span></h2>
-    <div style="overflow-x:auto">
+  <div class="card q-panel q-ticks" id="nodesCard" style="display:none">
+    <h2>节点列表 <span class="node-count-badge" id="nodeCount">0</span></h2>
+    <div class="table-wrap">
       <table>
         <thead><tr>
           <th>名称</th>
@@ -175,11 +132,10 @@ tr:last-child td{border-bottom:none}
     </div>
   </div>
 
-  <!-- Sync Tasks -->
-  <div class="card" id="syncCard" style="display:none">
-    <h2>📦 同步任务</h2>
+  <div class="card q-panel q-ticks" id="syncCard" style="display:none">
+    <h2>同步任务</h2>
     <div id="syncList" class="sync-list">
-      <div style="color:#86868b;font-size:13px;text-align:center;padding:16px">暂无同步任务</div>
+      <div class="muted" style="text-align:center;padding:18px">暂无同步任务</div>
     </div>
   </div>
 
@@ -194,7 +150,6 @@ let TOKEN = localStorage.getItem('orch_token') || '';
 function $(s){return document.querySelector(s)}
 function $$(s){return document.querySelectorAll(s)}
 
-// Init
 if(TOKEN) {
   $('#tokenInput').value = TOKEN;
   refreshAll();
@@ -211,7 +166,7 @@ async function api(path, opts={}) {
   const headers = {'Authorization': 'Bearer ' + TOKEN, ...opts.headers};
   const res = await fetch(API + path, {...opts, headers});
   if(res.status === 401) {
-    toast('⚠️ 令牌无效，请重新输入');
+    toast('令牌无效，请重新输入');
     return null;
   }
   return res.json();
@@ -241,7 +196,6 @@ async function refreshAll() {
   ]);
 }
 
-// === Stats ===
 async function loadStats() {
   const data = await api('stats');
   if(!data) return;
@@ -260,7 +214,6 @@ async function loadStats() {
   `;
 }
 
-// === Version ===
 async function loadVersion() {
   const v = await api('self-update/version');
   if(!v) return;
@@ -276,14 +229,14 @@ async function checkUpdate() {
   const data = await api('self-update/check');
   if(!data) return;
   if(data.updatable === false && data.message) {
-    $('#updateResult').innerHTML = '⚠️ ' + data.message;
+    $('#updateResult').innerHTML = '提示: ' + data.message;
     return;
   }
   if(data.has_update) {
-    $('#updateResult').innerHTML = '📦 有新版本: ' + data.current_version + ' → ' + data.remote_version;
+    $('#updateResult').innerHTML = '有新版本: ' + data.current_version + ' → ' + data.remote_version;
     $('#applyBtn').disabled = false;
   } else {
-    $('#updateResult').innerHTML = '✅ 已是最新 (' + data.current_version + ')';
+    $('#updateResult').innerHTML = '已是最新 (' + data.current_version + ')';
     $('#applyBtn').disabled = true;
   }
 }
@@ -293,13 +246,13 @@ async function applyUpdate() {
   $('#updateResult').innerHTML = '<span class="spinner"></span> 更新中...';
   $('#applyBtn').disabled = true;
   const data = await api('self-update/apply', {method:'POST'});
-  if(!data) { $('#updateResult').innerHTML = '❌ 更新失败'; return; }
+  if(!data) { $('#updateResult').innerHTML = '更新失败'; return; }
   if(data.error) {
-    $('#updateResult').innerHTML = '❌ ' + data.error + (data.rollback ? ' (已回滚)' : '');
+    $('#updateResult').innerHTML = '失败: ' + data.error + (data.rollback ? ' (已回滚)' : '');
     return;
   }
-  $('#updateResult').innerHTML = '✅ ' + data.message;
-  toast('🔄 服务器即将重启...');
+  $('#updateResult').innerHTML = data.message;
+  toast('服务器即将重启...');
   setTimeout(() => refreshAll(), 5000);
 }
 
@@ -307,9 +260,9 @@ async function rollbackUpdate() {
   if(!confirm('确定要回滚到上一版本？')) return;
   $('#updateResult').innerHTML = '<span class="spinner"></span> 回滚中...';
   const data = await api('self-update/rollback', {method:'POST'});
-  if(!data) { $('#updateResult').innerHTML = '❌ 回滚失败'; return; }
-  if(data.error) { $('#updateResult').innerHTML = '❌ ' + data.error; return; }
-  $('#updateResult').innerHTML = '✅ ' + data.message;
+  if(!data) { $('#updateResult').innerHTML = '回滚失败'; return; }
+  if(data.error) { $('#updateResult').innerHTML = '失败: ' + data.error; return; }
+  $('#updateResult').innerHTML = data.message;
   setTimeout(() => refreshAll(), 5000);
 }
 
@@ -318,14 +271,12 @@ async function loadUpdateHistory() {
   if(!data || !data.length) { $('#updateHistory').innerHTML = ''; return; }
   $('#updateHistory').innerHTML = '<div style="font-size:12px;font-weight:500;margin-bottom:6px">更新历史:</div>' +
     data.slice(0,5).map(h => {
-      const icons = {success:'✅', failed:'❌', pending:'⏳', rolled_back:'↩️'};
-      return '<div class="hist-item"><span>' + (icons[h.status]||'•') + ' ' + h.version + ' (' + h.commit_hash?.substring(0,8) + ')</span><span style="color:#86868b">' + (h.created_at || '').substring(0,16) + '</span></div>';
+      const icons = {success:'[OK]', failed:'[ERR]', pending:'[...]', rolled_back:'[RB]'};
+      return '<div class="hist-item"><span>' + (icons[h.status]||'•') + ' ' + h.version + ' (' + h.commit_hash?.substring(0,8) + ')</span><span class="muted">' + (h.created_at || '').substring(0,16) + '</span></div>';
     }).join('');
-  // Enable rollback if there's history
   if(data.length > 1) $('#rollbackBtn').disabled = false;
 }
 
-// === Nodes ===
 async function loadNodes() {
   const data = await api('nodes');
   if(!data) return;
@@ -342,25 +293,25 @@ async function loadNodes() {
     return '<tr>' +
       '<td><strong>' + n.name + '</strong></td>' +
       '<td><span class="role-badge ' + rclass + '">' + (roles[n.role] || n.role) + '</span></td>' +
-      '<td style="font-family:monospace;font-size:12px">' + n.ip + '</td>' +
+      '<td style="font-family:var(--q-mono);font-size:12px">' + n.ip + '</td>' +
       '<td><span class="status-dot ' + n.status + '"></span>' + ({online:'在线', offline:'离线', degraded:'降级'}[n.status]||n.status) + '</td>' +
-      '<td>' + (n.capacity_mb > 0 ? usedGB + '/' + capGB + 'GB <span style="color:#86868b;font-size:11px">(' + pct + '%)</span>' : '-') + '</td>' +
-      '<td style="font-size:11px;color:#86868b;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (n.version || '-') + '</td>' +
-      '<td><button class="btn btn-secondary btn-sm" onclick="toggleDetail(\'' + n.id + '\')">详情</button></td>' +
+      '<td>' + (n.capacity_mb > 0 ? usedGB + '/' + capGB + 'GB <span class="muted" style="font-size:.78rem">(' + pct + '%)</span>' : '-') + '</td>' +
+      '<td class="muted" style="font-family:var(--q-mono);font-size:.78rem;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (n.version || '-') + '</td>' +
+      '<td><button class="button button-outline button-sm" onclick="toggleDetail(\'' + n.id + '\')">详情</button></td>' +
       '</tr>' +
       '<tr id="detail-' + n.id + '" style="display:none"><td colspan="7"><div class="node-detail open">' +
         '<div class="row"><span class="label">主机名</span><span>' + (n.hostname || '-') + '</span></div>' +
-        '<div class="row"><span class="label">节点ID</span><span style="font-family:monospace;font-size:11px">' + n.id + '</span></div>' +
+        '<div class="row"><span class="label">节点ID</span><span style="font-family:var(--q-mono);font-size:11px">' + n.id + '</span></div>' +
         '<div class="row"><span class="label">标签</span><span>' + (n.tags?.length ? n.tags.join(', ') : '-') + '</span></div>' +
         '<div class="row"><span class="label">注册时间</span><span>' + (n.registered_at || '-') + '</span></div>' +
         '<div class="row"><span class="label">最后心跳</span><span>' + (n.last_heartbeat || '-') + '</span></div>' +
         '<div class="row"><span class="label">负载</span><span>' + (n.load || '0') + '</span></div>' +
         '<div class="row"><span class="label">文件数</span><span>' + (n.file_count || '0') + '</span></div>' +
-        '<div style="margin-top:8px;display:flex;gap:6px">' +
-          (n.role !== 'hybrid' ? '<button class="btn btn-primary btn-sm" onclick="changeRole(\'' + n.id + '\',\'hybrid\')">设为混合</button>' : '') +
-          (n.role !== 'cdn' ? '<button class="btn btn-secondary btn-sm" onclick="changeRole(\'' + n.id + '\',\'cdn\')">设为CDN</button>' : '') +
-          (n.role !== 'storage' ? '<button class="btn btn-secondary btn-sm" onclick="changeRole(\'' + n.id + '\',\'storage\')">设为存储</button>' : '') +
-          '<button class="btn btn-danger btn-sm" onclick="deleteNode(\'' + n.id + '\',\'' + n.name + '\')">移除</button>' +
+        '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+          (n.role !== 'hybrid' ? '<button class="button button-primary button-sm" onclick="changeRole(\'' + n.id + '\',\'hybrid\')">设为混合</button>' : '') +
+          (n.role !== 'cdn' ? '<button class="button button-outline button-sm" onclick="changeRole(\'' + n.id + '\',\'cdn\')">设为CDN</button>' : '') +
+          (n.role !== 'storage' ? '<button class="button button-outline button-sm" onclick="changeRole(\'' + n.id + '\',\'storage\')">设为存储</button>' : '') +
+          '<button class="button button-danger-solid button-sm" onclick="deleteNode(\'' + n.id + '\',\'' + n.name + '\')">移除</button>' +
         '</div>' +
       '</div></td></tr>';
   }).join('');
@@ -378,7 +329,7 @@ async function changeRole(id, role) {
     body: JSON.stringify({role})
   });
   if(!data) return;
-  if(data.ok) toast('✅ 角色已切换为 ' + ({hybrid:'混合',cdn:'CDN',storage:'存储'}[role]));
+  if(data.ok) toast('角色已切换为 ' + ({hybrid:'混合',cdn:'CDN',storage:'存储'}[role]));
   loadNodes();
 }
 
@@ -386,29 +337,27 @@ async function deleteNode(id, name) {
   if(!confirm('确定要从集群中移除节点 "' + name + '" ？')) return;
   const data = await api('nodes/' + id, {method:'DELETE'});
   if(!data) return;
-  toast('🗑️ 已移除 ' + name);
+  toast('已移除 ' + name);
   loadNodes();
   loadStats();
 }
 
-// === Sync ===
 async function loadSync() {
   const data = await api('sync/tasks');
   if(!data || !data.length) {
-    $('#syncList').innerHTML = '<div style="color:#86868b;font-size:13px;text-align:center;padding:16px">暂无同步任务</div>';
+    $('#syncList').innerHTML = '<div class="muted" style="text-align:center;padding:18px">暂无同步任务</div>';
     return;
   }
-  const statusIcons = {pending:'⏳', running:'🔄', done:'✅', failed:'❌'};
+  const statusIcons = {pending:'[WAIT]', running:'[RUN]', done:'[OK]', failed:'[ERR]'};
   $('#syncList').innerHTML = data.map(t =>
     '<div class="sync-item">' +
     '<span>' + (statusIcons[t.status]||'•') + ' ' + t.type + ' 同步' +
-    ' <span style="color:#86868b">' + (t.file_count||0) + ' 文件' + (t.size_mb ? ', ' + t.size_mb + 'MB' : '') + '</span></span>' +
-    '<span style="font-size:11px;color:#86868b">' + (t.created_at||'').substring(0,16) + '</span>' +
+    ' <span class="muted">' + (t.file_count||0) + ' 文件' + (t.size_mb ? ', ' + t.size_mb + 'MB' : '') + '</span></span>' +
+    '<span class="muted" style="font-size:.76rem">' + (t.created_at||'').substring(0,16) + '</span>' +
     '</div>'
   ).join('');
 }
 
-// Auto refresh every 30s
 setInterval(() => {
   if(TOKEN) {
     loadStats();
@@ -416,7 +365,9 @@ setInterval(() => {
   }
 }, 30000);
 </script>
-<div class="grain-overlay"></div>
-<script src="/js/app.js"></script>
+
+<script src="/js/app.js?v=20261201s"></script>
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

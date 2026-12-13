@@ -1,113 +1,212 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>收录 — 云栖小站</title>
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<meta name="description" content="云栖小站玩家推荐的其他优质 Minecraft 服务器收录与实时探测。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-body{background:var(--bg)}
-.cl-wrap{max-width:780px;margin:0 auto;padding:32px 22px 60px}
-.cl-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.cl-header svg{width:20px;height:20px;color:var(--accent)}
-.cl-header h1{font-size:22px;font-weight:700;color:var(--text)}
-.cl-intro{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--nav-border)}
-.server-card{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;margin-bottom:12px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--nav-border);transition:box-shadow .2s}
-.server-card:hover{box-shadow:0 4px 16px rgb(var(--hydro-shadow-rgb)/10%)}
-.server-icon{width:56px;height:56px;border-radius:var(--radius-sm);background:var(--accent-soft);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
-.server-icon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-.server-info{flex:1;min-width:0}
-.server-info .name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px}
-.server-info .addr{font-size:13px;color:var(--accent);font-family:var(--font-mono);margin-bottom:4px;cursor:pointer}
-.server-info .addr:hover{text-decoration:underline}
-.server-info .desc{font-size:13px;color:var(--text-secondary);line-height:1.5}
-.server-info .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.server-info .tags span{padding:2px 10px;border-radius:980px;font-size:11px;font-weight:500;background:var(--accent-soft);color:var(--accent)}
-.server-status{flex-shrink:0;text-align:right;font-size:12px;color:var(--text-tertiary);padding-top:4px;min-width:80px}
-.server-status .online{color:#2ea043;font-weight:600;font-size:13px}
-.server-status .offline{color:#e03e2f;font-weight:600;font-size:13px}
-.server-status .version{margin-top:2px;font-size:11px;color:var(--text-tertiary)}
-.server-card .motd-preview{font-size:12px;color:var(--text-tertiary);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
-.server-card .motd-favicon{width:14px;height:14px;vertical-align:text-top;margin-right:2px;border-radius:2px}
-.footer-note{text-align:center;padding:24px 0 0;color:var(--text-tertiary);font-size:12px}
-.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--text-tertiary);font-size:13px;margin-bottom:20px;transition:color .2s}
-.back-link:hover{color:var(--text)}
-.back-link svg{width:14px;height:14px}
-#loading{text-align:center;padding:60px 20px;color:var(--text-tertiary)}
-.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--nav-border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#copyToast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 18px;border-radius:980px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
-#copyToast.show{opacity:1}
-@media(max-width:680px){.cl-wrap{padding:20px 16px 40px}.cl-header h1{font-size:20px}.server-card{flex-direction:column;gap:10px}.server-status{text-align:left}}
+.cl-wrap {
+  width: min(100%, 84rem);
+  margin: 0 auto;
+  padding: 0 var(--q-gutter) clamp(60px, 10vh, 120px);
+}
+.cl-list {
+  display: grid;
+  gap: 20px;
+}
+.server-card {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: start;
+  padding: clamp(20px, 2.4vw, 30px);
+}
+.server-icon {
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--q-line);
+  background: rgb(var(--q-accent-rgb) / .08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  overflow: hidden;
+}
+.server-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.server-info { min-width: 0; }
+.server-info .name {
+  font: 400 clamp(1.25rem, 2vw, 1.65rem) / 1.25 var(--q-zh);
+  letter-spacing: .04em;
+  color: var(--q-fg);
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.server-info .addr {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--q-line);
+  padding: 0 0 2px;
+  font: 400 13px / 1.4 var(--q-mono);
+  letter-spacing: .06em;
+  color: var(--q-accent);
+  margin-bottom: 10px;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.server-info .addr:hover {
+  border-bottom-color: var(--q-accent);
+}
+.server-info .desc {
+  font-family: var(--q-zh);
+  font-size: 15px;
+  line-height: 1.9;
+  letter-spacing: .04em;
+  color: var(--q-dim);
+  overflow-wrap: anywhere;
+}
+.server-info .tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.server-status {
+  text-align: right;
+  min-width: 110px;
+  padding-top: 4px;
+}
+.server-status .online {
+  font: 400 12px / 1.4 var(--q-mono);
+  letter-spacing: .08em;
+  color: var(--q-jade);
+}
+.server-status .offline {
+  font: 400 12px / 1.4 var(--q-mono);
+  letter-spacing: .08em;
+  color: var(--q-accent);
+}
+.server-status .version {
+  margin-top: 6px;
+  font: 400 11px / 1.4 var(--q-mono);
+  color: var(--q-faint);
+  overflow-wrap: anywhere;
+}
+.server-card .motd-preview {
+  font-family: var(--q-sans);
+  font-size: 13px;
+  color: var(--q-faint);
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(380px, 65vw);
+}
+.server-card .motd-favicon {
+  width: 14px;
+  height: 14px;
+  vertical-align: text-top;
+  margin-right: 6px;
+}
+.footer-note {
+  margin-top: clamp(40px, 7vh, 72px);
+  padding-top: 20px;
+  border-top: 1px solid var(--q-line);
+  font: 400 11px / 1.5 var(--q-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+#loading {
+  text-align: center;
+  padding: 56px 20px;
+  font: 400 11px / 1.5 var(--q-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--q-line);
+  border-top-color: var(--q-accent);
+  border-radius: 50%;
+  animation: yq-spin .8s linear infinite;
+}
+@keyframes yq-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+@media (max-width: 52rem), (pointer: coarse) {
+  .server-info .addr { min-height: 44px; padding: 6px 0; }
+}
+@media (max-width: 52rem) {
+  .server-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .server-status { text-align: left; min-width: 0; }
+  .server-card .motd-preview { max-width: 100%; }
+}
 </style>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-(function() {
-  var saved = null;
-  try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var isDark = saved !== null ? saved === 'dark' : prefersDark;
-  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-})();
-</script>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
+<body class="site-page" data-page="collection">
 
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
-      </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">&#127769;</button>
-    </div>
-  </div>
-</nav>
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
 
 <div class="cl-wrap">
-  <a href="/" class="back-link">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-    返回首页
-  </a>
+  <header class="q-head">
+    <div class="q-sec"><span class="n">06</span><span class="zh">服务器 — Collection</span><span class="rule"></span><span class="end">( 点击地址即可复制 )</span></div>
+    <h1 class="yq-page-title q-title">服务器<em>收录</em></h1>
+    <span class="q-sub">Recommended realms &amp; friendly servers</span>
+    <div class="q-head-row">
+      <p class="cl-intro yq-page-desc q-lede">这里收录了云栖小站玩家推荐的其他优质 Minecraft 服务器。点击地址可直接复制。</p>
+      <div class="q-meta-list">
+        <div>收录数量<b id="colCount">探测中…</b></div>
+        <div>最后探测<b id="updateTime">—</b></div>
+        <div>返回<b><a class="q-link" href="/">返回首页 ↗</a></b></div>
+      </div>
+    </div>
+  </header>
 
-  <div class="cl-header">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-    <h1>服务器收录</h1>
-  </div>
+  <div id="listWrap" class="cl-list"><div id="loading"><div class="spinner"></div><p style="margin-top:14px">正在探测服务器状态…</p></div></div>
 
-  <p class="cl-intro">这里收录了云栖小站玩家推荐的其他优质 Minecraft 服务器。点击地址可直接复制。</p>
-
-  <div id="listWrap"><div id="loading"><div class="spinner"></div><p style="margin-top:12px">正在探测服务器状态...</p></div></div>
-
-  <div class="footer-note">&#9729; 云栖小站 · 服务器收录 <span id="updateTime"></span></div>
+  <div class="footer-note">☁ 云栖小站 · 服务器收录 · 实时状态探测</div>
 </div>
 
-<div id="copyToast"></div>
-
-<script src="/js/app.js"></script>
+<script src="/js/app.js?v=20261201s"></script>
 <script>
-function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function esc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML}
 
 function renderServers(data){
   var wrap = document.getElementById('listWrap');
+  var servers = (data && Array.isArray(data.servers)) ? data.servers : [];
+  var countEl = document.getElementById('colCount');
+  if (countEl) countEl.textContent = servers.length + ' 处';
   var html = '';
-  data.servers.forEach(function(s){
+  servers.forEach(function(s){
     var st = s.status || {};
     var online = st.online;
     var players = st.players || 0;
@@ -117,68 +216,51 @@ function renderServers(data){
     var favicon = st.favicon || '';
     var addr = esc(s.address);
 
-    html += '<div class="server-card">';
+    html += '<article class="server-card cl-card q-panel q-ticks">';
     if (favicon) {
-      html += '<div class="server-icon"><img src="' + favicon + '" alt=""></div>';
+      html += '<div class="server-icon"><img src="' + esc(favicon) + '" alt=""></div>';
     } else {
-      html += '<div class="server-icon">' + esc(s.icon || '&#127758;') + '</div>';
+      html += '<div class="server-icon">' + esc(s.icon || '☁') + '</div>';
     }
     html += '<div class="server-info">';
     html += '<div class="name">' + esc(s.name) + '</div>';
-    html += '<div class="addr" title="点击复制">' + addr + '</div>';
+    html += '<button type="button" class="addr" data-copy="' + addr + '" data-cursor="复制" title="点击复制">' + addr + '</button>';
     html += '<div class="desc">' + esc(s.desc) + '</div>';
-    if (motd) html += '<div class="motd-preview">' + (favicon ? '<img class="motd-favicon" src="' + favicon + '" alt="">' : '') + motd + '</div>';
+    if (motd) html += '<div class="motd-preview">' + (favicon ? '<img class="motd-favicon" src="' + esc(favicon) + '" alt="">' : '') + motd + '</div>';
     if (s.tags && s.tags.length) {
       html += '<div class="tags">';
-      s.tags.forEach(function(t){ html += '<span>' + esc(t) + '</span>'; });
+      s.tags.forEach(function(t){ html += '<span class="q-chip">' + esc(t) + '</span>'; });
       html += '</div>';
     }
     html += '</div>';
     html += '<div class="server-status">';
     if (online) {
-      html += '<div class="online">&#9679; ' + players + '/' + maxP + '</div>';
+      html += '<div class="online">● ' + players + '/' + maxP + '</div>';
     } else {
-      html += '<div class="offline">&#9679; 离线</div>';
+      html += '<div class="offline">○ 离线</div>';
     }
     if (version) html += '<div class="version">' + version + '</div>';
-    html += '</div></div>';
+    html += '</div></article>';
   });
-  wrap.innerHTML = html;
-}
-
-function showToast(text){
-  var t = document.getElementById('copyToast');
-  t.innerHTML = text;
-  t.classList.add('show');
-  if (showToast._timer) clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(function(){ t.classList.remove('show'); }, 1500);
+  wrap.innerHTML = html || '<div class="empty-state q-panel"><div class="es-title">暂无收录服务器</div></div>';
+  if (window.qgReveal) window.qgReveal(wrap.children);
 }
 
 function loadCollection(){
   fetch('/api/collection/servers').then(function(r){return r.json()}).then(function(data){
     renderServers(data);
     var now = new Date();
-    document.getElementById('updateTime').textContent = '· ' + now.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'});
+    document.getElementById('updateTime').textContent = now.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'});
   }).catch(function(){
-    document.getElementById('listWrap').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-tertiary)">加载失败，请稍后刷新</div>';
+    document.getElementById('listWrap').innerHTML = '<div class="empty-state is-error q-panel"><div class="es-title">加载失败</div><div class="es-desc">无法探测服务器列表，请稍后刷新重试。</div></div>';
   });
 }
-
-document.querySelector('.cl-wrap').addEventListener('click', function(e){
-  var addr = e.target.closest('.addr');
-  if (addr) {
-    var text = addr.textContent.trim();
-    navigator.clipboard.writeText(text).then(function(){
-      showToast('&#10003; 已复制 ' + text);
-    }).catch(function(){
-      prompt('手动复制:', text);
-    });
-  }
-});
 
 loadCollection();
 setInterval(loadCollection, 60000);
 </script>
-<div class="grain-overlay"></div>
+
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

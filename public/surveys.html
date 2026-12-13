@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme-default="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>问卷与投票 - 云栖小站</title>
+<meta name="description" content="云栖小站社区问卷调研与公开投票中心 — 参与服务器共建，查看实时社区反馈。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/survey.css?v=20261213s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
+</head>
+<body class="site-page" data-page="surveys">
+
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/surveys">问卷与投票</a><a href="/community">圈子</a></nav></noscript>
+</header>
+
+<main class="site-main" id="main-content" tabindex="-1">
+  <div class="page-surveys">
+    <header class="q-head">
+      <div class="q-sec"><span class="n">01</span><span class="zh">调研与投票 — Surveys &amp; Polls</span><span class="rule"></span><span class="end">( 社区共建 )</span></div>
+      <h1 class="yq-page-title q-title">问卷<em>投票</em></h1>
+      <span class="q-sub">Voices shaping the clouds</span>
+      <div class="q-head-row">
+        <p class="yq-page-desc q-lede">每一份投票与建议，都是云栖小站下一季玩法与社区演进的坐标。</p>
+        <div class="q-meta-list">
+          <div>开放中<b id="statOpen">—</b></div>
+          <div>累计收回<b id="statTotalResponses">—</b></div>
+          <div id="adminEntryRow" hidden>管理台<b><a class="q-link" href="/admin/surveys">进入问卷工作台 ↗</a></b></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="sv-toolbar" aria-label="筛选问卷">
+      <div class="sv-filter-group" role="tablist" aria-label="按类型与状态筛选">
+        <button class="sv-filter-btn is-active" type="button" data-filter="all">全部</button>
+        <button class="sv-filter-btn" type="button" data-filter="open">进行中</button>
+        <button class="sv-filter-btn" type="button" data-filter="survey">问卷调研</button>
+        <button class="sv-filter-btn" type="button" data-filter="poll">社区投票</button>
+      </div>
+      <div class="sv-toolbar-right">
+        <div class="sv-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="input" type="search" id="surveySearch" placeholder="搜索问卷标题或简介…" aria-label="搜索问卷">
+        </div>
+      </div>
+    </section>
+
+    <p id="surveysLoading" class="loading yq-loading" role="status">正在加载问卷列表</p>
+    <div id="surveysGrid" class="sv-grid" hidden></div>
+    <div id="surveysEmpty" class="empty-state" hidden>
+      <h2 class="es-title">暂无符合条件的问卷</h2>
+      <p class="es-desc">当前没有匹配筛选条件的公开问卷或投票，稍后再来看看。</p>
+    </div>
+    <div id="surveysError" class="error-state" hidden>
+      <p>问卷列表加载失败，请刷新重试。</p>
+      <button class="button button-outline button-sm" type="button" id="retryLoadBtn">重新加载</button>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" data-site-footer></footer>
+
+<script src="/js/app.js?v=20261201s"></script>
+<script src="/js/survey-renderer.js?v=20261213s"></script>
+<script src="/js/surveys-list.js?v=20261213s"></script>
+</body>
+</html>

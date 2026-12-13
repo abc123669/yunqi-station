@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme-default="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>问卷详情 - 云栖小站</title>
+<meta name="description" content="云栖小站在线问卷与投票填写页。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/survey.css?v=20261213s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
+</head>
+<body class="site-page" data-page="survey">
+
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/surveys">问卷与投票</a></nav></noscript>
+</header>
+
+<main class="site-main" id="main-content" tabindex="-1">
+  <!-- 登录弹窗（用于需要登录才能填写的问卷） -->
+  <dialog class="yq-dialog yq-liquid" id="authModal" aria-label="登录或注册">
+    <button class="site-icon yq-dialog-close" id="modalClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="tabs yq-auth-tabs" aria-label="账户操作">
+      <button class="tab active" type="button" data-tab="login" aria-pressed="true" aria-controls="loginForm">登录</button>
+      <button class="tab" type="button" data-tab="register" aria-pressed="false" aria-controls="registerForm">注册</button>
+    </div>
+    <form id="loginForm" novalidate>
+      <h2>登录社区账号</h2>
+      <p>登录后即可填写此问卷并记录您的参与状态</p>
+      <div class="yq-dialog-error" role="status" id="loginErr"></div>
+      <label class="yq-dialog-field" for="loginUser">用户名<input class="input" id="loginUser" placeholder="游戏或社区用户名" autocomplete="username" autofocus></label>
+      <label class="yq-dialog-field" for="loginPass">密码<input class="input" id="loginPass" type="password" placeholder="密码" autocomplete="current-password"></label>
+      <button class="button button-primary" type="submit" id="loginBtn">登录</button>
+    </form>
+    <form id="registerForm" novalidate hidden>
+      <h2>创建账号</h2>
+      <p>注册一个云栖小站社区账号</p>
+      <div class="yq-dialog-error" role="status" id="registerErr"></div>
+      <label class="yq-dialog-field" for="regUser">用户名（2-16字符）<input class="input" id="regUser" placeholder="用户名（2-16字符）" autocomplete="username"></label>
+      <label class="yq-dialog-field" for="regPass">密码（至少6位）<input class="input" id="regPass" type="password" placeholder="密码（至少6位）" autocomplete="new-password"></label>
+      <button class="button button-primary" type="submit" id="registerBtn">注册</button>
+    </form>
+  </dialog>
+
+  <div class="page-survey-detail">
+    <div class="sv-nav-bar">
+      <a class="sv-back-link" href="/surveys">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        返回问卷列表
+      </a>
+      <div class="sv-view-tabs" id="viewTabs" hidden>
+        <button class="sv-view-tab is-active" type="button" data-view="form">填写答卷</button>
+        <button class="sv-view-tab" type="button" data-view="results">统计结果</button>
+      </div>
+    </div>
+
+    <p id="surveyLoading" class="loading yq-loading" role="status">正在加载问卷内容</p>
+    <div id="surveyError" class="error-state" hidden>
+      <p id="surveyErrorMsg">未找到该问卷。</p>
+      <a class="button button-outline button-sm" href="/surveys">返回问卷列表</a>
+    </div>
+
+    <div id="surveyMount" hidden></div>
+    <div id="resultsMount" hidden></div>
+  </div>
+</main>
+
+<footer class="site-footer" data-site-footer></footer>
+
+<script src="/js/app.js?v=20261201s"></script>
+<script src="/js/survey-renderer.js?v=20261213s"></script>
+<script src="/js/survey-page.js?v=20261213s"></script>
+</body>
+</html>

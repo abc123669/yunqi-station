@@ -1,478 +1,129 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>圈子 - 云栖小站</title>
 <meta name="description" content="云栖小站玩家社区 — 浏览最新公告、玩家风采和服务器动态。">
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
-<style>
-/* ─── 页面特有样式 ─── */
-.page-community{max-width:820px;margin:0 auto;padding:24px 24px 0}
-
-/* ─── 发布框 ─── */
-.post-box textarea,.post-box input{
-  width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);
-  font-size:14px;outline:none;background:var(--bg);transition:border var(--transition);
-  color:var(--text);font-family:inherit;resize:none;
-}
-.post-box textarea:focus,.post-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.post-box textarea{min-height:80px;margin-bottom:10px}
-.post-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.char-count{font-size:11px;color:var(--text-tertiary)}
-
-/* ─── 留言列表 ─── */
-.feed-header{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text-secondary);margin-bottom:16px}
-.post-item{
-  padding:16px 20px;margin-bottom:10px;
-  display:flex;gap:14px;transition:box-shadow var(--transition),transform var(--transition);
-}
-.post-item:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
-.post-avatar{
-  width:36px;height:36px;border-radius:50%;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:14px;font-weight:700;color:#fff;user-select:none;
-}
-.post-body{flex:1;min-width:0}
-.post-head{display:flex;align-items:baseline;gap:8px;margin-bottom:2px;flex-wrap:wrap}
-.post-nick{font-size:14px;font-weight:600;color:var(--text)}
-.post-time{font-size:11px;color:var(--text-tertiary)}
-.post-text{font-size:14px;line-height:1.6;color:var(--text);word-break:break-word;white-space:pre-wrap}
-.post-actions{margin-top:8px}
-.like-btn{
-  display:inline-flex;align-items:center;gap:4px;
-  font-size:13px;color:var(--text-tertiary);cursor:pointer;
-  padding:3px 8px;border-radius:var(--radius);border:1px solid transparent;
-  background:transparent;transition:all var(--transition);font-family:inherit;
-}
-.like-btn:hover{background:var(--accent-soft);color:var(--accent)}
-.like-btn.active{color:var(--danger);font-weight:600;background:var(--danger-soft);border-color:transparent}
-.like-btn:disabled{opacity:.5;cursor:not-allowed}
-
-/* ─── 热门 ─── */
-.top-section{max-width:820px;margin:16px auto 0;padding:0 24px 24px}
-.top-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:12px}
-.top-item{
-  display:flex;align-items:center;gap:10px;padding:8px 0;
-  border-bottom:1px solid var(--border);
-}
-.top-item:last-child{border-bottom:none}
-.top-rank{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
-.top-rank.gold{background:#d4a72c;color:#fff}
-.top-rank.silver{background:#8b949e;color:#fff}
-.top-rank.bronze{background:#b45309;color:#fff}
-.top-rank.normal{background:var(--accent-soft);color:var(--accent);font-size:9px}
-.top-text{flex:1;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.top-likes{font-size:11px;color:var(--danger);font-weight:600;white-space:nowrap}
-
-/* ─── 登录弹窗 ─── */
-.modal-overlay{
-  position:fixed;inset:0;z-index:500;
-  background:rgba(0,0,0,.5);
-  display:flex;align-items:center;justify-content:center;
-  opacity:0;pointer-events:none;transition:opacity .25s;
-}
-.modal-overlay.show{opacity:1;pointer-events:auto}
-.modal-box{
-  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:28px 24px;width:100%;max-width:360px;
-  text-align:center;transform:scale(.95);transition:transform .25s;
-  position:relative;
-}
-.modal-overlay.show .modal-box{transform:scale(1)}
-.modal-close{
-  position:absolute;top:12px;right:14px;background:none;border:none;
-  font-size:18px;color:var(--text-tertiary);cursor:pointer;line-height:1;padding:4px;
-}
-.modal-close:hover{color:var(--text)}
-.modal-tabs{display:flex;gap:0;margin-bottom:18px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
-.modal-tab{flex:1;padding:8px 0;font-size:13px;font-weight:500;cursor:pointer;background:var(--bg);color:var(--text-secondary);border:none;transition:all var(--transition);font-family:inherit}
-.modal-tab.active{background:var(--accent);color:#fff}
-.modal-box h2{font-size:17px;font-weight:600;margin-bottom:2px}
-.modal-box p{font-size:12px;color:var(--text-secondary);margin-bottom:16px}
-.modal-box input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;background:var(--bg);color:var(--text);margin-bottom:8px;font-family:inherit;transition:border var(--transition)}
-.modal-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.modal-btn{width:100%;padding:9px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;transition:filter var(--transition);font-family:inherit}
-.modal-btn:hover{filter:brightness(1.08)}
-.modal-err{color:var(--danger);font-size:12px;margin-bottom:6px;min-height:18px}
-
-/* ─── 空状态 ─── */
-.empty-state{text-align:center;padding:40px 20px;color:var(--text-tertiary);font-size:14px}
-.empty-state svg{width:32px;height:32px;margin-bottom:8px;opacity:.4}
-</style>
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/community.css?v=20261201s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
+<body class="site-page" data-page="community">
 
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
-      </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
-    </div>
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+
+<dialog class="yq-dialog yq-liquid" id="authModal" aria-label="登录或注册">
+  <button class="site-icon yq-dialog-close" id="modalClose" type="button" aria-label="关闭">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="tabs yq-auth-tabs" aria-label="账户操作">
+    <button class="tab active" type="button" data-tab="login" aria-pressed="true" aria-controls="loginForm">登录</button>
+    <button class="tab" type="button" data-tab="register" aria-pressed="false" aria-controls="registerForm">注册</button>
   </div>
-</nav>
+  <form id="loginForm" novalidate>
+    <h2>欢迎回来</h2>
+    <p>登录后即可留言互动</p>
+    <div class="yq-dialog-error" role="status" id="loginErr"></div>
+    <label class="yq-dialog-field" for="loginUser">用户名<input class="input" id="loginUser" placeholder="用户名" autocomplete="username" autofocus></label>
+    <label class="yq-dialog-field" for="loginPass">密码<input class="input" id="loginPass" type="password" placeholder="密码" autocomplete="current-password"></label>
+    <button class="button button-primary" type="submit" id="loginBtn">登录</button>
+  </form>
+  <form id="registerForm" novalidate hidden>
+    <h2>创建账号</h2>
+    <p>注册一个用户名即可参与</p>
+    <div class="yq-dialog-error" role="status" id="registerErr"></div>
+    <label class="yq-dialog-field" for="regUser">用户名（2-16字符）<input class="input" id="regUser" placeholder="用户名（2-16字符）" autocomplete="username"></label>
+    <label class="yq-dialog-field" for="regPass">密码（至少6位）<input class="input" id="regPass" type="password" placeholder="密码（至少6位）" autocomplete="new-password"></label>
+    <button class="button button-primary" type="submit" id="registerBtn">注册</button>
+  </form>
+</dialog>
 
-<!-- ─── 登录弹窗 ─── -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal-box">
-    <button class="modal-close" id="modalClose">✕</button>
-    <div class="modal-tabs">
-      <button class="modal-tab active" data-tab="login">登录</button>
-      <button class="modal-tab" data-tab="register">注册</button>
-    </div>
-    <div id="loginForm">
-      <h2>欢迎回来</h2>
-      <p>登录后即可留言互动</p>
-      <div class="modal-err" id="loginErr"></div>
-      <input id="loginUser" placeholder="用户名" autocomplete="username">
-      <input id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
-      <button class="modal-btn" id="loginBtn">登录</button>
-    </div>
-    <div id="registerForm" style="display:none">
-      <h2>创建账号</h2>
-      <p>注册一个用户名即可参与</p>
-      <div class="modal-err" id="registerErr"></div>
-      <input id="regUser" placeholder="用户名（2-16字符）" autocomplete="username">
-      <input id="regPass" type="password" placeholder="密码（至少6位）" autocomplete="new-password">
-      <button class="modal-btn" id="registerBtn">注册</button>
-    </div>
-  </div>
-</div>
-
-<!-- ─── 页面内容 ─── -->
 <div class="page-community">
-  <div class="card post-box">
-    <textarea id="postInput" placeholder="说点什么…" maxlength="500"></textarea>
-    <div class="post-row">
-      <div class="char-count" id="charCount">0/500</div>
-      <div>
-        <button class="btn btn-primary" id="postBtn">
-          <svg viewBox="0 0 16 16" fill="currentColor" style="width:14px;height:14px"><path d="M1.5 1.5A.75.75 0 0 1 2.5.75h11a.75.75 0 0 1 .75.75v11a.75.75 0 0 1-.75.75h-11a.75.75 0 0 1-.75-.75v-11z"/><path d="M4.5 4.5a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1-.75-.75z"/></svg>
-          发布
-        </button>
-        <a class="btn btn-outline" id="authBtn" href="javascript:">登录</a>
+  <div id="communityIndex">
+    <header class="q-head">
+      <div class="q-sec"><span class="n">01</span><span class="zh">社区 — Community</span><span class="rule"></span><span class="end">( 玩家圈子 )</span></div>
+      <h1 class="yq-page-title q-title">玩家<em>圈子</em></h1>
+      <span class="q-sub">Dispatches from above the clouds</span>
+      <div class="q-head-row">
+        <p class="yq-page-desc q-lede">分享山野里的见闻，和云栖的玩家聊聊天。</p>
+        <div class="q-meta-list">
+          <div>频道<b>自由交流 · 动态留言</b></div>
+          <div>篇幅<b>每条上限 500 字</b></div>
+          <div>实时<b><a class="q-link" href="/chat">前往游戏聊天 ↗</a></b></div>
+        </div>
       </div>
+    </header>
+
+    <div class="community-columns">
+      <div class="community-stream">
+        <section class="post-box q-panel q-ticks" aria-labelledby="composerTitle">
+          <span class="q-mono q-accent">01 · Compose</span>
+          <div class="community-section-head">
+            <h2 class="community-section-title" id="composerTitle">写一条留言</h2>
+          </div>
+          <textarea class="textarea" id="postInput" aria-label="留言内容" aria-describedby="charCount" placeholder="说点什么…" maxlength="500"></textarea>
+          <div class="post-row">
+            <span class="post-count" id="charCount">0/500</span>
+            <div class="post-row-actions">
+              <button class="button button-outline" id="authBtn" type="button">登录</button>
+              <button class="button button-primary" id="postBtn" type="button">发布</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="community-feed" aria-labelledby="feedTitle">
+          <div class="q-sec"><span class="n">02</span><span class="zh">最新留言 — Feed</span><span class="rule"></span><span class="end">( 按时间倒序 )</span></div>
+          <h2 class="visually-hidden" id="feedTitle">最新留言</h2>
+          <div id="feedList"></div>
+          <p id="feedLoading" class="loading yq-loading" role="status" hidden>正在加载留言</p>
+          <div id="feedEmpty" class="empty-state" hidden>
+            <h3 class="es-title">还没有留言</h3>
+            <p class="es-desc">来发布第一条留言，和玩家们打个招呼。</p>
+          </div>
+          <p id="feedError" class="community-error" role="status" hidden>留言加载失败，请重试。</p>
+          <button class="button button-outline" id="morePosts" type="button" hidden>加载更多</button>
+        </section>
+      </div>
+
+      <aside class="community-aside q-panel" aria-labelledby="topTitle">
+        <span class="q-mono q-dim">03 · Trending</span>
+        <h2 class="community-section-title" id="topTitle">热门排行</h2>
+        <ol id="topList" class="community-top"></ol>
+        <p id="topState" class="community-note" role="status">正在加载热门留言</p>
+      </aside>
     </div>
   </div>
 
-  <div class="top-section">
-  <div class="card" style="padding:20px">
-    <div class="top-title">
-      <svg viewBox="0 0 16 16" fill="currentColor" style="width:14px;height:14px"><path d="M8 1a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 1ZM5.25 8a2.75 2.75 0 1 1 5.5 0 2.75 2.75 0 0 1-5.5 0ZM12.25 8a4.25 4.25 0 1 0-8.5 0 4.25 4.25 0 0 0 8.5 0Z"/></svg>
-      热门排行
+  <div id="communityDetail" class="community-detail" hidden>
+    <a class="community-back q-link" href="/community">← 返回玩家圈子</a>
+    <header class="q-head">
+      <div class="q-sec"><span class="n">01</span><span class="zh">详情 — Dispatch</span><span class="rule"></span><span class="end">( 留言详情 )</span></div>
+      <h1 class="yq-page-title q-title">留言<em>详情</em></h1>
+      <span class="q-sub">Single dispatch</span>
+    </header>
+    <div class="q-panel q-ticks">
+      <p id="detailLoading" class="loading yq-loading" role="status" hidden>正在加载留言</p>
+      <div id="detailPost"></div>
+      <p id="detailError" class="community-error" role="status" hidden></p>
     </div>
-    <div id="topList"></div>
   </div>
 </div>
 
-<div class="feed-header">
-    <svg viewBox="0 0 16 16" fill="currentColor" style="width:14px;height:14px"><path d="M2.75 2a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h2.5a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h4.5a.75.75 0 0 0 .75-.75v-8.5a.75.75 0 0 0-.75-.75H2.75Z"/></svg>
-    最新留言
-  </div>
-  <div id="feedList"></div>
-  <div id="feedLoading" class="loading" style="display:none"><span class="spinner"></span>加载中</div>
-  <div id="feedEmpty" class="empty-state" style="display:none">
-    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2.75 2a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h2.5a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h4.5a.75.75 0 0 0 .75-.75v-8.5a.75.75 0 0 0-.75-.75H2.75Z"/></svg>
-    <div>还没有留言，快来第一个！</div>
-  </div>
-</div>
-
-<footer>
-  <a href="/">← 返回首页</a><br>
-  <span>☁️ 云栖小站 · 玩家圈子</span>
-</footer>
-
-<script src="/js/app.js"></script>
-<script>
-// ─── 配置 ───
-const API = '';
-const $ = id => document.getElementById(id);
-
-// ─── 状态 ───
-let currentUser = null;
-let page = 1, hasMore = true, loading = false;
-
-// ─── 工具 ───
-function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML }
-
-function timeAgo(ts){
-  const diff = Date.now() - ts;
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return '刚刚';
-  if (mins < 60) return mins + '分钟前';
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return hours + '小时前';
-  const days = Math.floor(hours / 24);
-  if (days < 2) return '昨天';
-  if (days < 7) return days + '天前';
-  return new Date(ts).toLocaleDateString('zh-CN');
-}
-
-const AVATAR_COLORS = ['#0969da','#1a7f37','#9a6700','#cf222e','#8250df','#0550ae','#953800','#124c24','#a40e26','#633ad3'];
-function getAvatarColor(name){
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % AVATAR_COLORS.length;
-  return AVATAR_COLORS[h];
-}
-
-function toast(msg){
-  let el = document.querySelector('.toast');
-  if (!el) { el = document.createElement('div'); el.className = 'toast show'; document.body.appendChild(el) }
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 2000);
-}
-
-// ─── 字符计数 ───
-$('postInput').addEventListener('input', () => {
-  $('charCount').textContent = $('postInput').value.length + '/500';
-});
-
-// ═══════════════════════════════════════════
-// Auth
-// ═══════════════════════════════════════════
-
-async function checkAuth(){
-  try {
-    const r = await fetch(API + '/api/auth/me');
-    const d = await r.json();
-    if (d.ok && d.username){ currentUser = d.username; updateAuthUI() }
-  } catch {}
-}
-
-function updateAuthUI(){
-  const btn = $('authBtn');
-  if (currentUser) { btn.textContent = currentUser + ' 退出'; btn.className = 'btn btn-outline' }
-  else { btn.textContent = '登录'; btn.className = 'btn btn-primary' }
-}
-
-function showModal(){ $('authModal').classList.add('show') }
-function hideModal(){ $('authModal').classList.remove('show') }
-
-$('modalClose').addEventListener('click', hideModal);
-$('authModal').addEventListener('click', e => { if (e.target === $('authModal')) hideModal() });
-
-document.querySelectorAll('.modal-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    $('loginForm').style.display = tab.dataset.tab === 'login' ? '' : 'none';
-    $('registerForm').style.display = tab.dataset.tab === 'login' ? 'none' : '';
-    $('loginErr').textContent = ''; $('registerErr').textContent = '';
-  });
-});
-
-$('authBtn').addEventListener('click', () => {
-  if (currentUser) {
-    fetch(API + '/api/auth/logout', { method: 'POST' })
-      .then(() => { currentUser = null; updateAuthUI(); toast('已退出') })
-      .catch(() => toast('操作失败'));
-  } else { showModal() }
-});
-
-$('loginBtn').addEventListener('click', async () => {
-  const username = $('loginUser').value.trim();
-  const password = $('loginPass').value;
-  $('loginErr').textContent = '';
-  if (!username || !password){ $('loginErr').textContent = '请填写完整'; return }
-  try {
-    const r = await fetch(API + '/api/auth/login', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
-    });
-    const d = await r.json();
-    if (!d.ok){ $('loginErr').textContent = d.error; return }
-    currentUser = d.username; updateAuthUI(); hideModal();
-    $('loginUser').value = ''; $('loginPass').value = '';
-    toast('登录成功');
-  } catch { $('loginErr').textContent = '网络错误' }
-});
-
-$('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click() });
-
-$('registerBtn').addEventListener('click', async () => {
-  const username = $('regUser').value.trim();
-  const password = $('regPass').value;
-  $('registerErr').textContent = '';
-  if (!username || !password){ $('registerErr').textContent = '请填写完整'; return }
-  try {
-    const r = await fetch(API + '/api/auth/register', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
-    });
-    const d = await r.json();
-    if (!d.ok){ $('registerErr').textContent = d.error; return }
-    currentUser = d.username; updateAuthUI(); hideModal();
-    $('regUser').value = ''; $('regPass').value = '';
-    toast('注册成功');
-  } catch { $('registerErr').textContent = '网络错误' }
-});
-
-$('regPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('registerBtn').click() });
-
-// ═══════════════════════════════════════════
-// 发布
-// ═══════════════════════════════════════════
-
-async function submitPost(){
-  if (!currentUser){ showModal(); return }
-  const content = $('postInput').value.trim();
-  if (!content){ toast('说点什么吧'); return }
-  if (content.length > 500){ toast('内容太长了'); return }
-  const btn = $('postBtn'); btn.disabled = true; btn.textContent = '发布中…';
-  try {
-    const r = await fetch(API + '/api/community/post', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content })
-    });
-    const d = await r.json();
-    if (!d.ok){
-      if (d.needLogin){ currentUser = null; updateAuthUI(); showModal() }
-      else toast(d.error || '发布失败');
-      return
-    }
-    $('postInput').value = ''; $('charCount').textContent = '0/500';
-    $('feedList').innerHTML = ''; page = 1; hasMore = true; loading = false;
-    loadPosts(); toast('发布成功');
-  } catch { toast('网络错误') }
-  finally { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" style="width:14px;height:14px"><path d="M1.5 1.5A.75.75 0 0 1 2.5.75h11a.75.75 0 0 1 .75.75v11a.75.75 0 0 1-.75.75h-11a.75.75 0 0 1-.75-.75v-11z"/><path d="M4.5 4.5a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1-.75-.75z"/></svg> 发布' }
-}
-
-$('postBtn').addEventListener('click', submitPost);
-$('postInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); submitPost() } });
-
-// ═══════════════════════════════════════════
-// 渲染
-// ═══════════════════════════════════════════
-
-function createPostEl(p){
-  const el = document.createElement('div');
-  el.className = 'card post-item';
-  el.dataset.id = p.id;
-  const initial = p.nickname.charAt(0);
-  const color = getAvatarColor(p.nickname);
-  el.innerHTML =
-    '<div class="post-avatar" style="background:' + color + '">' + initial + '</div>' +
-    '<div class="post-body">' +
-      '<div class="post-head">' +
-        '<span class="post-nick">' + esc(p.nickname) + '</span>' +
-        '<span class="post-time">' + timeAgo(p.time) + '</span>' +
-      '</div>' +
-      '<div class="post-text">' + esc(p.content) + '</div>' +
-      '<div class="post-actions">' +
-        '<button class="like-btn' + (p.liked ? ' active' : '') + '" data-id="' + p.id + '" onclick="likePost(this)">' +
-          '<svg viewBox="0 0 16 16" fill="currentColor" style="width:14px;height:14px"><path d="M8 1.5C4.134 1.5 1 4.634 1 8.5c0 3.866 3.134 7 7 7s7-3.134 7-7-3.134-7-7-7Z"/><path d="M8 5.5a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5v-1.5A.75.75 0 0 1 8 5.5Z"/></svg>' +
-          '<span>' + (p.likes || 0) + '</span>' +
-        '</button>' +
-      '</div>' +
-    '</div>';
-  return el;
-}
-
-function appendPosts(list){
-  const feed = $('feedList');
-  for (const p of list) feed.appendChild(createPostEl(p));
-}
-
-// ─── 点赞 ───
-async function likePost(btn){
-  if (btn.disabled) return;
-  if (!currentUser){ showModal(); return }
-  btn.disabled = true;
-  try {
-    const r = await fetch(API + '/api/community/like/' + btn.dataset.id, { method: 'POST' });
-    const d = await r.json();
-    if (!d.ok){
-      if (d.needLogin){ currentUser = null; updateAuthUI(); showModal() }
-      else toast(d.error || '已点过赞');
-      btn.disabled = false; return
-    }
-    btn.classList.add('active'); btn.querySelector('span').textContent = d.likes;
-    btn.disabled = false;
-  } catch { toast('网络错误'); btn.disabled = false }
-}
-
-// ─── 加载留言 ───
-async function loadPosts(){
-  if (loading || !hasMore) return;
-  loading = true;
-  $('feedLoading').style.display = '';
-  try {
-    const r = await fetch(API + '/api/community/posts?page=' + page);
-    const d = await r.json();
-    if (!d.ok || !d.list.length){
-      if (page === 1) $('feedEmpty').style.display = '';
-      hasMore = false; return;
-    }
-    appendPosts(d.list);
-    hasMore = d.hasMore;
-    if (hasMore) page++;
-  } catch {}
-  finally { $('feedLoading').style.display = 'none'; loading = false }
-}
-
-// ─── 滚到底加载更多 ───
-let scrollTimer;
-window.addEventListener('scroll', () => {
-  clearTimeout(scrollTimer);
-  scrollTimer = setTimeout(() => {
-    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 600) loadPosts();
-  }, 200);
-});
-
-// ─── 热门排行 ───
-async function loadTop(){
-  try {
-    const r = await fetch(API + '/api/community/top');
-    const d = await r.json();
-    const el = $('topList');
-    if (!d.ok || !d.list.length){
-      el.innerHTML = '<div class="empty-state" style="padding:16px 0">暂无热门留言</div>'; return;
-    }
-    el.innerHTML = d.list.map((p, i) => {
-      const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal';
-      const rankLabel = i < 3 ? ['1','2','3'][i] : i + 1;
-      return '<div class="top-item">' +
-        '<div class="top-rank ' + rankClass + '">' + rankLabel + '</div>' +
-        '<div class="top-text"><strong>' + esc(p.nickname) + '</strong>：' + esc(p.content) + '</div>' +
-        '<div class="top-likes">' + p.likes + '</div>' +
-      '</div>';
-    }).join('');
-  } catch {}
-}
-
-// ─── 启动 ───
-checkAuth().then(() => { loadPosts(); loadTop(); });
-</script>
-<div class="grain-overlay"></div>
+<script src="/js/app.js?v=20261201s"></script>
+<script src="/js/community.js?v=20261201s"></script>
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

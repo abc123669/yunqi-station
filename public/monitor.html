@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme-default="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>服务器监控 — 云栖小站</title>
+<meta name="description" content="云栖小站服务器实时监控面板">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ─── 监控页（栖光） ─── */
+.app {
+  max-width: none;
+  width: min(100%, 84rem);
+  margin: 0 auto;
+  padding: 0 var(--q-gutter) clamp(60px, 10vh, 120px);
+}
+.mon-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  margin-bottom: clamp(48px, 8vh, 96px);
+}
+.mon-overall {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+.mon-overall-row {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.pct-big {
+  font: italic 300 clamp(4rem, 9vw, 8.2rem) / .9 'Yunqi Latin', Georgia, serif;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--q-fg);
+}
+.mon-summary-label {
+  font: 400 clamp(1.3rem, 2vw, 1.85rem) / 1.25 var(--q-zh);
+  letter-spacing: .04em;
+  color: var(--q-fg);
+}
+.mon-summary-sub {
+  margin-top: 6px;
+  font: 400 11px / 1.6 var(--q-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+.mon-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.mon-block-title {
+  font: 400 clamp(1.25rem, 1.9vw, 1.7rem) / 1.2 var(--q-zh);
+  letter-spacing: .05em;
+  color: var(--q-fg);
+}
+.mc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.mc-card {
+  padding: 20px;
+  border: 1px solid var(--q-line);
+  background: rgb(var(--q-bg-rgb) / .35);
+  min-width: 0;
+}
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.metric-name {
+  font: 400 15px / 1.4 var(--q-zh);
+  letter-spacing: .06em;
+  color: var(--q-fg);
+  overflow-wrap: anywhere;
+}
+.metric-val {
+  font: 400 11px / 1.3 var(--q-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.mc-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--q-line);
+  border-bottom: 1px solid var(--q-line);
+}
+.stat-tile {
+  padding: 14px 0;
+}
+.stat-tile:first-child {
+  padding-right: 14px;
+  border-right: 1px solid var(--q-line);
+}
+.stat-tile:last-child {
+  padding-left: 16px;
+}
+.stat-tile .v {
+  font: 300 clamp(1.7rem, 2.8vw, 2.3rem) / 1 'Yunqi Latin', Georgia, serif;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--q-fg);
+}
+.stat-tile .small {
+  font: 400 .5em / 1 var(--q-mono);
+  color: var(--q-faint);
+  margin-left: 3px;
+}
+.stat-tile .l {
+  margin-top: 8px;
+  font: 400 10.5px / 1.2 var(--q-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+.progress {
+  margin-top: 14px;
+  height: 2px;
+  background: var(--q-line);
+  overflow: hidden;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  background: var(--q-accent);
+}
+.trend-wrap {
+  position: relative;
+  width: 100%;
+}
+.trend-empty {
+  padding: 48px 16px;
+  text-align: center;
+  font: 400 11px / 1.6 var(--q-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+.trend-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 11px / 1.4 var(--q-mono);
+  letter-spacing: .08em;
+  color: var(--q-faint);
+  margin-top: 10px;
+}
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--q-line);
+  border-left: 1px solid var(--q-line);
+  background: var(--q-panel);
+}
+.svc-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-right: 1px solid var(--q-line);
+  border-bottom: 1px solid var(--q-line);
+  min-width: 0;
+  transition: background-color .35s var(--q-ease) !important;
+}
+.svc-cell:hover {
+  background: rgb(var(--q-accent-rgb) / .045);
+}
+.svc-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.svc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.svc-dot.is-up { background: var(--q-jade); }
+.svc-dot.is-degraded { background: var(--q-amber); }
+.svc-dot.is-down { background: transparent; border: 1px solid var(--q-accent); }
+.small {
+  font: 400 11px / 1.5 var(--q-mono);
+  letter-spacing: .06em;
+  color: var(--q-faint);
+  overflow-wrap: anywhere;
+}
+.app .monitor-updated {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  font: 400 11px / 1.5 var(--q-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+@media (max-width: 72rem) {
+  .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 52rem) {
+  .mon-top-grid { grid-template-columns: minmax(0, 1fr); }
+  .svc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
+</head>
+<body class="site-page" data-page="monitor">
+
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+
+<div class="app">
+  <header class="q-head">
+    <div class="q-sec"><span class="n">04</span><span class="zh">服务器 — Monitor</span><span class="rule"></span><span class="end">( 实时探针 · 60 秒自动刷新 )</span></div>
+    <h1 class="yq-page-title q-title">实时<em>监控</em></h1>
+    <span class="q-sub">Cluster health, TPS &amp; service telemetry</span>
+    <div class="q-head-row">
+      <p class="yq-page-desc q-lede">云栖小站全链路运行观测，实时探测 Minecraft 服务器节点、TPS 与关联服务可用性。</p>
+      <div class="q-meta-list">
+        <div>整体状态<b id="overallText">检测中…</b></div>
+        <div>健康节点<b id="overallDetail">正在获取数据</b></div>
+        <div>刷新间隔<b>每 60 秒</b></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="mon-top-grid" data-q-sec="运行概览" data-q-no="01">
+    <div class="q-panel q-ticks mon-overall">
+      <div>
+        <span class="q-mono q-accent">01 · Overall Availability</span>
+        <div class="mon-overall-row" id="overallStatus" style="margin-top:16px">
+          <div class="pct-big" id="overallPercent">--%</div>
+          <div>
+            <div class="mon-summary-label">服务可用率</div>
+            <div class="mon-summary-sub">Live probe across cluster</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="mon-block-head">
+          <h2 class="mon-block-title">Minecraft 服务器</h2>
+          <span class="q-mono q-dim">Paper · Java</span>
+        </div>
+        <div id="mcServers" class="mc-grid">
+          <div class="mc-card small">加载中…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-panel q-ticks" style="display:flex;flex-direction:column;justify-content:space-between">
+      <div class="mon-block-head">
+        <div>
+          <span class="q-mono q-dim" style="display:block;margin-bottom:8px">02 · Player Trend</span>
+          <h2 class="mon-block-title">在线人数趋势</h2>
+        </div>
+      </div>
+      <div id="playerTrend" class="trend-empty">暂无数据</div>
+    </div>
+  </section>
+
+  <section data-q-sec="服务可用性" data-q-no="02">
+    <div class="q-sec"><span class="n">02</span><span class="zh">服务可用性 — Services</span><span class="rule"></span><span class="end">( 全链路探测 )</span></div>
+    <div id="serviceList" class="svc-grid">
+      <div class="svc-cell small">加载中…</div>
+    </div>
+    <p class="monitor-updated" id="footerTime"></p>
+  </section>
+</div>
+
+<!-- monitor-data -->
+<script src="/js/app.js?v=20261201s"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  function esc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML}
+  const initialData = document.getElementById("monitorData");
+
+  function renderOverall(d){
+    const el=$('overallPercent');
+    const txt=$('overallText');
+    const detail=$('overallDetail');
+    const pct=d.overallPercent||0;
+    el.textContent=pct+'%';
+    el.style.color=pct>=95?'var(--q-jade)':pct>=80?'var(--q-amber)':'var(--q-accent)';
+    txt.textContent=pct>=95?'运行正常':pct>=80?'部分降级':'存在故障';
+    detail.textContent=(d.healthyServices||0)+'/'+(d.totalServices||0)+' 服务在线';
+  }
+
+  function renderMCServers(list){
+    const el=$('mcServers');
+    if(!list||!list.length){el.innerHTML='<div class="mc-card small">暂无数据</div>';return;}
+    el.innerHTML=list.map(s=>{
+      const name=s.name||(s.host?s.host+(s.port?':'+s.port:''):'主节点');
+      const status=s.online?'在线':'离线';
+      const hasTps=typeof s.tps==='number'&&isFinite(s.tps);
+      const tpsVal=hasTps?s.tps:'—';
+      const tc=!hasTps?'var(--q-faint)':s.tps>=19?'var(--q-jade)':s.tps>=15?'var(--q-amber)':'var(--q-accent)';
+      const p=s.players||0;
+      const mp=s.maxPlayers||100;
+      const pct=Math.min(100,Math.round((p/mp)*100));
+      return '<div class="mc-card">'+
+        '<div class="metric-row">'+
+          '<div class="metric-name">'+esc(name)+'</div>'+
+          '<span class="badge '+(s.online?'badge-success':'badge-danger')+'">'+status+'</span>'+
+        '</div>'+
+        '<div class="mc-stats">'+
+          '<div class="stat-tile"><div class="v" style="color:'+tc+'">'+tpsVal+'</div><div class="l">TPS</div></div>'+
+          '<div class="stat-tile"><div class="v">'+p+'<span class="small">/'+mp+'</span></div><div class="l">Online</div></div>'+
+        '</div>'+
+        '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  function renderPlayerTrend(data){
+    const el=$('playerTrend');
+    if(!data||data.length<2){el.className='trend-empty';el.textContent='数据收集中，请稍后刷新';return;}
+    el.className='trend-wrap';
+    const max=Math.max(...data.map(d=>d.players),1);
+    const w=600,h=150,pad=24;
+    const pts=data.map((d,i)=>{
+      const x=pad+(i/(data.length-1))*(w-pad*2);
+      const y=h-pad-(d.players/max)*(h-pad*2);
+      return {x:x,y:y,players:d.players,time:d.time};
+    });
+    const path=pts.map((p,i)=>i===0?'M'+p.x+','+p.y:'L'+p.x+','+p.y).join(' ');
+    const area=path+' L'+pts[pts.length-1].x+','+(h-pad)+' L'+pts[0].x+','+(h-pad)+' Z';
+    const last=pts[pts.length-1];
+    el.innerHTML='<div style="position:relative;width:100%">'+
+      '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block">'+
+        '<defs><linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">'+
+          '<stop offset="0%" style="stop-color:var(--q-accent);stop-opacity:.32"/>'+
+          '<stop offset="100%" style="stop-color:var(--q-accent);stop-opacity:0"/>'+
+        '</linearGradient></defs>'+
+        '<line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="var(--q-line)" stroke-width="1"/>'+
+        '<path d="'+area+'" fill="url(#trendGrad)"/>'+
+        '<path d="'+path+'" fill="none" stroke="var(--q-accent)" stroke-width="1.8" stroke-linecap="round"/>'+
+        '<circle cx="'+last.x+'" cy="'+last.y+'" r="4" fill="var(--q-accent)"/>'+
+        '<text x="'+last.x+'" y="'+(last.y-10)+'" text-anchor="middle" font-size="11" fill="var(--q-fg)" font-family="var(--q-mono)">'+last.players+' 人</text>'+
+      '</svg>'+
+      '<div class="trend-foot"><span>'+esc(pts[0].time)+'</span><span>'+esc(last.time)+'</span></div>'+
+    '</div>';
+  }
+
+  function renderServices(list){
+    const el=$('serviceList');
+    if(!list||!list.length){el.innerHTML='<div class="svc-cell small">暂无数据</div>';return;}
+    el.innerHTML=list.map(s=>{
+      const st=s.status==='up'?'正常':s.status==='degraded'?'降级':'故障';
+      const sc=s.status==='up'?'var(--q-jade)':s.status==='degraded'?'var(--q-amber)':'var(--q-accent)';
+      const dotCls=s.status==='up'?'is-up':s.status==='degraded'?'is-degraded':'is-down';
+      // 只展示服务名：内部地址（内网 IP / 回环地址）不下发给访客
+      return '<div class="svc-cell">'+
+        '<div class="svc-left">'+
+          '<span class="svc-dot '+dotCls+'" aria-hidden="true"></span>'+
+          '<div style="min-width:0">'+
+            '<div class="metric-name">'+esc(s.name)+'</div>'+
+          '</div>'+
+        '</div>'+
+        '<div style="text-align:right;flex-shrink:0">'+
+          '<div class="metric-val" style="color:'+sc+'">'+st+'</div>'+
+          '<div class="small">'+(s.uptime||0)+'%</div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  function render(data) {
+    renderOverall(data);
+    renderMCServers(data.mcServers);
+    renderPlayerTrend(data.playerTrend);
+    renderServices(data.services);
+    $('footerTime').textContent = '最后更新 · ' + new Date(data.timestamp || Date.now()).toLocaleTimeString('zh-CN');
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch('/api/monitor');
+      const data = await response.json();
+      if (!response.ok || data.overallPercent === undefined) throw new Error('monitor');
+      render(data);
+    } catch {
+      $('overallText').textContent = '数据加载失败，请稍后重试';
+      if (!$('footerTime').textContent) {
+        $('mcServers').textContent = '暂时无法获取服务器状态';
+        $('serviceList').textContent = '暂时无法获取服务状态';
+      }
+    }
+  }
+
+  if (initialData) {
+    try { render(JSON.parse(initialData.textContent)); } catch { refresh(); }
+  } else refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+})();
+</script>
+
+</main>
+<footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

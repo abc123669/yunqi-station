@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261128"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
+<title>设计系统预览 · 云栖小站</title>
+<link rel="icon" href="/cloud-icon.png">
+<link rel="stylesheet" href="/css/style.css?v=20261128">
+<link rel="stylesheet" href="/css/site.css?v=20261128">
+
+<style>
+  /* 仅本预览页的演示排版（不属于 Design Token，业务页不应照搬） */
+  body { padding-top: 6rem; }
+  .ds-section { margin-bottom: 3.5rem; }
+  .ds-section > h2 { font-size: 1.125rem; color: var(--yq-text); margin-bottom: .25rem; }
+  .ds-section > .ds-sub { color: var(--yq-text-muted); font-size: .875rem; margin-bottom: 1.25rem; }
+  .ds-grid { display: grid; gap: 1rem; }
+  .ds-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-3col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ds-4col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ds-box { border: 1px solid var(--yq-border); border-radius: var(--yq-radius-sm); padding: 1.25rem; background: var(--yq-surface); }
+  @media (max-width: 768px) { .ds-2col, .ds-3col, .ds-4col { grid-template-columns: 1fr; } }
+  /* 视口自检提示 */
+  #vp-badge { position: fixed; right: 1rem; bottom: 1rem; z-index: 500; }
+</style>
+</head>
+<body>
+<div class="yq-container">
+
+  <header class="page-header">
+    <span class="badge badge-accent">内部预览 · 不接入导航</span>
+    <h1 style="margin-top:.75rem">Yunqi Design System 2.0 · 东方云境</h1>
+    <p>Token / 玻璃三级 / Bento / 公共组件全量展示。切换主题与玻璃档位请用下方控件。</p>
+    <div class="ds-controls">
+      <button id="themeToggle" class="button button-primary">🌙</button>
+      <button id="glassToggle" class="button">玻璃：完整</button>
+      <select id="vpSelect" class="select" style="width:auto" aria-label="响应式自检提示">
+        <option value="360">自检 360px（拖窄窗口）</option>
+        <option value="768" selected>自检 768px</option>
+        <option value="1440">自检 1440px</option>
+        <option value="auto">当前窗口</option>
+      </select>
+    </div>
+    <div id="vpFrameWrap" style="border:1px dashed var(--yq-border-strong);border-radius:var(--yq-radius-md);overflow:auto;">
+      <div id="vpInner" style="padding:1rem;width:100%;margin:0 auto;max-width:var(--yq-container-max);">
+        <p class="ds-note">此区域随窗口宽度变化；下表按当前窗口实际宽度实时报告 Bento 列数与断点命中。</p>
+        <div class="bento-grid" id="vpBento">
+          <div class="bento-large bento-card"><span class="bento-label">bento-large · span 8</span><div class="bento-value">128</div></div>
+          <div class="bento-medium bento-card"><span class="bento-label">bento-medium · span 6</span><div class="bento-value">24.6</div></div>
+          <div class="bento-small bento-card"><span class="bento-label">bento-small · span 4</span><div class="bento-value">98%</div></div>
+        </div>
+        <div class="ds-controls" style="margin-top:1rem">
+          <button class="button button-primary">按钮</button>
+          <label class="checkbox"><input type="checkbox">复选</label>
+          <input class="input" style="max-width:220px" placeholder="输入框">
+        </div>
+      </div>
+    </div>
+    <table class="data-table" style="margin-top:.75rem;font-size:.8rem">
+      <thead><tr><th>窗口宽度</th><th>Bento 列数</th><th>期望</th><th>触控 ≥44px</th></tr></thead>
+      <tbody>
+        <tr><td>&gt;1024</td><td id="c12">—</td><td>12</td><td id="t12">—</td></tr>
+        <tr><td>≤1024</td><td id="c8">—</td><td>8</td><td id="t8">—</td></tr>
+        <tr><td>≤640</td><td id="c1">—</td><td>1</td><td id="t1">—</td></tr>
+      </tbody>
+    </table>
+  </header>
+
+  <section class="ds-section">
+    <h2>颜色 Token</h2>
+    <p class="ds-sub">浅 / 深两套值随主题切换；下列色块来自 <code>--yq-*</code>。</p>
+    <div class="ds-grid ds-4col" id="swatches"></div>
+  </section>
+
+  <section class="ds-section">
+    <h2>玻璃三级对比</h2>
+    <p class="ds-sub"><code>.glass</code> = L1/L2（blur16），<code>.glass-heavy</code> = L3（blur24）。用「玻璃：轻量/关闭」看回退。</p>
+    <div class="ds-grid ds-3col">
+      <div class="glass"><strong>L1/L2 · .glass</strong><p class="ds-note">卡片 / 导航 / 下拉通用</p></div>
+      <div class="glass"><strong>L2 · .surface-glass</strong><p class="ds-note">等价写法</p></div>
+      <div class="glass-heavy"><strong>L3 · .glass-heavy</strong><p class="ds-note">重要浮层专用</p></div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Bento Grid</h2>
+    <p class="ds-sub">12 列（≤1024 → 8 列，≤640 → 单列）。large span8 / medium span6 / small span4。</p>
+    <div class="bento-grid">
+      <div class="bento-large bento-card"><span class="bento-label">bento-large · span 8</span><div class="bento-value">128</div><span class="ds-note">在线玩家</span></div>
+      <div class="bento-medium bento-card"><span class="bento-label">bento-medium · span 6</span><div class="bento-value">24.6</div><span class="ds-note">TPS</span></div>
+      <div class="bento-small bento-card"><span class="bento-label">bento-small · span 4</span><div class="bento-value">98%</div><span class="ds-note">可用率</span></div>
+      <div class="bento-small bento-card"><span class="bento-label">bento-small · span 4</span><div class="bento-value">3</div><span class="ds-note">节点</span></div>
+      <div class="bento-small bento-card"><span class="bento-label">bento-small · span 4</span><div class="bento-value">512ms</div><span class="ds-note">延迟</span></div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Token 映射桥（旧 → 新）</h2>
+    <p class="ds-sub">旧变量名现在指向新 Token，旧页面不改也能拿到东方云境配色；新页面一律用 <code>--yq-*</code>。</p>
+    <div class="data-table-wrap"><table class="data-table ds-map">
+      <thead><tr><th>旧变量</th><th>新 Token</th><th>旧变量</th><th>新 Token</th></tr></thead>
+      <tbody>
+        <tr><td><code>--bg</code></td><td><code>--yq-bg</code></td><td><code>--hydro-bg</code></td><td><code>--yq-bg</code></td></tr>
+        <tr><td><code>--text</code></td><td><code>--yq-text</code></td><td><code>--hydro-text</code></td><td><code>--yq-text</code></td></tr>
+        <tr><td><code>--text-secondary</code></td><td><code>--yq-text-secondary</code></td><td><code>--hydro-muted</code></td><td><code>--yq-text-secondary</code></td></tr>
+        <tr><td><code>--border</code></td><td><code>--yq-border</code></td><td><code>--hydro-line</code></td><td><code>--yq-border</code></td></tr>
+        <tr><td><code>--accent-soft</code></td><td><code>--yq-primary-soft</code></td><td><code>--hydro-highlight-bg</code></td><td><code>--yq-primary-soft</code></td></tr>
+        <tr><td><code>--danger</code> / <code>--red</code></td><td><code>--yq-danger</code></td><td><code>--shadow</code></td><td><code>--yq-shadow-md</code></td></tr>
+        <tr><td><code>--radius-lg</code></td><td><code>--yq-radius-md</code></td><td><code>--transition</code></td><td><code>--yq-motion-base</code></td></tr>
+        <tr><td><code>--font</code></td><td><code>--yq-font-body</code></td><td><code>--font-mono</code></td><td><code>--yq-font-mono</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Button</h2>
+    <p class="ds-sub">尺寸 sm / 默认 / lg，变体 primary / outline / ghost / danger / success，状态 hover / active / disabled / loading / focus-visible。</p>
+    <div class="ds-grid ds-box">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="button button-primary">主要</button>
+        <button class="button button-outline">描边</button>
+        <button class="button button-ghost">幽灵</button>
+        <button class="button button-danger">危险</button>
+        <button class="button button-success">成功</button>
+        <button class="button button-danger-solid">实心危险</button>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem">
+        <button class="button button-primary button-sm">sm</button>
+        <button class="button button-primary">默认</button>
+        <button class="button button-primary button-lg">lg</button>
+        <button class="button button-primary" disabled>禁用</button>
+        <button class="button button-primary is-loading">加载中</button>
+        <button class="button button-icon button-primary" aria-label="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Form 控件</h2>
+    <p class="ds-sub">Input / Textarea / Select / Checkbox / Switch / SearchBar。</p>
+    <div class="ds-grid ds-2col">
+      <div class="field"><label for="f-name">昵称</label><input id="f-name" class="input" placeholder="输入昵称"></div>
+      <div class="field"><label for="f-role">分组</label>
+        <select id="f-role" class="select"><option>默认</option><option>VIP</option><option>SVIP</option></select>
+      </div>
+      <div class="field" style="grid-column:1/-1"><label for="f-bio">简介</label><textarea id="f-bio" class="textarea" placeholder="一句话介绍"></textarea></div>
+      <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap">
+        <label class="checkbox"><input type="checkbox" checked> 记住我</label>
+        <label class="switch"><input type="checkbox" checked><span class="switch-track"></span>通知</label>
+        <label class="checkbox"><input type="checkbox" disabled> 禁用</label>
+      </div>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="input" placeholder="搜索命令 / 玩家…" aria-label="搜索">
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Badge / Tabs / Avatar</h2>
+    <p class="ds-sub"></p>
+    <div class="ds-grid ds-2col">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+        <span class="badge">默认</span><span class="badge badge-primary">青瓷</span>
+        <span class="badge badge-accent">古金</span><span class="badge badge-success">竹青</span>
+        <span class="badge badge-warning">秋香</span><span class="badge badge-danger">朱砂</span>
+        <span class="badge badge-outline badge-dot">在线</span>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+        <span class="avatar">云</span><span class="avatar avatar-sm">栖</span><span class="avatar avatar-lg">小站</span>
+        <span class="avatar"><img src="/cloud-icon.png" alt="头像"></span>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" style="margin-top:1.25rem">
+      <button class="tab active" role="tab" aria-selected="true">基础</button>
+      <button class="tab" role="tab" aria-selected="false">传送</button>
+      <button class="tab" role="tab" aria-selected="false">经济</button>
+      <button class="tab" disabled>禁用</button>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Modal / Drawer / ConfirmDialog / Toast</h2>
+    <p class="ds-sub">点击按钮打开浮层；Toast 3 秒后自动消失。</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="button button-primary" onclick="openModal()">打开 Modal</button>
+      <button class="button button-outline" onclick="openDrawer()">打开 Drawer</button>
+      <button class="button button-danger" onclick="openConfirm()">确认对话框</button>
+      <button class="button" onclick="dsToast('已复制到剪贴板','success')">触发 Toast</button>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Skeleton / EmptyState / ErrorState</h2>
+    <div class="ds-grid ds-3col">
+      <div class="ds-box"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div></div>
+      <div class="empty-state ds-box">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a2 2 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+        <h3>暂无数据</h3><p>当前条件下没有可展示的内容。</p>
+      </div>
+      <div class="error-state ds-box">
+        <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5h.01"/></svg>
+        <h3>加载失败</h3><p>网络异常，请稍后重试。<button class="button button-sm" style="margin-left:.5rem">重试</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>DataTable / Pagination</h2>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>玩家</th><th>等级</th><th class="num">伤害</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>yunqi</td><td>42</td><td class="num">1,284,900</td><td><span class="badge badge-success badge-dot">在线</span></td></tr>
+          <tr><td>abc</td><td>17</td><td class="num">88,230</td><td><span class="badge badge-outline">离线</span></td></tr>
+          <tr><td>mc_fan</td><td>9</td><td class="num">12,004</td><td><span class="badge badge-warning badge-dot">挂机</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <button class="button button-sm">上一页</button>
+      <button class="button button-sm" aria-current="page">1</button>
+      <button class="button button-sm">2</button>
+      <button class="button button-sm">3</button>
+      <button class="button button-sm">下一页</button>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Tooltip / Dropdown</h2>
+    <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap">
+      <span class="tooltip" data-tooltip="这是 tooltip">悬停查看</span>
+      <div class="dropdown">
+        <button class="button button-outline" onclick="toggleDropdown(this)">更多操作 ▾</button>
+        <div class="dropdown-menu" id="ddMenu">
+          <button class="dropdown-item">编辑</button>
+          <button class="dropdown-item">复制链接</button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" disabled>删除（禁用）</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <h2>Navbar（胶囊）/ AdminSidebar</h2>
+    <p class="ds-sub">固定示例，实际部署时替换全站 nav。</p>
+    <div class="navbar glass" style="position:static;margin-bottom:1rem">
+      <strong style="color:var(--yq-text)">云栖小站</strong>
+      <nav class="nav-links">
+        <a href="#" class="active">首页</a><a href="#">圈子</a><a href="#">命令</a><a href="#">展示</a><a href="#">个人</a>
+      </nav>
+    </div>
+    <div class="admin-layout" style="border:1px solid var(--yq-border);border-radius:var(--yq-radius-sm);overflow:hidden;min-height:180px">
+      <aside class="admin-sidebar">
+        <a class="side-link active">仪表盘</a><a class="side-link">控制台</a><a class="side-link">文件</a><a class="side-link">配置</a>
+      </aside>
+      <div class="admin-main"><strong>管理主区</strong><p class="ds-note">侧栏 220px，窄屏转横向滚动条。</p></div>
+    </div>
+  </section>
+
+  <footer class="ds-note" style="padding:2rem 0;text-align:center;border-top:1px solid var(--yq-divider)">
+    云栖小站 Design System 2.0 · 内部预览页，不接入站点导航
+  </footer>
+</div>
+
+<!-- 浮层（默认隐藏） -->
+<div class="modal-backdrop" id="dsModal">
+  <div class="modal glass-heavy" role="dialog" aria-modal="true" aria-labelledby="dsModalTitle">
+    <div class="modal-title" id="dsModalTitle">示例弹窗</div>
+    <div class="modal-body">使用 <code>.glass-heavy</code>（L3）的重要浮层。</div>
+    <div class="modal-actions"><button class="button button-primary" onclick="closeModal()">知道了</button></div>
+  </div>
+</div>
+<div class="drawer-backdrop" id="dsDrawer">
+  <aside class="drawer" role="dialog" aria-label="抽屉">
+    <div class="modal-title">抽屉</div>
+    <p class="modal-body">右侧滑出面板。</p>
+    <button class="button button-outline" onclick="closeDrawer()">关闭</button>
+  </aside>
+</div>
+<div class="confirm-dialog-backdrop" id="dsConfirm">
+  <div class="modal confirm-dialog glass-heavy" role="alertdialog" aria-modal="true" aria-labelledby="dsConfirmTitle">
+    <div class="modal-title" id="dsConfirmTitle">确认删除？</div>
+    <div class="modal-body">此操作不可撤销。</div>
+    <div class="modal-actions">
+      <button class="button button-outline" onclick="closeConfirm()">取消</button>
+      <button class="button button-danger-solid" onclick="closeConfirm()">删除</button>
+    </div>
+  </div>
+</div>
+<div class="yq-toast-region" id="dsToastRegion"></div>
+<div id="vp-badge"><span class="badge badge-primary" id="vpLabel">—</span></div>
+
+<script src="/js/app.js?v=20261128"></script>
+<script>
+/* ── 预览页演示脚本（仅本页，不影响业务页） ── */
+(function () {
+  // 色板
+  var TOKENS = [
+    ['--yq-bg', '底色'], ['--yq-surface', '玉白'], ['--yq-primary', '青瓷'], ['--yq-accent', '古金'],
+    ['--yq-text', '墨色'], ['--yq-text-secondary', '苍青'], ['--yq-text-muted', '灰青'], ['--yq-border', '边框'],
+    ['--yq-success', '竹青'], ['--yq-warning', '秋香'], ['--yq-danger', '朱砂'], ['--yq-overlay', '遮罩']
+  ];
+  var sw = document.getElementById('swatches');
+  TOKENS.forEach(function (t) {
+    var d = document.createElement('div');
+    d.className = 'ds-box';
+    d.innerHTML = '<div class="ds-swatch" style="background:var(' + t[0] + ')"></div>' +
+      '<div class="ds-token-row"><span>' + t[1] + '</span><code>' + t[0] + '</code></div>';
+    sw.appendChild(d);
+  });
+
+  // 浮层
+  function show(id, on) { document.getElementById(id).classList.toggle('open', on); }
+  window.openModal = function () { show('dsModal', true); };
+  window.closeModal = function () { show('dsModal', false); };
+  window.openDrawer = function () { show('dsDrawer', true); };
+  window.closeDrawer = function () { show('dsDrawer', false); };
+  window.openConfirm = function () { show('dsConfirm', true); };
+  window.closeConfirm = function () { show('dsConfirm', false); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { show('dsModal', false); show('dsDrawer', false); show('dsConfirm', false); }
+  });
+  ['dsModal', 'dsDrawer', 'dsConfirm'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+  });
+
+  window.toggleDropdown = function (btn) {
+    var m = btn.parentElement.querySelector('.dropdown-menu');
+    var open = m.classList.contains('open');
+    document.querySelectorAll('.dropdown-menu.open').forEach(function (x) { x.classList.remove('open'); });
+    m.classList.toggle('open', !open);
+  };
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.dropdown')) document.querySelectorAll('.dropdown-menu.open').forEach(function (x) { x.classList.remove('open'); });
+  });
+
+  window.dsToast = function (msg, kind) {
+    var region = document.getElementById('dsToastRegion');
+    var el = document.createElement('div');
+    el.className = 'yq-toast' + (kind ? ' yq-toast-' + kind : '');
+    el.textContent = msg;
+    region.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('show'); });
+    setTimeout(function () { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 400); }, 2600);
+  };
+
+  // 响应式自检：按当前窗口实际宽度实时报告 Bento 列数与断点命中
+  var label = document.getElementById('vpLabel');
+  var sel = document.getElementById('vpSelect');
+  function reportVp() {
+    var w = window.innerWidth;
+    var cols = getComputedStyle(document.getElementById('vpBento')).gridTemplateColumns.split(' ').length;
+    var expect = w > 1024 ? 12 : (w > 640 ? 8 : 1);
+    var touch = getComputedStyle(document.querySelector('#vpInner .button')).minHeight;
+    label.textContent = w + 'px · Bento ' + cols + ' 列（期望 ' + expect + '）';
+    var hit = cols === expect;
+    document.getElementById('c12').textContent = w > 1024 ? cols + (hit ? ' ✓' : ' ✗') : '—';
+    document.getElementById('c8').textContent = (w <= 1024 && w > 640) ? cols + (hit ? ' ✓' : ' ✗') : '—';
+    document.getElementById('c1').textContent = w <= 640 ? cols + (hit ? ' ✓' : ' ✗') : '—';
+    var coarse = window.matchMedia('(pointer: coarse)').matches;
+    document.getElementById('t12').textContent = document.getElementById('t8').textContent = document.getElementById('t1').textContent =
+      '控件 ' + touch + (coarse ? ' · coarse' : ' · fine');
+  }
+  // 下拉只做提示（不驱动布局）；真正判定按窗口实时宽度
+  sel.addEventListener('change', function () {
+    if (sel.value !== 'auto') dsToast('请把浏览器窗口拖到约 ' + sel.value + 'px 宽，下方读数会实时更新', 'success');
+    else reportVp();
+  });
+  window.addEventListener('resize', reportVp);
+  reportVp();
+})();
+</script>
+</body>
+</html>

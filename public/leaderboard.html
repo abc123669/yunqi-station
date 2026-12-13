@@ -1,192 +1,89 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>排行榜 — 云栖小站</title>
-<meta name="description" content="云栖小站玩家排行榜 — 查看服务器中最富有、最强的玩家。">
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
-<style>
-.page{max-width:900px;margin:0 auto;padding:32px 24px 64px}
-.page-title{font-size:20px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
-.page-desc{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
-
-/* Tab 切换 */
-.tabs{display:flex;gap:0;margin-bottom:20px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
-.tab{flex:1;padding:9px 0;font-size:13px;font-weight:500;cursor:pointer;background:var(--bg);color:var(--text-secondary);border:none;transition:all var(--transition);font-family:inherit;text-align:center}
-.tab.active{background:var(--accent);color:#fff}
-.tab:hover:not(.active){background:var(--accent-soft);color:var(--accent)}
-
-/* 排行表格 */
-.board{display:block}
-.board.hidden{display:none}
-.rank-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);transition:background var(--transition)}
-.rank-row:hover{background:var(--bg-section)}
-.rank-row:last-child{border-bottom:none}
-.rank-num{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:#fff}
-.rank-num.gold{background:#d4a72c}
-.rank-num.silver{background:#8b949e}
-.rank-num.bronze{background:#b45309}
-.rank-num.normal{background:var(--accent-soft);color:var(--accent);font-size:11px}
-.rank-name{flex:1;font-size:14px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank-name .you{font-size:10px;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:3px;margin-left:6px;font-weight:600}
-.rank-value{font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);white-space:nowrap}
-.rank-value strong{color:var(--text)}
-
-.loading{text-align:center;padding:40px;color:var(--text-tertiary);font-size:14px}
-.spinner{display:inline-block;width:16px;height:16px;margin-right:6px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle}
-@keyframes spin{to{transform:rotate(360deg)}}
-</style>
+<meta name="description" content="云栖PVP 服务器战绩排行">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<style>
+.lb-body {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding: 0 var(--q-gutter) clamp(60px, 10vh, 120px);
+}
+.lb-card {
+  max-width: 46rem;
+  padding: clamp(26px, 3.2vw, 44px);
+}
+.lb-card .q-mono.q-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.lb-card p {
+  font-family: var(--q-zh);
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  line-height: 2.05;
+  letter-spacing: .06em;
+  color: var(--q-dim);
+  max-width: 34em;
+}
+.lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.lb-card small {
+  display: block;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--q-line);
+  font: 400 11px / 1.4 var(--q-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+</style>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
+<body class="site-page" data-page="leaderboard">
 
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
-      </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+
+<div class="lb-body">
+  <header class="q-head">
+    <div class="q-sec"><span class="n">05</span><span class="zh">服务器 — Leaderboard</span><span class="rule"></span><span class="end">( 战绩与排行 )</span></div>
+    <h1 class="yq-page-title q-title">PVP <em>排行榜</em></h1>
+    <span class="q-sub">Arena standings &amp; combat records</span>
+  </header>
+
+  <section class="lb-card q-panel q-ticks">
+    <span class="q-mono q-accent">Maintenance · 维护通知</span>
+    <p class="q-gloss">PVP 竞技场正在维护中，暂时无法进入。排行榜将在维护结束后恢复展示，感谢你的理解。</p>
+    <div class="lb-actions">
+      <a href="/" class="button button-primary lb-home">返回首页</a>
+      <a href="/monitor" class="button button-outline">查看服务器监控</a>
     </div>
-  </div>
-</nav>
-
-<div class="page">
-  <div class="page-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 7 7 9 8.5"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 17 7 15 8.5"/><path d="M4 22h16"/><path d="M10 22V8"/><path d="M14 22V8"/><path d="M12 22V2"/></svg>
-    排行榜
-  </div>
-  <div class="page-desc">服务器玩家数据排行 — 更新于 MC 世界数据</div>
-
-  <div class="tabs" id="tabBar">
-    <button class="tab active" data-board="playTime">⏱ 游玩时长</button>
-    <button class="tab" data-board="kills">⚔ 击杀</button>
-    <button class="tab" data-board="damage">💥 伤害</button>
-    <button class="tab" data-board="skills">📊 技能等级</button>
-  </div>
-
-  <div class="card" style="padding:0">
-    <div id="boardPlayTime" class="board"></div>
-    <div id="boardKills" class="board hidden"></div>
-    <div id="boardDamage" class="board hidden"></div>
-    <div id="boardSkills" class="board hidden"></div>
-  </div>
-
-  <div class="loading" id="loadingState"><span class="spinner"></span>加载中...</div>
+    <small>云栖小站 · PVP 竞技场 · YunqiMC</small>
+  </section>
 </div>
 
-<script>
-const $ = id => document.getElementById(id);
-const API = '';
-
-function esc(s){ if (s===null||s===undefined) return ''; var d=document.createElement('div'); d.textContent=String(s); return d.innerHTML }
-
-// 主题
-(function(){
-  const saved = localStorage.getItem('yunqi-theme') || 'light';
-  if (saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme:dark)').matches)){
-    document.documentElement.classList.add('dark');
-    $('themeToggle').textContent = '\u2600\uFE0F';
-  }
-  $('themeToggle').addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
-    $('themeToggle').textContent = isDark ? '\u2600\uFE0F' : '\uD83C\uDF19';
-    localStorage.setItem('yunqi-theme', isDark ? 'dark' : 'light');
-  });
-})();
-
-// 汉堡
-$('hamburger').addEventListener('click', () => {
-  document.querySelector('.links').classList.toggle('open');
-});
-document.querySelectorAll('.links a').forEach(function(a) {
-  a.addEventListener('click', function(){ document.querySelector('.links').classList.remove('open'); });
-});
-
-// Tab 切换
-document.querySelectorAll('.tab').forEach(function(tab) {
-  tab.addEventListener('click', function(){
-    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
-    tab.classList.add('active');
-    document.querySelectorAll('.board').forEach(function(b){ b.classList.add('hidden'); });
-    var boardName = tab.dataset.board;
-    var id = boardName === "skills" ? "boardSkills" : "board" + boardName.charAt(0).toUpperCase() + boardName.slice(1);
-    $(id).classList.remove('hidden');
-  });
-});
-
-function formatTime(ticks){
-  var h = Math.floor(ticks / 72000);
-  var m = Math.floor((ticks % 72000) / 1200);
-  if (h > 0) return h + 'h' + (m > 0 ? m + 'm' : '');
-  return m + 'm';
-}
-
-function renderBoard(data, type){
-  var items = data;
-  var boardId = type === "play_time" ? "boardPlayTime" : type === "player_kills" ? "boardKills" : type === "damage_dealt" ? "boardDamage" : "boardSkills";
-  var el = $(boardId);
-  var title = type === "play_time" ? "⏱ 游玩时长" : type === "player_kills" ? "⚔ 击杀数" : type === "damage_dealt" ? "💥 总伤害" : "📊 技能等级";
-  var formatter = type === "play_time" ? function(v){ return "<strong>" + formatTime(v) + "</strong>"; } : type === "skill_level" ? function(v){ return "<strong>" + v + " 级</strong>"; } : function(v){ return "<strong>" + v.toLocaleString() + "</strong>"; };
-  if (!items || !items.length) {
-    el.innerHTML = '<div style="text-align:center;padding:28px;color:var(--text-tertiary);font-size:13px">暂无数据</div>';
-    return;
-  }
-  el.innerHTML = items.slice(0, 50).map(function(p){
-    var numClass = p.rank === 1 ? 'gold' : p.rank === 2 ? 'silver' : p.rank === 3 ? 'bronze' : 'normal';
-    var medal = p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : p.rank === 3 ? '🥉' : p.rank;
-    return '<div class="rank-row">' +
-      '<div class="rank-num ' + numClass + '">' + medal + '</div>' +
-      '<div class="rank-name">' + esc(p.name) + '</div>' +
-      '<div class="rank-value">' + formatter(p.value) + '</div>' +
-      '</div>';
-  }).join('');
-}
-
-async function loadLeaderboard(){
-  try {
-    var r = await fetch(API + '/api/leaderboard');
-    var d = await r.json();
-    if (!d.ok) throw new Error(d.error);
-    renderBoard(d.by_play_time, 'play_time');
-    renderBoard(d.by_kills, 'player_kills');
-    renderBoard(d.by_damage, "damage_dealt");
-    renderBoard(d.by_skill_level, "skill_level");
-    $('loadingState').style.display = 'none';
-  } catch(e) {
-    $('loadingState').innerHTML = '加载失败，请刷新重试';
-  }
-}
-
-loadLeaderboard();
-</script>
-<div class="grain-overlay"></div>
-<script src="/js/app.js"></script>
+<script src="/js/app.js?v=20261201s"></script>
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

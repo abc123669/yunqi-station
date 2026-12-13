@@ -1,218 +1,244 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>管理员手册 - 云栖小站</title>
-<style>
-.page-commands{max-width:900px;margin:0 auto;padding:24px 24px 60px}
-.page-commands h1{font-size:24px;font-weight:700;margin-bottom:4px;color:var(--text)}
-.page-commands .desc{font-size:14px;color:var(--text-secondary);margin-bottom:24px}
-.page-commands .tabs{display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap}
-.page-commands .tab{padding:6px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition);color:var(--text-secondary);border:1px solid var(--border);background:var(--bg)}
-.page-commands .tab:hover{color:var(--accent);border-color:var(--accent)}
-.page-commands .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.cat{margin-bottom:28px}
-.cat-title{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px;color:var(--text)}
-.cat-title .badge{font-size:10px;padding:1px 7px;border-radius:2em;font-weight:500;background:var(--accent-soft);color:var(--accent)}
-.cmd-table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.cmd-table td{padding:8px 14px;text-align:left;font-size:13px;border-bottom:1px solid var(--border)}
-.cmd-table th{padding:8px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:var(--bg-elevated);border-bottom:1px solid var(--border);font-weight:600;color:var(--text-secondary)}
-.cmd-table tr:last-child td{border-bottom:none}
-.cmd-table .cmd{font-family:var(--font-mono);font-size:13px;color:var(--accent);font-weight:500}
-.cmd-table .desc{color:var(--text)}
-.cmd-table .perm{font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono)}
-@media(max-width:600px){.page-commands{padding:16px 12px 40px}.cmd-table th,.cmd-table td{padding:6px 8px;font-size:12px}.cmd-table .cmd{font-size:12px}}
-</style>
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<meta name="description" content="云栖小站管理员专用命令参考 — 玩家管理、插件、世界、区块、CoreProtect 与维护。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/commands.css?v=20261201s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
+<body class="site-page" data-page="commands-admin">
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+
+<div class="page-commands-wrap">
+  <header class="q-head">
+    <div class="q-sec"><span class="n">09</span><span class="zh">游戏指南 — Admin Commands</span><span class="rule"></span><span class="end">( 运维参考 )</span></div>
+    <h1 class="page-title yq-page-title q-title">管理<em>手册</em></h1>
+    <span class="q-sub">Operator &amp; maintenance command reference</span>
+    <div class="q-head-row">
+      <p class="page-desc yq-page-desc q-lede">管理员专用 · 服务器运维参考。以下命令均需管理员 / OP 权限，点击命令可直接复制。</p>
+      <div class="q-meta-list">
+        <div>权限<b>OP / LuckPerms</b></div>
+        <div>分类<b>10 大运维分组</b></div>
+        <div>玩家<b><a class="q-link" href="/commands">玩家命令手册 ↗</a></b></div>
       </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
     </div>
-  </div>
-</nav>
-<div class="page-commands">
-  <h1 class="page-title">⚙️ 管理员手册</h1>
-  <p class="page-desc">管理员专用 · 服务器运维参考</p>
-  <div class="warn-box">⚠️ 以下命令均为管理员/OP 权限，谨慎操作！</div>
+  </header>
 
-  <div class="cat">
-    <div class="cat-title">👤 玩家管理 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/op &lt;玩家&gt;</td><td class="desc">赋予管理员权限（⚠️ 管理组已被禁，仅腐竹可用）</td></tr>
-      <tr><td class="cmd">/deop &lt;玩家&gt;</td><td class="desc">撤销管理员权限（⚠️ 管理组已被禁，仅腐竹可用）</td></tr>
-      <tr><td class="cmd">/gamemode creative</td><td class="desc">切换创造模式（⚠️ 管理组已被禁，仅腐竹可用）</td></tr>
-      <tr><td class="cmd">/gamemode survival</td><td class="desc">切换生存模式（⚠️ 管理组已被禁，仅腐竹可用）</td></tr>
-      <tr><td class="cmd">/gamemode spectator</td><td class="desc">切换旁观模式（⚠️ 管理组已被禁，仅腐竹可用）</td></tr>
-      <tr><td class="cmd">/tp &lt;玩家&gt;</td><td class="desc">强制传送</td></tr>
-      <tr><td class="cmd">/tp &lt;玩家1&gt; &lt;玩家2&gt;</td><td class="desc">把玩家1传送到玩家2</td></tr>
-      <tr><td class="cmd">/kick &lt;玩家&gt; [原因]</td><td class="desc">踢出玩家</td></tr>
-      <tr><td class="cmd">/ban &lt;玩家&gt; [原因]</td><td class="desc">封禁玩家</td></tr>
-      <tr><td class="cmd">/tempban &lt;玩家&gt; &lt;时间&gt; [原因]</td><td class="desc">临时封禁（如 7d）</td></tr>
-      <tr><td class="cmd">/unban &lt;玩家&gt;</td><td class="desc">解封玩家</td></tr>
-      <tr><td class="cmd">/mute &lt;玩家&gt; [时间]</td><td class="desc">禁言玩家</td></tr>
-      <tr><td class="cmd">/unmute &lt;玩家&gt;</td><td class="desc">解除禁言</td></tr>
-      <tr><td class="cmd">/fly &lt;玩家&gt;</td><td class="desc">给玩家开飞行</td></tr>
-      <tr><td class="cmd">/god &lt;玩家&gt;</td><td class="desc">给玩家开无敌</td></tr>
-      <tr><td class="cmd">/heal &lt;玩家&gt;</td><td class="desc">治疗玩家</td></tr>
-      <tr><td class="cmd">/feed &lt;玩家&gt;</td><td class="desc">喂饱玩家</td></tr>
-      <tr><td class="cmd">/clear &lt;玩家&gt;</td><td class="desc">清空玩家背包</td></tr>
-      <tr><td class="cmd">/invsee &lt;玩家&gt;</td><td class="desc">查看/编辑玩家背包</td></tr>
-      <tr><td class="cmd">/sudo &lt;玩家&gt; &lt;命令&gt;</td><td class="desc">强制玩家执行命令</td></tr>
-      <tr><td class="cmd">/seen &lt;玩家&gt;</td><td class="desc">查看玩家最后上线时间</td></tr>
-    </table>
-  </div>
+  <div class="page-commands">
+    <aside class="reading-toc">
+      <div class="toc-heading q-mono">分类 — Index</div>
+      <details class="toc-details" id="tocDetails" open>
+        <summary>本页目录</summary>
+        <nav class="toc-links" aria-label="管理命令目录">
+          <a href="#cat-1" data-scroll><span class="n">01</span><span>玩家管理</span></a>
+          <a href="#cat-2" data-scroll><span class="n">02</span><span>物品管理</span></a>
+          <a href="#cat-3" data-scroll><span class="n">03</span><span>插件管理</span></a>
+          <a href="#cat-4" data-scroll><span class="n">04</span><span>世界管理</span></a>
+          <a href="#cat-5" data-scroll><span class="n">05</span><span>区块生成</span></a>
+          <a href="#cat-6" data-scroll><span class="n">06</span><span>反熊查询</span></a>
+          <a href="#cat-7" data-scroll><span class="n">07</span><span>权限管理</span></a>
+          <a href="#cat-8" data-scroll><span class="n">08</span><span>经济管理</span></a>
+          <a href="#cat-9" data-scroll><span class="n">09</span><span>Quest/Crate 管理</span></a>
+          <a href="#cat-10" data-scroll><span class="n">10</span><span>服务器维护</span></a>
+        </nav>
+      </details>
+    </aside>
 
-  <div class="cat">
-    <div class="cat-title">📦 物品管理 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/give &lt;玩家&gt; &lt;物品&gt; [数量]</td><td class="desc">给玩家物品（如 /give yq diamond 64）</td></tr>
-      <tr><td class="cmd">/item &lt;物品&gt; [数量]</td><td class="desc">给自己物品</td></tr>
-      <tr><td class="cmd">/i &lt;物品&gt; [数量]</td><td class="desc">给自己物品（简写）</td></tr>
-      <tr><td class="cmd">/repair</td><td class="desc">修复手中物品</td></tr>
-      <tr><td class="cmd">/enchant &lt;附魔&gt; &lt;等级&gt;</td><td class="desc">附魔手中物品</td></tr>
-    </table>
-  </div>
+    <div class="reading-body">
+      <div class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>以下命令均为管理员/OP 权限，谨慎操作！</span></div>
 
-  <div class="cat">
-    <div class="cat-title">🔌 插件管理 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/plugman list</td><td class="desc">列出所有插件（⚠️ 管理组已被禁，仅腐竹可用）</td></tr>
-      <tr><td class="cmd">/plugman load &lt;插件名&gt;</td><td class="desc">加载插件（热加载）</td></tr>
-      <tr><td class="cmd">/plugman unload &lt;插件名&gt;</td><td class="desc">卸载插件</td></tr>
-      <tr><td class="cmd">/plugman reload &lt;插件名&gt;</td><td class="desc">重载插件</td></tr>
-      <tr><td class="cmd">/plugman disable &lt;插件名&gt;</td><td class="desc">禁用插件</td></tr>
-      <tr><td class="cmd">/plugman enable &lt;插件名&gt;</td><td class="desc">启用插件</td></tr>
-    </table>
-  </div>
+      <div class="cat" id="cat-1" data-q-sec="玩家管理" data-q-no="01">
+        <div class="cat-title">玩家管理 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/op &lt;玩家&gt;</td><td class="desc">赋予管理员权限</td></tr>
+          <tr><td class="cmd">/deop &lt;玩家&gt;</td><td class="desc">撤销管理员权限</td></tr>
+          <tr><td class="cmd">/gamemode creative</td><td class="desc">切换创造模式</td></tr>
+          <tr><td class="cmd">/gamemode survival</td><td class="desc">切换生存模式</td></tr>
+          <tr><td class="cmd">/gamemode spectator</td><td class="desc">切换旁观模式</td></tr>
+          <tr><td class="cmd">/tp &lt;玩家&gt;</td><td class="desc">强制传送</td></tr>
+          <tr><td class="cmd">/tp &lt;玩家1&gt; &lt;玩家2&gt;</td><td class="desc">把玩家1传送到玩家2</td></tr>
+          <tr><td class="cmd">/kick &lt;玩家&gt; [原因]</td><td class="desc">踢出玩家</td></tr>
+          <tr><td class="cmd">/ban &lt;玩家&gt; [原因]</td><td class="desc">封禁玩家</td></tr>
+          <tr><td class="cmd">/tempban &lt;玩家&gt; &lt;时间&gt; [原因]</td><td class="desc">临时封禁（如 7d）</td></tr>
+          <tr><td class="cmd">/unban &lt;玩家&gt;</td><td class="desc">解封玩家</td></tr>
+          <tr><td class="cmd">/mute &lt;玩家&gt; [时间]</td><td class="desc">禁言玩家</td></tr>
+          <tr><td class="cmd">/unmute &lt;玩家&gt;</td><td class="desc">解除禁言</td></tr>
+          <tr><td class="cmd">/fly &lt;玩家&gt;</td><td class="desc">给玩家开飞行</td></tr>
+          <tr><td class="cmd">/god &lt;玩家&gt;</td><td class="desc">给玩家开无敌</td></tr>
+          <tr><td class="cmd">/heal &lt;玩家&gt;</td><td class="desc">治疗玩家</td></tr>
+          <tr><td class="cmd">/feed &lt;玩家&gt;</td><td class="desc">喂饱玩家</td></tr>
+          <tr><td class="cmd">/clear &lt;玩家&gt;</td><td class="desc">清空玩家背包</td></tr>
+          <tr><td class="cmd">/invsee &lt;玩家&gt;</td><td class="desc">查看/编辑玩家背包</td></tr>
+          <tr><td class="cmd">/sudo &lt;玩家&gt; &lt;命令&gt;</td><td class="desc">强制玩家执行命令</td></tr>
+          <tr><td class="cmd">/seen &lt;玩家&gt;</td><td class="desc">查看玩家最后上线时间</td></tr>
+        </table></div>
+      </div>
 
-  <div class="cat">
-    <div class="cat-title">🗺️ 世界管理 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/mv list</td><td class="desc">列出所有世界</td></tr>
-      <tr><td class="cmd">/mv create &lt;名称&gt; normal/nether/end</td><td class="desc">创建新世界</td></tr>
-      <tr><td class="cmd">/mv tp &lt;世界名&gt;</td><td class="desc">传送到某个世界</td></tr>
-      <tr><td class="cmd">/mv setspawn</td><td class="desc">设置世界出生点</td></tr>
-      <tr><td class="cmd">/mv unload &lt;世界名&gt;</td><td class="desc">卸载世界</td></tr>
-      <tr><td class="cmd">/mv delete &lt;世界名&gt;</td><td class="desc">删除世界</td></tr>
-    </table>
-  </div>
+      <div class="cat" id="cat-2" data-q-sec="物品管理" data-q-no="02">
+        <div class="cat-title">物品管理 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/give &lt;玩家&gt; &lt;物品&gt; [数量]</td><td class="desc">给玩家物品（如 /give yq diamond 64）</td></tr>
+          <tr><td class="cmd">/item &lt;物品&gt; [数量]</td><td class="desc">给自己物品</td></tr>
+          <tr><td class="cmd">/i &lt;物品&gt; [数量]</td><td class="desc">给自己物品（简写）</td></tr>
+          <tr><td class="cmd">/repair</td><td class="desc">修复手中物品</td></tr>
+          <tr><td class="cmd">/enchant &lt;附魔&gt; &lt;等级&gt;</td><td class="desc">附魔手中物品</td></tr>
+        </table></div>
+      </div>
 
-  <div class="cat">
-    <div class="cat-title">🗺️ 区块生成 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/chunky world &lt;世界名&gt;</td><td class="desc">选择目标世界</td></tr>
-      <tr><td class="cmd">/chunky radius &lt;方块数&gt;</td><td class="desc">设置生成半径（方块单位）</td></tr>
-      <tr><td class="cmd">/chunky shape square</td><td class="desc">设为正方形区域</td></tr>
-      <tr><td class="cmd">/chunky start</td><td class="desc">开始预生成</td></tr>
-      <tr><td class="cmd">/chunky pause</td><td class="desc">暂停生成</td></tr>
-      <tr><td class="cmd">/chunky continue</td><td class="desc">继续生成</td></tr>
-      <tr><td class="cmd">/chunky cancel</td><td class="desc">取消任务</td></tr>
-      <tr><td class="cmd">/chunky progress</td><td class="desc">查看当前进度</td></tr>
-      <tr><td class="cmd">/chunky worldborder</td><td class="desc">将圈定范围设为世界边界</td></tr>
-    </table>
-  </div>
+      <div class="cat" id="cat-3" data-q-sec="插件管理" data-q-no="03">
+        <div class="cat-title">插件管理 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/plugman list</td><td class="desc">列出所有插件</td></tr>
+          <tr><td class="cmd">/plugman load &lt;插件名&gt;</td><td class="desc">加载插件（热加载）</td></tr>
+          <tr><td class="cmd">/plugman unload &lt;插件名&gt;</td><td class="desc">卸载插件</td></tr>
+          <tr><td class="cmd">/plugman reload &lt;插件名&gt;</td><td class="desc">重载插件</td></tr>
+          <tr><td class="cmd">/plugman disable &lt;插件名&gt;</td><td class="desc">禁用插件</td></tr>
+          <tr><td class="cmd">/plugman enable &lt;插件名&gt;</td><td class="desc">启用插件</td></tr>
+        </table></div>
+      </div>
 
-  <div class="cat">
-    <div class="cat-title">🛡️ 反熊查询 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/co inspect</td><td class="desc">查询模式（左键看放置，右键看破坏者）</td></tr>
-      <tr><td class="cmd">/co near [半径]</td><td class="desc">附近方块记录</td></tr>
-      <tr><td class="cmd">/co lookup u:玩家 r:半径 t:时间</td><td class="desc">高级查询</td></tr>
-      <tr><td class="cmd">/co rollback u:玩家 r:半径 t:时间</td><td class="desc">回滚方块变动</td></tr>
-      <tr><td class="cmd">/co restore u:玩家 r:半径 t:时间</td><td class="desc">恢复已回滚的操作</td></tr>
-      <tr><td class="cmd">/co purge t:时间</td><td class="desc">清理旧记录（注意保留时间）</td></tr>
-    </table>
-  </div>
+      <div class="cat" id="cat-4" data-q-sec="世界管理" data-q-no="04">
+        <div class="cat-title">世界管理 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/mv list</td><td class="desc">列出所有世界</td></tr>
+          <tr><td class="cmd">/mv create &lt;名称&gt; normal/nether/end</td><td class="desc">创建新世界</td></tr>
+          <tr><td class="cmd">/mv tp &lt;世界名&gt;</td><td class="desc">传送到某个世界</td></tr>
+          <tr><td class="cmd">/mv setspawn</td><td class="desc">设置世界出生点</td></tr>
+          <tr><td class="cmd">/mv unload &lt;世界名&gt;</td><td class="desc">卸载世界</td></tr>
+          <tr><td class="cmd">/mv delete &lt;世界名&gt;</td><td class="desc">删除世界</td></tr>
+        </table></div>
+      </div>
 
-  <div class="cat">
-    <div class="cat-title">📋 权限管理 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/lp user &lt;玩家&gt; permission set &lt;权限&gt; true</td><td class="desc">给玩家添加权限</td></tr>
-      <tr><td class="cmd">/lp user &lt;玩家&gt; parent set &lt;用户组&gt;</td><td class="desc">设置玩家用户组</td></tr>
-      <tr><td class="cmd">/lp user &lt;玩家&gt; parent add &lt;用户组&gt;</td><td class="desc">添加用户组</td></tr>
-      <tr><td class="cmd">/lp group &lt;组名&gt; permission set &lt;权限&gt; true</td><td class="desc">给用户组添加权限</td></tr>
-      <tr><td class="cmd">/lp creategroup &lt;名称&gt;</td><td class="desc">创建新用户组</td></tr>
-      <tr><td class="cmd">/lp deletegroup &lt;名称&gt;</td><td class="desc">删除用户组</td></tr>
-    </table>
-  </div>
+      <div class="cat" id="cat-5" data-q-sec="区块生成" data-q-no="05">
+        <div class="cat-title">区块生成 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/chunky world &lt;世界名&gt;</td><td class="desc">选择目标世界</td></tr>
+          <tr><td class="cmd">/chunky radius &lt;方块数&gt;</td><td class="desc">设置生成半径（方块单位）</td></tr>
+          <tr><td class="cmd">/chunky shape square</td><td class="desc">设为正方形区域</td></tr>
+          <tr><td class="cmd">/chunky start</td><td class="desc">开始预生成</td></tr>
+          <tr><td class="cmd">/chunky pause</td><td class="desc">暂停生成</td></tr>
+          <tr><td class="cmd">/chunky continue</td><td class="desc">继续生成</td></tr>
+          <tr><td class="cmd">/chunky cancel</td><td class="desc">取消任务</td></tr>
+          <tr><td class="cmd">/chunky progress</td><td class="desc">查看当前进度</td></tr>
+          <tr><td class="cmd">/chunky worldborder</td><td class="desc">将圈定范围设为世界边界</td></tr>
+        </table></div>
+      </div>
 
-  <div class="cat">
-    <div class="cat-title">💵 经济管理 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/money give &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">给玩家加钱</td></tr>
-      <tr><td class="cmd">/money take &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">扣玩家钱</td></tr>
-      <tr><td class="cmd">/money set &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">设置玩家余额</td></tr>
-    </table>
-  </div>
+      <div class="cat" id="cat-6" data-q-sec="反熊查询" data-q-no="06">
+        <div class="cat-title">反熊查询 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/co inspect</td><td class="desc">查询模式（左键看放置，右键看破坏者）</td></tr>
+          <tr><td class="cmd">/co near [半径]</td><td class="desc">附近方块记录</td></tr>
+          <tr><td class="cmd">/co lookup u:玩家 r:半径 t:时间</td><td class="desc">高级查询</td></tr>
+          <tr><td class="cmd">/co rollback u:玩家 r:半径 t:时间</td><td class="desc">回滚方块变动</td></tr>
+          <tr><td class="cmd">/co restore u:玩家 r:半径 t:时间</td><td class="desc">恢复已回滚的操作</td></tr>
+          <tr><td class="cmd">/co purge t:时间</td><td class="desc">清理旧记录（注意保留时间）</td></tr>
+        </table></div>
+      </div>
 
-  <div class="cat">
-    <div class="cat-title">🎲 Quest/Crate 管理 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-    </table>
-  </div>
+      <div class="cat" id="cat-7" data-q-sec="权限管理" data-q-no="07">
+        <div class="cat-title">权限管理 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/lp user &lt;玩家&gt; permission set &lt;权限&gt; true</td><td class="desc">给玩家添加权限</td></tr>
+          <tr><td class="cmd">/lp user &lt;玩家&gt; parent set &lt;用户组&gt;</td><td class="desc">设置玩家用户组</td></tr>
+          <tr><td class="cmd">/lp user &lt;玩家&gt; parent add &lt;用户组&gt;</td><td class="desc">添加用户组</td></tr>
+          <tr><td class="cmd">/lp group &lt;组名&gt; permission set &lt;权限&gt; true</td><td class="desc">给用户组添加权限</td></tr>
+          <tr><td class="cmd">/lp creategroup &lt;名称&gt;</td><td class="desc">创建新用户组</td></tr>
+          <tr><td class="cmd">/lp deletegroup &lt;名称&gt;</td><td class="desc">删除用户组</td></tr>
+        </table></div>
+      </div>
 
-  <div class="cat">
-    <div class="cat-title">🔧 服务器维护 <span class="badge red">OP</span></div>
-    <table class="cmd-table">
-      <tr><th>命令</th><th>说明</th></tr>
-      <tr><td class="cmd">/stop</td><td class="desc">关闭服务器</td></tr>
-      <tr><td class="cmd">/reload</td><td class="desc">重载服务器配置（不推荐，可能出问题）</td></tr>
-      <tr><td class="cmd">/save-all</td><td class="desc">强制保存所有数据</td></tr>
-      <tr><td class="cmd">/broadcast &lt;消息&gt;</td><td class="desc">全服广播</td></tr>
-      <tr><td class="cmd">/setspawn</td><td class="desc">设置出生点</td></tr>
-      <tr><td class="cmd">/setwarp &lt;名称&gt;</td><td class="desc">设置公共传送点（warp）</td></tr>
-      <tr><td class="cmd">/delwarp &lt;名称&gt;</td><td class="desc">删除 warp 点</td></tr>
-      <tr><td class="cmd">/whitelist add &lt;玩家&gt;</td><td class="desc">添加白名单</td></tr>
-      <tr><td class="cmd">/whitelist remove &lt;玩家&gt;</td><td class="desc">移出白名单</td></tr>
-      <tr><td class="cmd">/whitelist on/off</td><td class="desc">开关白名单</td></tr>
-      <tr><td class="cmd">/spark tps</td><td class="desc">查看服务器 TPS（正常 20）</td></tr>
-    </table>
+      <div class="cat" id="cat-8" data-q-sec="经济管理" data-q-no="08">
+        <div class="cat-title">经济管理 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/money give &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">给玩家加钱</td></tr>
+          <tr><td class="cmd">/money take &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">扣玩家钱</td></tr>
+          <tr><td class="cmd">/money set &lt;玩家&gt; &lt;金额&gt;</td><td class="desc">设置玩家余额</td></tr>
+          <tr><td class="cmd">/points give &lt;玩家&gt; &lt;数量&gt;</td><td class="desc">给玩家加点券</td></tr>
+          <tr><td class="cmd">/points take &lt;玩家&gt; &lt;数量&gt;</td><td class="desc">扣点券</td></tr>
+          <tr><td class="cmd">/points set &lt;玩家&gt; &lt;数量&gt;</td><td class="desc">设置点券</td></tr>
+        </table></div>
+      </div>
+
+      <div class="cat" id="cat-9" data-q-sec="Quest/Crate" data-q-no="09">
+        <div class="cat-title">Quest/Crate 管理 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/givecrate &lt;宝箱名&gt; &lt;玩家&gt;</td><td class="desc">给玩家一个宝箱</td></tr>
+          <tr><td class="cmd">/givekey &lt;钥匙名&gt; &lt;玩家&gt; [数量]</td><td class="desc">给玩家钥匙</td></tr>
+        </table></div>
+      </div>
+
+      <div class="cat" id="cat-10" data-q-sec="服务器维护" data-q-no="10">
+        <div class="cat-title">服务器维护 <span class="badge badge-danger">OP</span></div>
+        <div class="cmd-table-wrap"><table class="cmd-table">
+          <tr><th>命令</th><th>说明</th></tr>
+          <tr><td class="cmd">/stop</td><td class="desc">关闭服务器</td></tr>
+          <tr><td class="cmd">/reload</td><td class="desc">重载服务器配置（不推荐，可能出问题）</td></tr>
+          <tr><td class="cmd">/save-all</td><td class="desc">强制保存所有数据</td></tr>
+          <tr><td class="cmd">/broadcast &lt;消息&gt;</td><td class="desc">全服广播</td></tr>
+          <tr><td class="cmd">/setspawn</td><td class="desc">设置出生点</td></tr>
+          <tr><td class="cmd">/setwarp &lt;名称&gt;</td><td class="desc">设置公共传送点（warp）</td></tr>
+          <tr><td class="cmd">/delwarp &lt;名称&gt;</td><td class="desc">删除 warp 点</td></tr>
+          <tr><td class="cmd">/whitelist add &lt;玩家&gt;</td><td class="desc">添加白名单</td></tr>
+          <tr><td class="cmd">/whitelist remove &lt;玩家&gt;</td><td class="desc">移出白名单</td></tr>
+          <tr><td class="cmd">/whitelist on/off</td><td class="desc">开关白名单</td></tr>
+          <tr><td class="cmd">/spark tps</td><td class="desc">查看服务器 TPS（正常 20）</td></tr>
+        </table></div>
+      </div>
+    </div>
   </div>
 </div>
 
-<script src="/js/app.js"></script>
-<div class="grain-overlay"></div>
+<script>
+document.querySelectorAll('[data-scroll]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var t=document.querySelector(a.getAttribute('href'));
+    var reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(t){e.preventDefault();t.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}
+    var d=document.getElementById('tocDetails');
+    if(d && window.matchMedia('(max-width:52rem)').matches)d.open=false;
+  });
+});
+
+document.querySelectorAll('.cmd-table td.cmd').forEach(function(td){
+  var txt=td.textContent.trim();
+  if(txt.charAt(0)==='/'){ td.setAttribute('data-copy', txt); td.setAttribute('data-cursor','复制'); }
+});
+</script>
+<script src="/js/app.js?v=20261201s"></script>
+<script>
+(function(){
+  var d=document.getElementById('tocDetails'); if(!d)return;
+  var mq=window.matchMedia('(max-width:52rem)');
+  function sync(){ d.open=!mq.matches; }
+  sync(); if(mq.addEventListener)mq.addEventListener('change',sync); else if(mq.addListener)mq.addListener(sync);
+})();
+</script>
+
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

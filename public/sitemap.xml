@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.example.com/</loc><priority>1.0</priority></url>
-  <url><loc>https://www.example.com/rules.html</loc><priority>0.8</priority></url>
-  <url><loc>https://www.example.com/shop.html</loc><priority>0.7</priority></url>
-  <url><loc>https://www.example.com/community.html</loc><priority>0.7</priority></url>
-  <url><loc>https://www.example.com/gallery.html</loc><priority>0.6</priority></url>
-  <url><loc>https://www.example.com/leaderboard.html</loc><priority>0.6</priority></url>
-  <url><loc>https://www.example.com/download.html</loc><priority>0.6</priority></url>
-  <url><loc>https://www.example.com/sponsor.html</loc><priority>0.5</priority></url>
-  <url><loc>https://www.example.com/chat.html</loc><priority>0.5</priority></url>
-  <url><loc>https://www.example.com/commands-player.html</loc><priority>0.4</priority></url>
-  <url><loc>https://www.example.com/commands-vip.html</loc><priority>0.3</priority></url>
-  <url><loc>https://www.example.com/commands-admin.html</loc><priority>0.2</priority></url>
+  <url><loc>https://example.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://example.com/rules.html</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/shop.html</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/community.html</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/gallery.html</loc><priority>0.6</priority></url>
+  <url><loc>https://example.com/leaderboard.html</loc><priority>0.6</priority></url>
+  <url><loc>https://example.com/download.html</loc><priority>0.6</priority></url>
+  <url><loc>https://example.com/sponsor.html</loc><priority>0.5</priority></url>
+  <url><loc>https://example.com/chat.html</loc><priority>0.5</priority></url>
+  <url><loc>https://example.com/commands-player.html</loc><priority>0.4</priority></url>
+  <url><loc>https://example.com/commands-vip.html</loc><priority>0.3</priority></url>
+  <url><loc>https://example.com/commands-admin.html</loc><priority>0.2</priority></url>
 </urlset>

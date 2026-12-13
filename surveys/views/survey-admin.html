@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme-default="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>问卷与投票工作台 - 云栖管理</title>
+<meta name="theme-color" content="#0b1016">
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<link rel="stylesheet" href="/css/survey.css?v=20261213s">
+<link rel="stylesheet" href="/css/survey-admin.css?v=20261213s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+</head>
+<body class="sv-admin-body" data-page="admin-surveys">
+
+<header class="sva-topbar">
+  <a class="sva-brand" href="/admin/surveys">
+    <span class="yunqi-seal" aria-hidden="true">栖</span>
+    <span class="sva-brand-meta">
+      <span class="sva-brand-title">云栖问卷工作台</span>
+      <span class="sva-brand-sub">YUNQI SURVEY STUDIO</span>
+    </span>
+  </a>
+
+  <nav class="sva-nav" aria-label="管理导航">
+    <a class="sva-nav-link is-active" href="/admin/surveys">问卷系统</a>
+    <a class="sva-nav-link" href="/manage/dashboard">MC 控制台</a>
+    <a class="sva-nav-link" href="/admin/upload">图片</a>
+    <a class="sva-nav-link" href="/admin/announce">公告</a>
+    <a class="sva-nav-link" href="/admin/community">圈子</a>
+    <a class="sva-nav-link" href="/surveys" target="_blank" rel="noopener">公开列表 ↗</a>
+    <button class="button button-icon button-ghost" id="themeToggle" type="button" aria-label="切换深浅主题">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="button button-ghost button-sm" href="/admin/logout">退出</a>
+  </nav>
+</header>
+
+<main class="sva-main" id="main-content" tabindex="-1">
+
+  <!-- ══════════ 视图 1：问卷总览列表 ══════════ -->
+  <section id="viewList">
+    <div class="sva-head-bar">
+      <div>
+        <h1>问卷与投票管理</h1>
+        <p class="sva-head-sub">可视化编排题目、注入作用域隔离的自定义 CSS / HTML，并实时统计与导出答卷数据。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="button button-outline button-sm" type="button" id="refreshListBtn">刷新列表</button>
+        <button class="button button-primary" type="button" id="newSurveyBtn">新建问卷</button>
+      </div>
+    </div>
+
+    <div class="sva-summary-row">
+      <div class="sva-summary-item"><b id="sumTotal">0</b><span>全部问卷 · TOTAL</span></div>
+      <div class="sva-summary-item"><b id="sumPublished">0</b><span>进行中 · PUBLISHED</span></div>
+      <div class="sva-summary-item"><b id="sumDraft">0</b><span>草稿箱 · DRAFT</span></div>
+      <div class="sva-summary-item"><b id="sumResponses">0</b><span>累计答卷 · RESPONSES</span></div>
+    </div>
+
+    <div class="sv-toolbar" style="margin-bottom:18px">
+      <div class="sv-filter-group" id="adminFilterGroup">
+        <button class="sv-filter-btn is-active" type="button" data-status="all">全部</button>
+        <button class="sv-filter-btn" type="button" data-status="published">已发布</button>
+        <button class="sv-filter-btn" type="button" data-status="draft">草稿</button>
+        <button class="sv-filter-btn" type="button" data-status="closed">已关闭</button>
+      </div>
+      <div class="sv-toolbar-right">
+        <div class="sv-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="input" type="search" id="adminSearch" placeholder="按标题或 slug 搜索…" aria-label="搜索问卷">
+        </div>
+      </div>
+    </div>
+
+    <p id="listLoading" class="loading yq-loading" role="status">正在加载问卷</p>
+    <div id="surveyListWrap" class="sva-list-table" hidden></div>
+    <div id="listEmpty" class="empty-state" hidden>
+      <h2 class="es-title">暂无问卷</h2>
+      <p class="es-desc">点击右上角「新建问卷」创建你的第一份问卷或社区投票。</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 视图 2：可视化编辑器 + 隔离实时预览 ══════════ -->
+  <section id="viewEditor" hidden>
+    <div class="sva-editor-bar">
+      <div class="sva-editor-bar-left">
+        <button class="button button-outline button-sm" type="button" id="backToListBtn">← 返回列表</button>
+        <span class="q-mono" id="editorModeLabel">新建问卷</span>
+        <span class="sva-dirty-dot" id="dirtyIndicator" hidden>未保存更改</span>
+      </div>
+      <div class="sva-editor-bar-right">
+        <button class="button button-ghost button-sm" type="button" id="togglePreviewBtn">隐藏预览</button>
+        <button class="button button-outline button-sm" type="button" id="openLiveBtn" hidden>打开公开页 ↗</button>
+        <button class="button button-outline button-sm" type="button" id="saveDraftBtn">保存</button>
+        <button class="button button-primary button-sm" type="button" id="savePublishBtn">保存并发布</button>
+      </div>
+    </div>
+
+    <div class="sva-workspace" id="editorWorkspace">
+      <!-- 左侧编辑面板 -->
+      <div class="sva-panel">
+        <div class="sva-tabs" role="tablist">
+          <button class="sva-tab is-active" type="button" data-ed-tab="blocks">01 · 题目与区块</button>
+          <button class="sva-tab" type="button" data-ed-tab="settings">02 · 基础与规则</button>
+          <button class="sva-tab" type="button" data-ed-tab="code">03 · 自定义 CSS / HTML</button>
+        </div>
+
+        <!-- Tab 1: 题目编排 -->
+        <div id="edTabBlocks">
+          <div class="sva-grid-2" style="margin-bottom:16px">
+            <div class="sva-field">
+              <label for="edTitle">问卷标题 *</label>
+              <input class="input" id="edTitle" placeholder="例如：云栖小站秋季玩法意向调研" maxlength="160">
+            </div>
+            <div class="sva-field">
+              <label for="edSlug">访问路径 Slug <span id="slugPreview" style="color:var(--q-accent)">/survey/...</span></label>
+              <input class="input mono" id="edSlug" placeholder="autumn-roadmap-2026" maxlength="64">
+            </div>
+          </div>
+
+          <div class="sva-palette" aria-label="添加题目或区块">
+            <button class="sva-add-btn" type="button" data-add-block="single">+ 单选题</button>
+            <button class="sva-add-btn" type="button" data-add-block="multiple">+ 多选题</button>
+            <button class="sva-add-btn" type="button" data-add-block="dropdown">+ 下拉选择</button>
+            <button class="sva-add-btn" type="button" data-add-block="text">+ 单行文本</button>
+            <button class="sva-add-btn" type="button" data-add-block="textarea">+ 多行文本</button>
+            <button class="sva-add-btn" type="button" data-add-block="rating">+ 评分量表</button>
+            <button class="sva-add-btn" type="button" data-add-block="section">+ 分隔说明</button>
+            <button class="sva-add-btn" type="button" data-add-block="html">+ 自定义 HTML 块</button>
+          </div>
+
+          <div id="blocksEditorList" class="sva-blocks"></div>
+        </div>
+
+        <!-- Tab 2: 基础信息与规则 -->
+        <div id="edTabSettings" hidden>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="sva-field">
+              <label for="edSubtitle">副标题（斜体装饰 / 英文副标）</label>
+              <input class="input" id="edSubtitle" placeholder="Community Research &amp; Poll" maxlength="200">
+            </div>
+            <div class="sva-field">
+              <label for="edDesc">问卷引言 / 说明</label>
+              <textarea class="textarea" id="edDesc" rows="3" placeholder="向参与者说明调研目的、预计耗时或奖励说明…" maxlength="4000"></textarea>
+            </div>
+
+            <div class="sva-grid-3">
+              <div class="sva-field">
+                <label for="edKind">类型</label>
+                <select class="select" id="edKind">
+                  <option value="survey">问卷调研 (Survey)</option>
+                  <option value="poll">社区投票 (Poll)</option>
+                </select>
+              </div>
+              <div class="sva-field">
+                <label for="edStatus">发布状态</label>
+                <select class="select" id="edStatus">
+                  <option value="draft">草稿（仅管理员可见）</option>
+                  <option value="published">已发布（开放收集）</option>
+                  <option value="closed">已关闭（停止收集）</option>
+                </select>
+              </div>
+              <div class="sva-field">
+                <label for="edVisibility">列表可见性</label>
+                <select class="select" id="edVisibility">
+                  <option value="public">公开展示在 /surveys</option>
+                  <option value="unlisted">仅凭直链访问</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sva-grid-3">
+              <div class="sva-field">
+                <label for="edAccess">身份要求</label>
+                <select class="select" id="edAccess">
+                  <option value="anonymous">允许匿名与登录提交</option>
+                  <option value="login_required">仅限已登录社区账号</option>
+                </select>
+              </div>
+              <div class="sva-field">
+                <label for="edShowResults">公开统计结果策略</label>
+                <select class="select" id="edShowResults">
+                  <option value="after_submit">提交后可查看统计</option>
+                  <option value="always">所有人随时可查看</option>
+                  <option value="never">仅管理员后台可见</option>
+                </select>
+              </div>
+              <div class="sva-field">
+                <label for="edMaxResp">收集上限（0 = 不限）</label>
+                <input class="input mono" type="number" id="edMaxResp" min="0" max="1000000" value="0">
+              </div>
+            </div>
+
+            <div class="sva-grid-2">
+              <div class="sva-field">
+                <label for="edStartAt">开始时间（留空则立即生效）</label>
+                <input class="input mono" type="datetime-local" id="edStartAt">
+              </div>
+              <div class="sva-field">
+                <label for="edEndAt">截止时间（留空则长期有效）</label>
+                <input class="input mono" type="datetime-local" id="edEndAt">
+              </div>
+            </div>
+
+            <div class="sva-check-row">
+              <label class="sva-check">
+                <input type="checkbox" id="edAllowDup">
+                <span>允许同一访客 / 账号重复提交</span>
+              </label>
+            </div>
+
+            <div class="sva-grid-2">
+              <div class="sva-field">
+                <label for="edSubmitLabel">提交按钮文案</label>
+                <input class="input" id="edSubmitLabel" placeholder="提交答卷" maxlength="40">
+              </div>
+              <div class="sva-field">
+                <label for="edThankTitle">提交后反馈标题</label>
+                <input class="input" id="edThankTitle" placeholder="感谢参与" maxlength="120">
+              </div>
+            </div>
+            <div class="sva-field">
+              <label for="edThankMsg">提交后反馈说明</label>
+              <textarea class="textarea" id="edThankMsg" rows="2" placeholder="您的答卷已妥善收录。" maxlength="2000"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: 自定义 CSS & HTML 深度定制 -->
+        <div id="edTabCode" hidden>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sva-grid-2">
+              <div class="sva-field">
+                <label for="edThemePreset">基础视觉预设</label>
+                <select class="select" id="edThemePreset">
+                  <option value="yunqi">云栖黛墨（默认）</option>
+                  <option value="paper">宣纸精装</option>
+                  <option value="editorial">编辑部刊头（朱砂顶线）</option>
+                  <option value="minimal">极简留白</option>
+                  <option value="custom">全自定义基线</option>
+                </select>
+              </div>
+              <div class="sva-field">
+                <label>快速注入高级 CSS/HTML 范例</label>
+                <div class="sva-snippets" style="margin-bottom:0">
+                  <button class="sva-snippet-btn" type="button" data-snippet="vermilion-banner">朱砂动态横幅</button>
+                  <button class="sva-snippet-btn" type="button" data-snippet="glass-cards">微光双栏网格</button>
+                  <button class="sva-snippet-btn" type="button" data-snippet="seal-thankyou">印章反馈卡片</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sva-field">
+              <label for="edCustomCss">
+                <span>问卷级自定义 CSS</span>
+                <span style="color:var(--q-jade)">支持 @media / @keyframes / CSS 变量 / 伪元素 · 自动隔离至问卷容器</span>
+              </label>
+              <textarea class="textarea sva-code sva-code-lg" id="edCustomCss" spellcheck="false" placeholder="/* 示例：可自由使用 :root 变量、@keyframes、@media、::before/::after 与网格布局 */\n:root {\n  --sv-gold: #c9a45c;\n}\n.sv-header {\n  border-bottom-color: var(--sv-gold);\n}"></textarea>
+            </div>
+
+            <div class="sva-field">
+              <label for="edHeaderHtml">
+                <span>头部自定义 HTML（显示于问卷标题上方）</span>
+                <span>自动过滤 script 与事件属性</span>
+              </label>
+              <textarea class="textarea sva-code" id="edHeaderHtml" spellcheck="false" placeholder="<div class=&quot;custom-hero&quot;>...</div>"></textarea>
+            </div>
+
+            <div class="sva-field">
+              <label for="edFooterHtml"><span>尾部自定义 HTML（显示于提交栏下方）</span></label>
+              <textarea class="textarea sva-code" id="edFooterHtml" spellcheck="false" placeholder="<footer class=&quot;custom-foot&quot;>...</footer>"></textarea>
+            </div>
+
+            <div class="sva-field">
+              <label for="edThankHtml"><span>提交反馈页自定义 HTML</span></label>
+              <textarea class="textarea sva-code" id="edThankHtml" spellcheck="false" placeholder="<div class=&quot;custom-seal&quot;>...</div>"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧隔离实时预览窗格 -->
+      <aside class="sva-preview-pane" aria-label="实时预览">
+        <div class="sva-preview-head">
+          <span class="sva-preview-head-title" id="previewStatus">实时隔离预览 · SCOPED</span>
+          <div class="sva-preview-controls">
+            <button class="button button-ghost button-sm" type="button" id="pvModeForm">表单</button>
+            <button class="button button-ghost button-sm" type="button" id="pvModeThanks">反馈页</button>
+            <button class="button button-outline button-sm" type="button" id="pvViewportBtn">切换移动宽</button>
+          </div>
+        </div>
+        <div class="sva-preview-viewport">
+          <div class="sva-preview-frame" id="previewFrame">
+            <div id="previewMount"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ══════════ 视图 3：统计图表与答卷明细 ══════════ -->
+  <section id="viewAnalytics" hidden>
+    <div class="sva-analytics-bar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="button button-outline button-sm" type="button" id="analyticsBackBtn">← 返回列表</button>
+        <div>
+          <h2 id="analyticsTitle" style="font-family:var(--q-zh);font-weight:400;font-size:1.35rem;margin:0">数据统计</h2>
+          <span class="q-mono" id="analyticsSub" style="color:var(--q-faint)"></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="button button-outline button-sm" type="button" id="analyticsEditBtn">编辑问卷</button>
+        <a class="button button-outline button-sm" id="exportCsvLink" href="#">导出 CSV</a>
+        <a class="button button-primary button-sm" id="exportJsonLink" href="#">导出 JSON</a>
+      </div>
+    </div>
+
+    <div class="sv-view-tabs" style="margin-bottom:20px">
+      <button class="sv-view-tab is-active" type="button" data-an-tab="charts">聚合统计图表</button>
+      <button class="sv-view-tab" type="button" data-an-tab="responses">答卷明细</button>
+    </div>
+
+    <div id="analyticsChartsMount"></div>
+
+    <div id="analyticsResponsesMount" hidden>
+      <div class="sva-table-wrap">
+        <table class="sva-table">
+          <thead>
+            <tr>
+              <th>答卷 ID</th>
+              <th>提交者</th>
+              <th>提交时间</th>
+              <th>耗时</th>
+              <th>作答摘要</th>
+              <th style="text-align:right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="responsesTbody"></tbody>
+        </table>
+      </div>
+      <div class="sva-pager" id="responsesPager"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 确认弹窗 -->
+<dialog class="sva-dialog" id="confirmDialog">
+  <h3 id="confirmTitle">确认操作</h3>
+  <p id="confirmBody" style="color:var(--q-dim);line-height:1.8"></p>
+  <div class="sva-dialog-actions">
+    <button class="button button-outline button-sm" type="button" id="confirmCancel">取消</button>
+    <button class="button button-danger-solid button-sm" type="button" id="confirmOk">确认</button>
+  </div>
+</dialog>
+
+<!-- 答卷详情弹窗 -->
+<dialog class="sva-dialog" id="respDetailDialog" style="width:min(94vw,44rem)">
+  <h3 id="respDetailTitle">答卷详情</h3>
+  <p id="respDetailMeta" class="q-mono" style="color:var(--q-faint);margin-bottom:14px"></p>
+  <div id="respDetailList" class="sva-resp-detail-list"></div>
+  <div class="sva-dialog-actions">
+    <button class="button button-primary button-sm" type="button" id="respDetailClose">关闭</button>
+  </div>
+</dialog>
+
+<script src="/js/app.js?v=20261201s"></script>
+<script src="/js/survey-renderer.js?v=20261213s"></script>
+<script src="/js/survey-admin.js?v=20261213s"></script>
+</body>
+</html>

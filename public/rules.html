@@ -1,204 +1,388 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>服务器规则 · 云栖小站</title>
 <meta name="description" content="云栖小站 Minecraft 服务器规则 — 行为准则、禁令和玩家权益保障政策。">
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-body{background:var(--bg)}
-.rules-wrap{max-width:720px;margin:0 auto;padding:32px 22px 60px}
-
-.rules-header{display:flex;align-items:center;gap:10px;margin-bottom:28px}
-.rules-header svg{width:20px;height:20px;color:var(--accent)}
-.rules-header h1{font-size:22px;font-weight:700;color:var(--text)}
-
-.rules-intro{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--nav-border)}
-
-.rule-group{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--nav-border)}
-.rule-group:last-of-type{border-bottom:none}
-
-.rule-group h2{
-  font-size:15px;font-weight:600;margin-bottom:12px;
-  display:flex;align-items:center;gap:8px;color:var(--text);
+/* ─── 服务器规则（栖光） ─── */
+.page-rules {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding: 0 var(--q-gutter) clamp(60px, 10vh, 120px);
 }
-.rule-group h2 svg{width:16px;height:16px;color:var(--accent);opacity:.7;flex-shrink:0}
-
-.rule-group ul{list-style:none;padding:0}
-.rule-group li{
-  font-size:14px;line-height:1.6;color:var(--text-secondary);
-  padding:5px 0 5px 18px;position:relative;
+.rules-layout {
+  display: grid;
+  grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
 }
-.rule-group li::before{content:'';position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--text-tertiary);opacity:.4}
-.rule-group li strong{color:var(--text);font-weight:600}
-
-.warn-box{
-  margin:10px 0 0;padding:10px 14px;
-  border-radius:var(--radius-sm);font-size:13px;line-height:1.6;
-  background:rgba(255,69,58,0.05);color:var(--text-secondary);
+.reading-toc {
+  align-self: start;
+  min-width: 0;
 }
-.warn-box strong{color:#e04030}
+.reading-toc nav.toc-links {
+  position: static;
+  width: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.toc-heading {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--q-faint);
+}
+.toc-details {
+  border: 1px solid var(--q-line);
+  background: var(--q-panel);
+  padding: 14px 18px;
+}
+.toc-details summary {
+  cursor: pointer;
+  font: 400 11px / 1.4 var(--q-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--q-dim);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+.toc-details summary::-webkit-details-marker { display: none; }
+.toc-details summary::after { content: '+'; color: var(--q-accent); font-size: 16px; }
+.toc-details[open] summary::after { content: '−'; }
+.toc-links {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border-top: 1px solid var(--q-line);
+}
+.toc-links a {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--q-line-3);
+  color: var(--q-dim);
+  font: 400 14px / 1.4 var(--q-zh);
+  letter-spacing: .08em;
+  text-decoration: none;
+  transition: color .4s, padding-left .5s var(--q-ease) !important;
+}
+.toc-links a .n {
+  font: 400 10.5px / 1 var(--q-mono);
+  letter-spacing: .08em;
+  color: var(--q-faint);
+}
+.toc-links a:hover {
+  color: var(--q-accent);
+  padding-left: 6px;
+}
+.toc-links a:hover .n { color: var(--q-accent); }
 
-.team-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.team-tag{
-  padding:4px 14px;border-radius:980px;font-size:13px;font-weight:500;
-  background:var(--accent-soft);color:var(--accent);
+.rules-body {
+  max-width: 48rem;
+  min-width: 0;
+}
+.rule-group {
+  padding-bottom: clamp(36px, 6vh, 64px);
+  margin-bottom: clamp(36px, 6vh, 64px);
+  border-bottom: 1px solid var(--q-line);
+  scroll-margin-top: calc(var(--nav-h) + 28px);
+}
+.rule-group:last-of-type {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.rule-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.rule-no {
+  font: 400 11px / 1 var(--q-mono);
+  letter-spacing: .12em;
+  color: var(--q-accent);
+}
+.rule-group h2 {
+  font: 400 clamp(1.45rem, 2.5vw, 2.2rem) / 1.2 var(--q-zh);
+  letter-spacing: .04em;
+  color: var(--q-fg);
+}
+.rule-group ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.rule-group li {
+  font-family: var(--q-zh);
+  font-size: 15.5px;
+  line-height: 2;
+  letter-spacing: .05em;
+  color: var(--q-dim);
+  padding-left: 22px;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.rule-group li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1em;
+  width: 10px;
+  height: 1px;
+  background: rgb(var(--q-mist-rgb) / .9);
+}
+.rule-group li strong {
+  color: var(--q-fg);
+  font-weight: 400;
+  border-bottom: 1px solid var(--q-line-2);
+}
+.warn-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--q-line);
+  border-left: 2px solid var(--q-accent);
+  background: var(--q-panel);
+  font-family: var(--q-zh);
+  font-size: 14.5px;
+  line-height: 1.9;
+  letter-spacing: .05em;
+  color: var(--q-dim);
+  overflow-wrap: anywhere;
+}
+.warn-box svg {
+  width: 17px;
+  height: 17px;
+  color: var(--q-accent);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.warn-box strong {
+  color: var(--q-accent);
+  font-weight: 400;
+}
+.team-tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.team-tag {
+  font-family: var(--q-mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.footer-note {
+  margin-top: clamp(48px, 7vh, 80px);
+  padding-top: 24px;
+  border-top: 1px solid var(--q-line);
+  font: 400 11px / 1.6 var(--q-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--q-faint);
 }
 
-.footer-note{text-align:center;padding:24px 0 0;color:var(--text-tertiary);font-size:12px}
-
-.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--text-tertiary);font-size:13px;margin-bottom:20px;transition:color .2s}
-.back-link:hover{color:var(--text)}
-.back-link svg{width:14px;height:14px}
-
-@media(max-width:680px){
-  .rules-wrap{padding:20px 16px 40px}
-  .rules-header h1{font-size:20px}
-  .rule-group h2{font-size:14px}
+@media (min-width: 52.01rem) {
+  .page-rules .q-head { padding-top: 12px; margin-bottom: 24px; }
+  .page-rules .q-head .q-sec { margin-bottom: 14px; }
+  .page-rules .q-head-row { margin-top: 18px; }
+  .reading-toc { position: sticky; top: calc(var(--nav-h) + 28px); max-height: calc(100vh - var(--nav-h) - 108px); overflow-y: auto; }
+  .toc-heading { margin-bottom: 8px; }
+  .toc-details { border: 0; background: transparent; padding: 0; }
+  .toc-details summary { display: none; }
+  .toc-links { margin-top: 0; }
+  .toc-links a { padding: 5px 0; font-size: 13px; }
+}
+@media (max-width: 52rem) {
+  .rules-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .toc-heading { display: none; }
+  .toc-links a { min-height: 44px; align-items: center; }
+  .rules-body { max-width: none; }
 }
 </style>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
-</script>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
+<body class="site-page" data-page="rules">
 
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+
+<div class="page-rules">
+  <header class="q-head">
+    <div class="q-sec"><span class="n">08</span><span class="zh">游戏指南 — Rules</span><span class="rule"></span><span class="end">( 进服前必读 )</span></div>
+    <h1 class="yq-page-title q-title">服务器<em>规则</em></h1>
+    <span class="q-sub">Fair play &amp; conduct above the clouds</span>
+    <div class="q-head-row">
+      <p class="yq-page-desc q-lede">欢迎来到云栖小站。本规则旨在维护公平、友善的游戏环境，请各位玩家共同遵守。</p>
+      <div class="q-meta-list">
+        <div>反作弊<b>Vulcan 实时检测</b></div>
+        <div>管理团队<b>4 位管理员</b></div>
+        <div>指南<b><a class="q-link" href="/commands">查看命令手册 ↗</a></b></div>
       </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
+    </div>
+  </header>
+
+  <div class="rules-layout">
+    <aside class="reading-toc">
+      <div class="toc-heading q-mono">目录 — Index</div>
+      <details class="toc-details" id="tocDetails" open>
+        <summary>本页目录</summary>
+        <nav class="toc-links" aria-label="规则目录">
+          <a href="#rule-1" data-scroll><span class="n">01</span><span>账号安全与秩序</span></a>
+          <a href="#rule-2" data-scroll><span class="n">02</span><span>游戏行为规范</span></a>
+          <a href="#rule-3" data-scroll><span class="n">03</span><span>禁止作弊与漏洞</span></a>
+          <a href="#rule-4" data-scroll><span class="n">04</span><span>红石与机器规范</span></a>
+          <a href="#rule-5" data-scroll><span class="n">05</span><span>求助与反馈</span></a>
+          <a href="#rule-6" data-scroll><span class="n">06</span><span>个人信息保护</span></a>
+          <a href="#rule-7" data-scroll><span class="n">07</span><span>禁止贿赂与要挟</span></a>
+          <a href="#rule-8" data-scroll><span class="n">08</span><span>管理团队</span></a>
+          <a href="#rule-9" data-scroll><span class="n">09</span><span>违规处罚标准</span></a>
+        </nav>
+      </details>
+    </aside>
+
+    <div class="rules-body">
+      <section class="rule-group" id="rule-1" data-q-sec="账号安全" data-q-no="01">
+        <div class="rule-head"><span class="rule-no">( 01 )</span><h2>账号安全与秩序</h2></div>
+        <ul>
+          <li><strong>严禁盗取他人账号。</strong></li>
+          <li><strong>严禁使用他人账号。</strong></li>
+          <li><strong>严禁恶意阻止他人正常进入游戏。</strong></li>
+        </ul>
+        <div class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>上述行为均视为<strong>严重违规</strong>。</span></div>
+      </section>
+
+      <section class="rule-group" id="rule-2" data-q-sec="行为规范" data-q-no="02">
+        <div class="rule-head"><span class="rule-no">( 02 )</span><h2>游戏行为规范</h2></div>
+        <ul>
+          <li>禁止蹲点击杀（守尸）。</li>
+          <li><strong>严禁发表侮辱性言论。</strong></li>
+          <li><strong>严禁进行人身攻击。</strong></li>
+          <li><strong>严禁刷屏。</strong></li>
+          <li>交流时请保持友善，玩笑须适度。</li>
+        </ul>
+      </section>
+
+      <section class="rule-group" id="rule-3" data-q-sec="禁止作弊" data-q-no="03">
+        <div class="rule-head"><span class="rule-no">( 03 )</span><h2>禁止作弊与利用漏洞</h2></div>
+        <ul>
+          <li><strong>严禁使用作弊客户端。</strong></li>
+          <li><strong>严禁使用飞行、透视、自瞄等外挂模组。</strong></li>
+          <li><strong>严禁利用插件漏洞牟利。</strong></li>
+          <li><strong>严禁利用游戏漏洞牟利。</strong></li>
+        </ul>
+        <div class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>服务器已部署 Vulcan 反作弊系统，一经核实<strong>直接封禁</strong>。</span></div>
+      </section>
+
+      <section class="rule-group" id="rule-4" data-q-sec="红石规范" data-q-no="04">
+        <div class="rule-head"><span class="rule-no">( 04 )</span><h2>红石与机器使用规范</h2></div>
+        <ul>
+          <li>允许建造合理的自动化设施。</li>
+          <li><strong>严禁搭建导致服务器严重卡顿的高频红石装置。</strong></li>
+          <li><strong>严禁搭建无限刷物品装置。</strong></li>
+        </ul>
+        <div class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>若机器导致 TPS 骤降，管理人员有权<strong>直接拆除</strong>。</span></div>
+      </section>
+
+      <section class="rule-group" id="rule-5" data-q-sec="求助反馈" data-q-no="05">
+        <div class="rule-head"><span class="rule-no">( 05 )</span><h2>求助与反馈</h2></div>
+        <ul>
+          <li>如遇问题，请向管理员求助。</li>
+          <li>亦可在玩家群内进行反馈。</li>
+        </ul>
+      </section>
+
+      <section class="rule-group" id="rule-6" data-q-sec="信息保护" data-q-no="06">
+        <div class="rule-head"><span class="rule-no">( 06 )</span><h2>个人信息保护</h2></div>
+        <ul>
+          <li><strong>严禁利用他人身份信息进行勒索、威胁或其他侵害行为。</strong></li>
+        </ul>
+      </section>
+
+      <section class="rule-group" id="rule-7" data-q-sec="禁止贿赂" data-q-no="07">
+        <div class="rule-head"><span class="rule-no">( 07 )</span><h2>禁止贿赂与要挟管理</h2></div>
+        <ul>
+          <li><strong>严禁以金钱、物品贿赂管理人员</strong>以获取特殊待遇。</li>
+          <li><strong>严禁以威胁手段要求管理人员</strong>提供物品或特殊待遇。</li>
+        </ul>
+      </section>
+
+      <section class="rule-group" id="rule-8" data-q-sec="管理团队" data-q-no="08">
+        <div class="rule-head"><span class="rule-no">( 08 )</span><h2>管理团队</h2></div>
+        <div class="team-tags">
+          <span class="q-chip team-tag">yq</span>
+          <span class="q-chip team-tag">leothecommunist</span>
+          <span class="q-chip team-tag">mo_yu</span>
+          <span class="q-chip team-tag">kxsl</span>
+        </div>
+      </section>
+
+      <section class="rule-group" id="rule-9" data-q-sec="处罚标准" data-q-no="09">
+        <div class="rule-head"><span class="rule-no">( 09 )</span><h2>违规处罚标准</h2></div>
+        <ul>
+          <li><strong>轻微违规：</strong>警告或踢出游戏。</li>
+          <li><strong>多次违规：</strong>临时封禁（1 分钟至 7 天）。</li>
+          <li><strong>严重违规：</strong>包括作弊、盗号、利用他人身份信息等，<strong>直接永久封禁</strong>。</li>
+        </ul>
+      </section>
+
+      <div class="footer-note">云栖小站 · 祝您游戏愉快 · YunqiMC Rules</div>
     </div>
   </div>
-</nav>
-
-<div class="rules-wrap">
-  <a href="/" class="back-link">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-    返回首页
-  </a>
-
-  <div class="rules-header">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-    <h1>服务器规则</h1>
-  </div>
-
-  <p class="rules-intro">欢迎来到云栖小站。本规则旨在维护公平、友善的游戏环境，请各位玩家共同遵守。</p>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>一、账号安全与秩序</h2>
-    <ul>
-      <li><strong>严禁盗取他人账号。</strong></li>
-      <li><strong>严禁使用他人账号。</strong></li>
-      <li><strong>严禁恶意阻止他人正常进入游戏。</strong></li>
-    </ul>
-    <div class="warn-box">⚠️ 上述行为均视为<strong>严重违规</strong>。</div>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>二、游戏行为规范</h2>
-    <ul>
-      <li>禁止蹲点击杀（守尸）。</li>
-      <li><strong>严禁发表侮辱性言论。</strong></li>
-      <li><strong>严禁进行人身攻击。</strong></li>
-      <li><strong>严禁刷屏。</strong></li>
-      <li>交流时请保持友善，玩笑须适度。</li>
-    </ul>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>三、禁止作弊与利用漏洞</h2>
-    <ul>
-      <li><strong>严禁使用作弊客户端。</strong></li>
-      <li><strong>严禁使用飞行、透视、自瞄等外挂模组。</strong></li>
-      <li><strong>严禁利用插件漏洞牟利。</strong></li>
-      <li><strong>严禁利用游戏漏洞牟利。</strong></li>
-    </ul>
-    <div class="warn-box">🛡️ 服务器已部署 Vulcan 反作弊系统，一经核实<strong>直接封禁</strong>。</div>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>四、红石与机器使用规范</h2>
-    <ul>
-      <li>允许建造合理的自动化设施。</li>
-      <li><strong>严禁搭建导致服务器严重卡顿的高频红石装置。</strong></li>
-      <li><strong>严禁搭建无限刷物品装置。</strong></li>
-    </ul>
-    <div class="warn-box">🧹 若机器导致 TPS 骤降，管理人员有权<strong>直接拆除</strong>。</div>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>五、求助与反馈</h2>
-    <ul>
-      <li>如遇问题，请向管理员求助。</li>
-      <li>亦可在玩家群内进行反馈。</li>
-    </ul>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>六、个人信息保护</h2>
-    <ul>
-      <li><strong>严禁利用他人身份信息进行勒索、威胁或其他侵害行为。</strong></li>
-    </ul>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>七、禁止贿赂与要挟管理</h2>
-    <ul>
-      <li><strong>严禁以金钱、物品贿赂管理人员</strong>以获取特殊待遇。</li>
-      <li><strong>严禁以威胁手段要求管理人员</strong>提供物品或特殊待遇。</li>
-    </ul>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c-4 0-8-3-8-8 0-6 8-12 8-12s8 6 8 12c0 5-4 8-8 8z"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>管理团队</h2>
-    <div class="team-tags">
-      <span class="team-tag">yq</span>
-      <span class="team-tag">leothecommunist</span>
-      <span class="team-tag">mo_yu</span>
-      <span class="team-tag">kxsl</span>
-    </div>
-  </div>
-
-  <div class="rule-group">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>违规处罚标准</h2>
-    <ul>
-      <li><strong>轻微违规：</strong>警告或踢出游戏。</li>
-      <li><strong>多次违规：</strong>临时封禁（1 分钟至 7 天）。</li>
-      <li><strong>严重违规：</strong>包括作弊、盗号、利用他人身份信息等，<strong>直接永久封禁</strong>。</li>
-    </ul>
-  </div>
-
-  <div class="footer-note">☁️ 云栖小站 · 祝您游戏愉快</div>
 </div>
 
-<script src="/js/app.js"></script>
-<div class="grain-overlay"></div>
+<script>
+var qgReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('[data-scroll]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:qgReduced?'auto':'smooth',block:'start'});}
+    var d=document.getElementById('tocDetails');
+    if(d && window.matchMedia('(max-width:52rem)').matches) d.open=false;
+  });
+});
+</script>
+<script src="/js/app.js?v=20261201s"></script>
+<script>
+(function(){
+  var d=document.getElementById('tocDetails'); if(!d)return;
+  var mq=window.matchMedia('(max-width:52rem)');
+  function sync(){ d.open=!mq.matches; }
+  sync(); if(mq.addEventListener)mq.addEventListener('change',sync); else if(mq.addListener)mq.addListener(sync);
+})();
+</script>
+
+</main>
+<footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

@@ -1,0 +1,304 @@
+/* ═══ 云栖小站 · 玩家圈子（栖光） ═══════════════════════════════════════════ */
+.page-community {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding: 0 var(--q-gutter) clamp(60px, 10vh, 120px);
+}
+
+.community-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);
+  gap: clamp(32px, 5.5vw, 84px);
+  align-items: start;
+}
+
+.community-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 20px;
+}
+
+.community-section-title {
+  font: 400 clamp(1.45rem, 2.2vw, 2rem) / 1.2 var(--q-zh);
+  letter-spacing: .04em;
+  color: var(--q-fg);
+}
+
+/* ── 发布面板 ── */
+.post-box {
+  padding: clamp(22px, 2.6vw, 34px);
+}
+.post-box .q-mono.q-accent {
+  display: block;
+  margin-bottom: 10px;
+}
+.post-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 7.5rem;
+  padding: 14px 16px;
+  resize: vertical;
+  font-family: var(--q-sans);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.post-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.post-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.post-count, .post-time {
+  font: 400 11px / 1.4 var(--q-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+  white-space: nowrap;
+}
+
+/* ── 动态列表 ── */
+.community-feed {
+  margin-top: clamp(48px, 8vh, 88px);
+}
+.community-feed .q-sec {
+  margin-bottom: 24px;
+}
+.post-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 18px;
+  padding: clamp(22px, 3vh, 30px) 0;
+  border-top: 1px solid var(--q-line);
+  min-width: 0;
+  position: relative;
+  transition: border-color .5s var(--q-ease) !important;
+}
+.post-item:last-child {
+  border-bottom: 1px solid var(--q-line);
+}
+.post-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 1px;
+  background: var(--q-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .8s var(--q-ease2) !important;
+}
+.post-item:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.post-item .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1.05rem;
+}
+.post-body {
+  min-width: 0;
+  max-width: 44em;
+}
+.post-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.post-nick {
+  font: 500 15px / 1.4 var(--q-sans);
+  color: var(--q-fg);
+  overflow-wrap: anywhere;
+}
+.post-text {
+  margin: 10px 0 14px;
+  font-family: var(--q-sans);
+  font-size: 15.5px;
+  line-height: 1.85;
+  letter-spacing: .01em;
+  color: var(--q-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.post-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.like-btn {
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  border-color: var(--q-line) !important;
+  color: var(--q-dim) !important;
+  gap: 6px;
+}
+.like-btn:hover:not(:disabled) {
+  color: var(--q-bg) !important;
+}
+.like-btn[aria-pressed="true"] {
+  color: var(--q-accent) !important;
+  border-color: rgb(var(--q-accent-rgb) / .55) !important;
+  background: rgb(var(--q-accent-rgb) / .08) !important;
+}
+.like-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.post-detail-link, .community-back {
+  font: 400 11px / 1.4 var(--q-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+}
+
+.community-feed #morePosts {
+  margin-top: 28px;
+}
+
+/* ── 侧栏：热门排行 ── */
+.community-aside {
+  position: sticky;
+  top: calc(var(--nav-h) + 28px);
+}
+.community-aside .q-mono.q-dim {
+  display: block;
+  margin-bottom: 10px;
+}
+.community-aside .community-section-title {
+  margin-bottom: 20px;
+}
+.community-top {
+  list-style: none;
+  counter-reset: popularity;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--q-line);
+}
+.community-top li {
+  counter-increment: popularity;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--q-line);
+}
+.community-top li::before {
+  content: counter(popularity, decimal-leading-zero);
+  font: 400 11px / 1 var(--q-mono);
+  letter-spacing: .08em;
+  color: var(--q-accent);
+  font-variant-numeric: tabular-nums;
+}
+.community-top a {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--q-fg);
+}
+.community-top a:hover strong {
+  color: var(--q-accent);
+}
+.community-top strong {
+  font: 500 14px / 1.4 var(--q-sans);
+  overflow-wrap: anywhere;
+  transition: color .4s !important;
+}
+.community-top a span {
+  font-family: var(--q-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--q-dim);
+}
+.community-aside .community-note, .top-likes {
+  font: 400 11px / 1.5 var(--q-mono);
+  letter-spacing: .08em;
+  color: var(--q-accent);
+  white-space: nowrap;
+}
+.community-aside .community-note {
+  color: var(--q-faint);
+  padding-top: 14px;
+}
+
+/* ── 详情页 ── */
+.community-detail {
+  max-width: 58rem;
+  margin-inline: auto;
+}
+.community-detail .community-back {
+  display: inline-block;
+  margin-top: clamp(32px, 6vh, 64px);
+}
+.community-detail .q-head {
+  padding-top: clamp(24px, 5vh, 52px);
+  margin-bottom: clamp(36px, 6vh, 64px);
+}
+.community-detail .post-item {
+  border-top: 0;
+  border-bottom: 0;
+  padding: 0;
+}
+.community-detail .post-item::after {
+  display: none;
+}
+.community-detail .post-text {
+  font-size: 17px;
+  line-height: 2;
+  color: var(--q-fg);
+}
+.community-error {
+  color: var(--q-accent);
+  padding-block: 16px;
+  font-family: var(--q-zh);
+}
+
+@media (max-width: 52rem), (pointer: coarse) {
+  .post-detail-link, .community-back {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .community-top a {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+@media (max-width: 52rem) {
+  .community-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+  .community-aside {
+    position: static;
+  }
+  .like-btn {
+    min-height: 44px !important;
+    padding: 0 14px !important;
+  }
+  .post-item {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .post-item .avatar {
+    width: 38px;
+    height: 38px;
+  }
+}

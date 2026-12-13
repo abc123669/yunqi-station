@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme-default="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>页面未找到 — 云栖小站</title>
+<meta name="description" content="你访问的页面未找到。">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<style>
+.err-stage{max-width:980px;margin:0 auto;padding:clamp(40px,7vh,88px) var(--page-gutter) clamp(64px,10vh,120px)}
+.err-panel.q-panel{padding:clamp(28px,4vw,52px);border:1px solid var(--q-line);background:var(--q-panel);border-radius:0}
+.err-panel .yq-reading-page.yq-error-page{padding:0;margin:0;max-width:none;text-align:left}
+.err-panel .q-title{font-size:clamp(2.5rem,5.4vw,4.6rem);white-space:nowrap}
+.err-code{font-family:var(--q-mono);font-size:clamp(3.2rem,8vw,5.8rem);font-weight:400;line-height:.95;letter-spacing:-.04em;color:var(--q-accent);margin:8px 0 18px;font-variant-numeric:tabular-nums}
+.err-panel .yq-page-desc{max-width:46ch;margin:16px 0 30px;color:var(--q-dim);font-family:var(--q-zh);font-size:clamp(.95rem,1.1vw,1.06rem);line-height:1.95}
+.err-actions{display:flex;flex-wrap:wrap;gap:12px}
+.err-actions .button{border-radius:0;min-height:44px}
+@media(max-width:52rem){
+  .err-stage{padding:28px var(--page-gutter) 56px}
+  .err-panel .q-title{font-size:clamp(1.85rem,8vw,2.6rem);white-space:nowrap}
+  .err-actions{flex-direction:column}
+  .err-actions .button{width:100%;justify-content:center}
+}
+</style>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
+</head>
+<body class="site-page" data-page="not-found">
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+<main class="site-main" id="main-content" tabindex="-1">
+  <div class="err-stage">
+    <div class="err-panel q-panel q-ticks">
+      <section class="yq-reading-page yq-error-page">
+        <div class="q-sec" data-q-no-sec><span class="n">ERR</span><span class="zh">迷途 — 404</span><span class="rule"></span><span class="end">( Route Not Found )</span></div>
+        <div class="err-code yq-page-label" aria-hidden="true">404</div>
+        <h1 class="yq-page-title q-title">页面<em>未找到</em></h1>
+        <span class="q-sub">The requested route is outside current terrain</span>
+        <p class="yq-page-desc">这个页面可能已移动。你可以返回首页，或继续浏览玩家圈子。</p>
+        <div class="err-actions">
+          <a class="button button-primary button-lg" href="/">返回首页</a>
+          <a class="button button-outline button-lg" href="/community">玩家圈子</a>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="/js/app.js?v=20261201s"></script>
+</main>
+<footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

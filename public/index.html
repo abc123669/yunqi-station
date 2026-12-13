@@ -1,239 +1,502 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme-default="auto">
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>云栖小站 — Minecraft 服务器</title>
-<meta name="description" content="云栖小站—Paper 1.21.11 MMORPG生存服务器">
-<link rel="stylesheet" href="/css/style.css?v=1784253886">
-
-<link rel="icon" type="image/png" href="/cloud-icon.png">
+<script src="/js/theme.js?v=20261201s"></script>
 <script>
-  (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('hydro-theme'); } catch(e) {}
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = saved !== null ? saved === 'dark' : prefersDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  })();
+/* 云开见栖 · 开场决策：必须在首次绘制前同步完成，否则主页会先于遮罩渲染 */
+(function () {
+  var root = document.documentElement;
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  var onHome = path === '/' || path === '/index' || path === '/index.html';
+  var skip = !onHome || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { if (sessionStorage.getItem('yunqi-opening-seen')) skip = true; } catch (e) {}
+  try { if (!skip && localStorage.getItem('yunqi-glass') === 'light') skip = true; } catch (e) {}
+  if (root.classList.contains('qg-from-nav')) skip = true;
+  root.dataset.opening = skip ? 'skip' : 'play';
+  if (!skip) { try { sessionStorage.setItem('yunqi-opening-seen', '1'); } catch (e) {} }
+})();
 </script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>云栖小站 — Minecraft 服务器</title>
+<meta name="description" content="云栖小站—Paper 1.21 东方意境 MMORPG 生存服务器：自由生存 · 公平 PVP · 结伴建筑">
+<meta name="theme-color" content="#0b1016">
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/home.css?v=20261201s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/cloud-icon.png">
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
+<script defer src="/js/home.js?v=20261201s"></script>
 </head>
-<body>
+<body class="site-page" data-page="index">
 
-<!-- ═══ 导航 ═══ -->
-<nav>
-  <div class="inner">
-    <a href="/" class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13V7"/><path d="m9 10 3-3 3 3"/></svg>
-      云栖小站
-    </a>
-    <div class="right">
-      <div class="links">
-        <a href="/">首页</a>
-        <a href="/community">圈子</a>
-        <a href="/chat">聊天</a>
-        <a href="/map">地图</a>
-        <a href="/commands">命令</a>
-        <a href="/gallery">展示</a>
-        <a href="/rules.html">规则</a>
-        <a href="/leaderboard">排行榜</a>
-        <a href="/collection.html"><strong>收录</strong></a>
-        <a href="/profile">个人</a>
+<!-- ═══ 开场：云开见栖（每个会话仅一次，可跳过） ═══ -->
+<aside class="home-opening" aria-label="云开见栖">
+  <div class="ld-row q-mono"><span>云栖小站 — Yunqi MC</span><span>Minecraft Java · Paper 1.21</span></div>
+  <div class="ld-center" aria-hidden="true">
+    <div class="ld-zh">云开见栖</div>
+    <div class="ld-count"><span data-ld-num>000</span><sup>%</sup></div>
+  </div>
+  <div class="ld-bar" aria-hidden="true"><i data-ld-bar></i></div>
+  <div class="ld-row q-mono"><span>从云海里显影 · 一座云上的家</span><span>mc.example.com</span></div>
+  <button class="button button-outline button-sm ld-skip" type="button">跳过开场</button>
+</aside>
+
+<header class="site-header" data-site-header>
+  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+</header>
+
+<main class="site-main home" id="main-content" tabindex="-1">
+
+  <!-- ═══ 00 序 ═══ -->
+  <section class="hm-hero" data-hero-bg data-q-sec="序" data-q-no="00" data-q-tint="1.0,0.30,0.16" data-q-focus="1" aria-labelledby="home-title">
+    <div class="hero-artwork" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 52rem)" srcset="/images/hero-ink-portrait.webp">
+        <img src="/images/hero-ink-wide.webp" width="1740" height="590" fetchpriority="high" alt="">
+      </picture>
+    </div>
+
+    <div class="hm-meta q-mono" aria-hidden="true">
+      <span>( Minecraft Java 版 )</span>
+      <span>( Paper 1.21 )</span>
+      <span>( 东方意境 MMORPG 生存 )</span>
+    </div>
+
+    <h1 class="hm-name q-title" id="home-title" data-q-hold aria-label="云栖小站">
+      <span class="line l1">云栖</span>
+      <span class="line l2"><span class="it">Yunqi</span>小站</span>
+    </h1>
+
+    <div class="hm-vert" aria-hidden="true">
+      <span class="hm-vert-main">一座云上的家</span>
+      <svg class="hm-seal" viewBox="0 0 100 100">
+        <defs>
+          <filter id="sealRough" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <mask id="sealWear">
+            <rect width="100" height="100" fill="#fff"/>
+            <g fill="#000">
+              <circle cx="14" cy="22" r="1.6"/><circle cx="82" cy="12" r="2.2"/><circle cx="90" cy="64" r="1.3"/>
+              <circle cx="9" cy="78" r="2.4"/><circle cx="62" cy="91" r="1.4"/><circle cx="30" cy="9" r="1"/>
+              <circle cx="73" cy="52" r="0.9"/><circle cx="24" cy="58" r="1.1"/>
+            </g>
+          </mask>
+        </defs>
+        <g filter="url(#sealRough)" mask="url(#sealWear)">
+          <rect x="5" y="5" width="90" height="90" rx="6" fill="#d9381f"/>
+          <rect x="11" y="11" width="78" height="78" rx="3" fill="none" stroke="#f3e7d4" stroke-width="1.6" opacity=".9"/>
+          <text x="50" y="47" text-anchor="middle" font-size="37" fill="#f3e7d4" font-family="Yunqi Serif, Noto Serif SC, Songti SC, serif">云</text>
+          <text x="50" y="84" text-anchor="middle" font-size="37" fill="#f3e7d4" font-family="Yunqi Serif, Noto Serif SC, Songti SC, serif">栖</text>
+        </g>
+      </svg>
+      <span class="hm-vert-note">东方山野 · 一处落脚地</span>
+    </div>
+
+    <div class="hm-bottom">
+      <div class="hm-lede">
+        <p>东方山野间的一处落脚地。自由生存 · 公平 PVP · 结伴建筑，与同好一起把想象砌进群山。<em>A home above the clouds.</em></p>
+        <div class="hero-actions">
+          <a class="button button-primary button-lg" href="#join" data-no-transition>加入服务器</a>
+          <a class="button button-outline button-lg" href="/community">逛逛圈子</a>
+        </div>
       </div>
-      <button class="hamburger" id="hamburger" aria-label="菜单">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
-      <button class="theme-btn" id="themeToggle">🌙</button>
+      <div class="hm-now q-mono" id="heroStatus" role="status">
+        <span class="hs-dot" id="statusDot" aria-hidden="true"></span>NOW — <span class="zh" id="statusLabel">正在连接服务器…</span><br>
+        <span class="dim">在线 <strong id="playerCount">—</strong> 人 · <span id="versionStat">—</span></span>
+      </div>
+      <div class="hm-cue q-mono" aria-hidden="true"><span>向下</span><i></i></div>
     </div>
-  </div>
-</nav>
+  </section>
 
-<!-- ═══ HERO ═══ -->
-<div class="hero">
-  <h1 class="hero-title">云栖小站</h1>
-  <p class="hero-desc">Paper 1.21 公益生存服 — 自由生存 · 公平 PVP · 结伴建筑</p>
-
-  <!-- 状态条 -->
-  <div class="hero-status" id="heroStatus">
-    <span id="statusLabel"><span class="spinner" style="width:14px;height:14px"></span></span>
-    <span class="sep"></span>
-    <span class="stat">玩家 <strong id="playerCount">-</strong></span>
-    <span class="sep"></span>
-    <span class="stat" id="versionStat">1.21.11</span>
-  </div>
-
-  <!-- 连接框 -->
-  <div class="connect-box">
-    <select id="serverSelect">
-      <option value="your-server.example.com:25565">your-server.example.com:25565</option>
-    </select>
-    <button id="copyBtn">复制地址</button>
-  </div>
-
-  <!-- 快捷入口 -->
-  <div class="quick-links">
-    <a href="/community">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      圈子
-    </a>
-    <a href="/rules.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      规则
-    </a>
-    <a href="/commands">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-      命令
-    </a>
-    <a href="/gallery">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-      展示
-    </a>
-    <a href="/leaderboard">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 7 7 9 8.5"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 17 7 15 8.5"/><path d="M4 22h16"/><path d="M10 22V8"/><path d="M14 22V8"/><path d="M12 22V2"/></svg>
-      排行
-    </a>
-  </div>
-</div>
-
-<!-- ═══ 内容区（简洁） ═══ -->
-<div class="app">
-
-  <!-- 在线玩家 -->
-  <div class="card reveal">
-    <div class="section-title">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-      在线玩家
+  <!-- ═══ 01 连接 ═══ -->
+  <section class="hm-join" id="join" data-q-sec="连接" data-q-no="01" data-q-tint="1.0,0.55,0.25" data-q-focus="0.62" aria-labelledby="joinTitle">
+    <div class="q-sec"><span class="n">01</span><span class="zh">连接服务器 — Join</span><span class="rule"></span><span class="end">( Java 版 · 无需端口 )</span></div>
+    <h2 class="visually-hidden" id="joinTitle">连接服务器</h2>
+    <div class="hm-join-mark" aria-hidden="true"><span class="zh">加入云栖</span><span class="en">— join us above the clouds —</span><i class="mist"></i></div>
+    <div class="hm-join-grid">
+      <div>
+        <p class="hm-join-lede rv">Java 版直接连接，无需输入端口。打开 Minecraft，进入多人游戏，添加下面这个地址——群山已经在等你。</p>
+        <button class="hm-addr magnetic rv" id="joinAddr" type="button" data-cursor="复制" aria-label="复制服务器地址">mc.example.com</button>
+      </div>
+      <div class="hm-join-side rv" style="--d:.12s">
+        <div class="hero-join">
+          <label class="q-mono" for="serverSelect">选择地址</label>
+          <div class="hero-join-row">
+            <select id="serverSelect" class="select" aria-label="选择服务器地址">
+              <option value="mc.example.com">mc.example.com</option>
+            </select>
+            <button class="button button-primary hj-copy" id="copyBtn" type="button">复制地址</button>
+          </div>
+        </div>
+        <div class="q-meta-list">
+          <div>版本<b>Java 版 · Paper 1.21</b></div>
+          <div>端口<b>默认 25565，无需填写</b></div>
+          <div>新手<b><a class="q-link hj-guide" href="/rules">查看新手指南 →</a></b></div>
+        </div>
+      </div>
     </div>
-    <div id="playerListDisplay">
-      <div style="padding:16px 0;text-align:center;color:var(--text-tertiary);font-size:14px">暂无</div>
+  </section>
+
+  <!-- ═══ 02 状态 ═══ -->
+  <section class="hm-status" data-q-sec="状态" data-q-no="02" data-q-tint="0.18,0.62,0.72" data-q-focus="0.5" aria-labelledby="statusTitle">
+    <div class="q-sec"><span class="n">02</span><span class="zh">服务器状态 — Status</span><span class="rule"></span><a class="end q-link" href="/monitor">( 实时监控 ↗ )</a></div>
+    <div class="hm-status-grid">
+      <div class="hm-status-head rv">
+        <h2 class="hm-h2" id="statusTitle">此刻的<em>山野</em></h2>
+        <div class="status-top">
+          <span class="status-pill is-pending" id="statusPill"><span class="status-dot"></span><span id="statusText">连接中</span></span>
+          <span class="status-version q-mono" id="statusVersion">—</span>
+        </div>
+        <p class="status-motd q-gloss" id="statusMotd">正在连接服务器…</p>
+        <div class="hm-players">
+          <span class="q-mono">在线玩家 · Online</span>
+          <div class="player-wrap" id="playerListDisplay"><div class="empty-mini">—</div></div>
+        </div>
+      </div>
+      <div class="q-stats rv" style="--d:.15s">
+        <div class="q-stat"><b id="stPlayers">—</b><span class="q-mono">Online now<br><span class="zh">当前在线</span></span></div>
+        <div class="q-stat"><b id="stMax">—</b><span class="q-mono">Capacity<br><span class="zh">容纳上限</span></span></div>
+        <div class="q-stat"><b>24<sup>/7</sup></b><span class="q-mono">Always open<br><span class="zh">全天开放</span></span></div>
+        <div class="q-stat"><b>1.21</b><span class="q-mono">Paper · Java<br><span class="zh">游戏版本</span></span></div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- 公告 -->
-  <div class="card reveal">
-    <div class="section-title">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      公告
+  <!-- ═══ 03 公告 ═══ -->
+  <section class="hm-ann" data-q-sec="公告" data-q-no="03" data-q-tint="1.0,0.30,0.16" data-q-focus="0.5" aria-labelledby="annTitle">
+    <div class="q-sec"><span class="n">03</span><span class="zh">最新公告 — Notice</span><span class="rule"></span><span class="end">( 点击展开 )</span></div>
+    <h2 class="hm-big rv" id="annTitle">最新<em>公告</em><small>Notice board</small></h2>
+    <ul class="ann-list q-rows" id="announceDisplay">
+      <li class="empty-mini">暂无公告</li>
+    </ul>
+  </section>
+
+  <!-- ═══ 云开见栖 · 间奏 ═══ -->
+  <section class="hm-interlude" data-q-sec="云开见栖" data-q-tint="0.95,0.22,0.12" data-q-focus="0.78" aria-label="玩法简介">
+    <div class="hm-poem" id="hmPoem" aria-hidden="true"><span>云</span><span>开</span><br><span>见</span><span class="hl">栖</span></div>
+    <div class="hm-poem-side rv">
+      <span class="q-mono"><span class="q-accent">云开见栖</span> &nbsp;玩法简介 — How we play</span>
+      <h3>“A home above the clouds.”</h3>
+      <p class="guide-text">生存 · PVP · 技能 · 结伴建筑，无强制任务，自由探索。拨开云海，你会看到一个方块砌成的东方山野：可以独自开荒，也可以和同好一起造城。</p>
     </div>
-    <div id="announceDisplay"><div class="loading"><span class="spinner"></span>加载中</div></div>
-  </div>
+  </section>
 
-  <!-- 快捷入口卡片三列 -->
-  <div class="card reveal">
-    <div class="entry-grid">
-      <a href="/shop" class="entry-card" style="text-decoration:none;display:block">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        <div class="name">赞助支持</div>
-        <div class="desc">VIP ¥10/月 · SVIP ¥30/月 · Super VIP ¥98/月</div>
-      </a>
-      <a href="/community" class="entry-card" style="text-decoration:none;display:block">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-        <div class="name">圈子热榜</div>
-        <div class="desc">玩家们的最新留言</div>
-      </a>
-      <a href="/map" class="entry-card" style="text-decoration:none;display:block">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-        <div class="name">在线地图</div>
-        <div class="desc">实时查看服务器世界</div>
-      </a>
+  <!-- ═══ 风景 ═══ -->
+  <figure class="hm-view" aria-label="服务器风景">
+    <div class="hm-view-frame"><img src="/images/hero-mc-wide.webp" width="860" height="573" loading="lazy" decoding="async" alt="云层下的 Minecraft 山河"></div>
+    <figcaption class="q-mono"><span>云栖小站 · 服务器风景</span><span>( 云层下的山河 )</span></figcaption>
+  </figure>
+
+  <!-- ═══ 04 动态 ═══ -->
+  <section class="hm-feed" data-q-sec="动态" data-q-no="04" data-q-tint="1.0,0.45,0.22" data-q-focus="0.5" aria-label="社区动态、玩家作品与排行榜">
+    <div class="q-sec"><span class="n">04</span><span class="zh">山野来信 — Dispatches</span><span class="rule"></span><span class="end">( 社区 · 作品 · 排行 )</span></div>
+    <div class="hm-feed-grid">
+      <div class="hm-col rv">
+        <header class="hm-col-head"><h2 class="hm-h3">社区动态</h2><a class="q-link q-mono" href="/community">进入圈子 ↗</a></header>
+        <ul class="feed" id="communityFeed">
+          <li class="empty-mini">暂无动态</li>
+        </ul>
+      </div>
+      <div class="hm-col rv" style="--d:.1s">
+        <header class="hm-col-head"><h2 class="hm-h3">玩家作品</h2><a class="q-link q-mono" href="/gallery">进入图库 ↗</a></header>
+        <div class="works-grid" id="worksDisplay">
+          <div class="empty-mini">暂无精选作品</div>
+        </div>
+        <header class="hm-col-head hm-col-head--gap"><h2 class="hm-h3">排行榜</h2><a class="q-link q-mono" href="/leaderboard">榜单 ↗</a></header>
+        <ol class="rank-list" id="rankList">
+          <li class="empty-mini">暂无排行数据</li>
+        </ol>
+      </div>
     </div>
-  </div>
+  </section>
 
-  
-</div>
+  <!-- ═══ 跑马灯 ═══ -->
+  <section class="hm-marquee" aria-label="服务器特色">
+    <div class="q-marquee" data-dir="1"><div class="q-mq-track">
+      <span class="q-mq-item">自由生存<small>Survival</small><span class="star">✦</span></span>
+      <span class="q-mq-item">公平 PVP<small>Fair play</small><span class="star">✦</span></span>
+      <span class="q-mq-item">结伴建筑<small>Build together</small><span class="star">✦</span></span>
+      <span class="q-mq-item">技能成长<small>Skills</small><span class="star">✦</span></span>
+    </div></div>
+    <div class="q-marquee alt" data-dir="-1"><div class="q-mq-track">
+      <span class="q-mq-item">东方意境<span class="star">✦</span></span>
+      <span class="q-mq-item">Paper 1.21<span class="star">✦</span></span>
+      <span class="q-mq-item">无强制任务<span class="star">✦</span></span>
+      <span class="q-mq-item">自由探索<span class="star">✦</span></span>
+    </div></div>
+  </section>
 
-<script src="/js/app.js"></script>
+  <!-- ═══ 05 指南 ═══ -->
+  <section class="hm-guide" data-q-sec="指南" data-q-no="05" data-q-tint="1.0,0.30,0.16" data-q-focus="0.6" aria-labelledby="guideTitle">
+    <div class="q-sec"><span class="n">05</span><span class="zh">游戏指南 — Guide</span><span class="rule"></span><span class="end">( 新手从这里开始 )</span></div>
+    <p class="hm-manifesto" id="hmManifesto">一座<em>云上的家。</em>东方山野间的一处落脚地——自由生存，公平 PVP，<em>结伴建筑，</em>与同好一起把想象<em>砌进群山。</em></p>
+    <h2 class="visually-hidden" id="guideTitle">游戏指南</h2>
+    <ul class="q-rows hm-guide-rows">
+      <li class="q-row rv"><a class="q-row-head" href="/rules"><span class="q-row-no">( 01 )</span><span class="q-row-title">服务器规则</span><span class="q-row-meta">行为准则、禁令与处罚标准，进服前请读一遍。</span><span class="q-row-tag">Rules</span><span class="hm-arrow" aria-hidden="true">↗</span></a></li>
+      <li class="q-row rv"><a class="q-row-head" href="/commands"><span class="q-row-no">( 02 )</span><span class="q-row-title">命令手册</span><span class="q-row-meta">玩家、VIP 与管理命令速查，一键复制。</span><span class="q-row-tag">Commands</span><span class="hm-arrow" aria-hidden="true">↗</span></a></li>
+      <li class="q-row rv"><a class="q-row-head" href="/download"><span class="q-row-no">( 03 )</span><span class="q-row-title">客户端与源码</span><span class="q-row-meta">下载云栖小站官网源码与相关资源。</span><span class="q-row-tag">Download</span><span class="hm-arrow" aria-hidden="true">↗</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer" data-site-footer></footer>
+
+<script src="/js/app.js?v=20261201s"></script>
 <script>
-const API_BASE='',ST=3e4;
-
+(function(){
+'use strict';
+var ST=3e4, DEFAULT_ADDR='mc.example.com';
 function $(id){return document.getElementById(id)}
 
-async function loadStatus(){
-  try{
-    const r=await fetch(API_BASE+'/api/status'),d=await r.json();
-    renderStatus(d);
-  }catch{
-    $('statusLabel').innerHTML='<span style="color:var(--danger)">离线</span>';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ── 公开地址：优先 /api/config（window.YQ_CONFIG），兜底常量 ─────────── */
+function pubCfg(){
+  var c=window.YQ_CONFIG||{};
+  var addr=String(c.publicAddress||'').trim().replace(/:\d+$/,'');
+  var copy=String(c.copyText||'').trim().replace(/:\d+$/,'');
+  if(!addr)addr=DEFAULT_ADDR;
+  if(!copy)copy=addr;
+  return {addr:addr,copy:copy};
+}
+
+var KNOWN_ADDRS=['mc.example.com','mc2.example.com'];
+
+function renderAddress(){
+  var cfg=pubCfg(), sel=$('serverSelect');
+  if(!sel)return;
+  var list=[cfg.addr];
+  KNOWN_ADDRS.forEach(function(a){ if(list.indexOf(a)<0)list.push(a); });
+  sel.innerHTML=list.map(function(a){return '<option value="'+esc(a)+'">'+esc(a)+'</option>'}).join('');
+  sel.value=cfg.addr;
+  $('joinAddr').textContent=sel.value;
+  if ($('footAddr')) $('footAddr').textContent=sel.value;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderAddress);
+else renderAddress();
+
+$('serverSelect').addEventListener('change',function(){
+  $('joinAddr').textContent=this.value;
+  if ($('footAddr')) $('footAddr').textContent=this.value;
+});
+
+/* ── 复制：复制当前显示地址（默认与展示一致） ───────────────────────── */
+$('copyBtn').addEventListener('click',function(){
+  var txt=$('serverSelect').value;
+  function done(ok){
+    var btn=$('copyBtn'),old='复制地址';
+    btn.textContent=ok?'已复制':'复制失败';
+    setTimeout(function(){btn.textContent=old},1600);
+    if(window.toast)window.toast(ok?('已复制 '+txt):'复制失败，请手动复制');
   }
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(function(){done(true)},function(){fallback()});
+  }else fallback();
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=txt;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);
+      var ok=document.execCommand&&document.execCommand('copy');
+      document.body.removeChild(ta);done(!!ok);
+    }catch(e){done(false)}
+  }
+});
+/* 巨型地址本身也可点击复制 */
+$('joinAddr').addEventListener('click',function(){ $('copyBtn').click(); });
+
+/* ── 状态 ─────────────────────────────────────────────────────────── */
+function cleanName(raw){
+  var s=String(raw==null?'':raw).replace(/[§&]\s*[0-9a-fk-orA-FK-OR]/g,'')
+    .replace(/\\u00a7/gi,'').replace(/[<>]/g,'').trim();
+  return s;
+}
+function isValidPlayer(s){
+  if(!s||s.length>32)return false;
+  if(/players?\s*online/i.test(s))return false;
+  if(/^\d+\s*\/\s*\d+$/.test(s))return false;
+  if(/^[\s\d\/.\-:]+$/.test(s))return false;
+  return /^[A-Za-z0-9_\u00C0-\u024F\u4e00-\u9fff\u3400-\u4dbf.\-]{2,32}$/.test(s);
+}
+function playerChips(list){
+  var clean=[];
+  (Array.isArray(list)?list:[]).forEach(function(p){
+    var n=cleanName(p&&p.name);
+    if(isValidPlayer(n))clean.push(n);
+  });
+  clean=clean.filter(function(n,i){return clean.indexOf(n)===i});
+  if(!clean.length)return '<div class="empty-mini">暂无玩家在线</div>';
+  return clean.slice(0,12).map(function(n){
+    return '<span class="pc-chip"><img src="https://api.mineatar.io/face/'+encodeURIComponent(n)+'" alt="" loading="lazy" onerror="this.remove()"><span>'+esc(n)+'</span></span>';
+  }).join('');
+}
+function setNum(id,v){
+  var el=$(id);
+  if(typeof v==='number'&&isFinite(v)&&window.qgCount){window.qgCount(el,v,0,1600);return;}
+  el.textContent=v;
+}
+
+/* ── 状态：单一状态机（pending / online / offline，任何时刻只渲染一种语义） ── */
+function applyStatus(state, d){
+  var pill=$('statusPill'), ptext=$('statusText');
+  var hdot=$('statusDot'), hlabel=$('statusLabel'), pc=$('playerCount'), vs=$('versionStat');
+  if(pill)pill.classList.remove('is-online','is-offline','is-pending');
+  if(hdot)hdot.classList.remove('is-online','is-offline','is-pending');
+
+  if(state==='pending'){
+    if(pill)pill.classList.add('is-pending');
+    if(ptext)ptext.textContent='连接中';
+    if(hdot)hdot.classList.add('is-pending');
+    if(hlabel)hlabel.textContent='正在连接服务器…';
+    if(pc&&pc.textContent==='')pc.textContent='—';
+    return;
+  }
+
+  if(state==='online'){
+    if(pill)pill.classList.add('is-online');
+    if(ptext)ptext.textContent='在线';
+    if(hdot)hdot.classList.add('is-online');
+    if(hlabel)hlabel.textContent='服务器运行中';
+    if(pc)pc.textContent=d.players; if(vs)vs.textContent=d.version||'—';
+    setNum('stPlayers',Number(d.players)||0);
+    setNum('stMax',d.maxPlayers==null?'—':Number(d.maxPlayers));
+    $('statusVersion').textContent=d.version||'—';
+    var motd=String(d.motd||'').split('\n')[0].trim();
+    $('statusMotd').textContent=motd||'欢迎回到云栖小站';
+    $('playerListDisplay').innerHTML=playerChips(d.playerList);
+    return;
+  }
+
+  /* offline / error：人数与版本一律 — */
+  if(pill)pill.classList.add('is-offline');
+  if(ptext)ptext.textContent='离线';
+  if(hdot)hdot.classList.add('is-offline');
+  if(hlabel)hlabel.textContent='服务器暂时无法连接，请稍后再试';
+  if(pc)pc.textContent='—'; if(vs)vs.textContent='—';
+  $('stPlayers').textContent='—'; $('stMax').textContent='—'; $('statusVersion').textContent='—';
+  $('statusMotd').textContent='状态服务暂不可用，请稍后再试。';
+  $('playerListDisplay').innerHTML='<div class="empty-mini">—</div>';
 }
 
 function renderStatus(d){
-  const online=d.online;
-  $('statusLabel').innerHTML=online
-    ? '<span class="status-online">● 在线</span>'
-    : '<span class="status-offline">● 离线</span>';
-  $('playerCount').textContent=online?d.players:'-';
-  $('versionStat').textContent=d.version||'1.21.11';
-
-  // 玩家列表
-  const el=$('playerListDisplay');
-  if(online&&d.players>0&&d.playerList&&d.playerList.length){
-    el.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px">'+
-      d.playerList.map(p=>
-        '<div style="display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 2px;border-radius:2em;background:var(--bg-elevated);border:1px solid var(--border);font-size:13px">'+
-          '<img src="https://api.mineatar.io/face/'+p.name+'" alt="" style="width:20px;height:20px;border-radius:50%" onerror="this.style.display=\'none\'">'+
-          '<span>'+esc(p.name)+'</span>'+
-        '</div>'
-      ).join('')+'</div>';
-  }else{
-    el.innerHTML='<div style="padding:16px 0;text-align:center;color:var(--text-tertiary);font-size:14px">暂无玩家在线</div>';
-  }
-
-  // IP兜底
-  const addr=d.bestAddr||'your-server.example.com';
-  const sel=$('serverSelect');
-  if(sel){
-    const match=[...sel.options].find(o=>o.value.startsWith(addr.split(':')[0]));
-    if(match)sel.value=match.value;
-  }
-  if(!online){
-    const sel=$('serverSelect');
-    if(sel){
-      const fb='your-server.example.com';;
-      if(![...sel.options].some(o=>o.value===fb)){
-        const opt=document.createElement('option');
-        opt.value=fb;opt.textContent=fb+' ⚡';
-        sel.appendChild(opt);
-      }
-      sel.value=fb;
-    }
-  }
+  if(!d){ applyStatus('offline'); return; }
+  applyStatus(d.online?'online':'offline', d);
 }
 
-// 复制
-$('copyBtn').addEventListener('click',async()=>{
-  try{
-    const sel=$('serverSelect');
-    const txt=sel?sel.value:'your-server.example.com:25565';
-    await navigator.clipboard.writeText(txt);
-    const btn=$('copyBtn');btn.textContent='已复制';btn.classList.add('done');
-    setTimeout(()=>{btn.textContent='复制地址';btn.classList.remove('done')},1800);
-  }catch{toast('复制失败')}
+var firstLoad=true;
+function loadStatus(){
+  if(firstLoad)applyStatus('pending');
+  firstLoad=false;
+  fetch('/api/status',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(renderStatus).catch(function(){applyStatus('offline')});
+}
+
+/* ── 公告：可展开的行列表 ─────────────────────────────────────────── */
+var PIN='<svg class="ann-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11l-2.5 3.5L17 12H6"/></svg>';
+function loadAnn(){
+  fetch('/api/announcements',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(list){
+      var el=$('announceDisplay');
+      if(!Array.isArray(list)||!list.length){el.innerHTML='<li class="empty-mini">暂无公告</li>';return}
+      el.innerHTML=list.slice(0,5).map(function(a,i){
+        var no=String(i+1).padStart(2,'0'), id='annDetail'+i, has=!!a.content;
+        return '<li class="q-row ann-item'+(a.pinned?' pinned':'')+'">'+
+          '<button class="q-row-head" type="button"'+(has?' aria-expanded="false" aria-controls="'+id+'"':' disabled')+' data-cursor="'+(has?'展开':'')+'">'+
+            '<span class="q-row-no">( '+no+' )</span>'+
+            '<span class="q-row-title ann-title">'+(a.pinned?PIN:'')+esc(a.title)+'</span>'+
+            '<span class="q-row-meta">'+(a.pinned?'置顶公告':'服务器公告')+'</span>'+
+            '<span class="q-row-tag ann-meta">'+esc(a.date||'')+'</span>'+
+            (has?'<span class="q-plus" aria-hidden="true"></span>':'<span></span>')+
+          '</button>'+
+          (has?'<div class="q-row-detail" id="'+id+'"><div><div class="inner"><p class="ann-body">'+esc(a.content)+'</p></div></div></div>':'')+
+        '</li>';
+      }).join('');
+      if(window.qgReveal)window.qgReveal(el.children);
+    }).catch(function(){$('announceDisplay').innerHTML='<li class="empty-mini">暂无公告</li>'});
+}
+$('announceDisplay').addEventListener('click',function(e){
+  var head=e.target.closest('.q-row-head'); if(!head||head.disabled)return;
+  var row=head.parentElement, open=!row.classList.contains('open');
+  Array.prototype.forEach.call(this.querySelectorAll('.q-row.open'),function(r){r.classList.remove('open');r.firstChild.setAttribute('aria-expanded','false');r.firstChild.dataset.cursor='展开';});
+  if(open){row.classList.add('open');head.setAttribute('aria-expanded','true');head.dataset.cursor='收起';}
 });
 
-// 公告
-async function loadAnn(){
-  try{
-    const r=await fetch(API_BASE+'/api/announcements'),list=await r.json();
-    const el=$('announceDisplay');
-    if(!list||!list.length){el.innerHTML='<div style="padding:12px;color:var(--text-secondary)">暂无公告</div>';return}
-    el.innerHTML=list.map(a=>
-      '<div class="ann-item'+(a.pinned?' pinned':'')+'">'+
-        '<div class="ann-title">'+(a.pinned?'📌 ':'')+esc(a.title)+'</div>'+
-        '<div class="ann-meta">'+(a.date||'')+'</div>'+
-        (a.content?'<div class="ann-body">'+esc(a.content)+'</div>':'')+
-      '</div>'
-    ).join('');
-  }catch{}
+/* ── 社区动态 ─────────────────────────────────────────────────────── */
+function rel(t){
+  var s=Math.max(0,(Date.now()-t)/1000);
+  if(s<60)return'刚刚';
+  if(s<3600)return Math.floor(s/60)+' 分钟前';
+  if(s<86400)return Math.floor(s/3600)+' 小时前';
+  var d=new Date(t);
+  return (d.getMonth()+1)+'月'+d.getDate()+'日';
+}
+function loadFeed(){
+  fetch('/api/community/posts?page=1&limit=20',{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){
+      var list=(d&&Array.isArray(d.list))?d.list:[];
+      var el=$('communityFeed');
+      if(!list.length){el.innerHTML='<li class="empty-mini">暂无动态</li>';return}
+      el.innerHTML=list.slice(0,4).map(function(p,i){
+        return '<li class="feed-item"><span class="feed-no">'+String(i+1).padStart(2,'0')+'</span><div class="feed-head"><span class="feed-name">'+esc(p.nickname)+'</span>'+
+          '<span class="feed-time">'+esc(rel(p.time))+'</span>'+
+          '<span class="feed-likes">♥ '+esc(p.likes||0)+'</span></div>'+
+          '<a class="feed-text" href="/community?post='+encodeURIComponent(p.id)+'">'+esc(p.content)+'</a></li>';
+      }).join('');
+    }).catch(function(){$('communityFeed').innerHTML='<li class="empty-mini">暂无动态</li>'});
 }
 
-function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+/* ── 玩家作品 ─────────────────────────────────────────────────────── */
+function loadWorks(){
+  var el=$('worksDisplay');
+  function all(){
+    return fetch('/api/showcase/all?page=1&limit=3',{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return (d&&d.images)||[]});
+  }
+  fetch('/api/showcase/featured',{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){var imgs=(d&&d.images)||[];if(!imgs.length)return all();return imgs;})
+    .catch(function(){return all()})
+    .then(function(imgs){
+      if(!imgs.length){el.innerHTML='<div class="empty-mini">暂无精选作品</div>';return}
+      el.innerHTML=imgs.slice(0,3).map(function(im){
+        return '<a class="work-thumb" href="/gallery" title="查看图库" data-cursor="图库"><img src="'+esc(im.src)+'" alt="玩家作品" loading="lazy" onerror="this.parentNode.remove()"></a>';
+      }).join('');
+    }).catch(function(){el.innerHTML='<div class="empty-mini">暂无精选作品</div>'});
+}
 
-loadStatus();loadAnn();
-setInterval(loadStatus,ST);
-</script>
-<div class="grain-overlay"></div>
-</script>
+/* ── 排行榜 ───────────────────────────────────────────────────────── */
+function loadRank(){
+  fetch('/api/leaderboard',{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){
+      var boards=[d.by_play_time,d.by_kills,d.by_damage].filter(function(b){return Array.isArray(b)&&b.length});
+      var el=$('rankList');
+      if(!boards.length){el.innerHTML='<li class="empty-mini">暂无排行数据</li>';return}
+      var top=boards[0].slice(0,3);
+      el.innerHTML=top.map(function(e,i){
+        var name=e.name||e.nickname||e.player||'—';
+        var val=e.play_time_str||e.value||e.score||e.kills||'';
+        return '<li class="rank-row"><span class="rank-no">'+String(i+1).padStart(2,'0')+'</span>'+
+          '<span class="rank-name">'+esc(name)+'</span>'+
+          (val?'<span class="rank-val">'+esc(val)+'</span>':'')+'</li>';
+      }).join('');
+    }).catch(function(){$('rankList').innerHTML='<li class="empty-mini">暂无排行数据</li>'});
+}
 
+/* ── 启动 ─────────────────────────────────────────────────────────── */
+loadStatus();loadAnn();loadFeed();loadWorks();loadRank();
+setInterval(function(){ if(!document.hidden)loadStatus(); },ST);
+if(window.yqLoadConfig)window.yqLoadConfig(function(){renderAddress();loadStatus()});
+})();
+</script>
 </body>
 </html>

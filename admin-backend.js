@@ -12,9 +12,10 @@ const { WebSocketServer } = require('ws');
 
 // ─── 配置 ───
 // 管理员密码从环境变量读取；未配置时默认拒绝启动（避免弱密码/默认密码风险）
-const ADMIN_PASSWORD = process.env.ADMIN_PW;
-if (!ADMIN_PASSWORD) {
-  console.error('[admin-backend] 未设置 ADMIN_PW 环境变量，管理后台已禁用。请参考 .env.example 配置后重启。');
+const ADMIN_PASSWORD = process.env.ADMIN_PW || '';
+const ADMIN_ENABLED = !!process.env.ADMIN_PW;
+if (!ADMIN_ENABLED) {
+  console.error('[admin-backend] 未设置 ADMIN_PW 环境变量，管理后台登录已强制拒绝。请参考 .env.example 配置后重启。');
 }
 const ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const RELAY_PORT = process.env.RELAY_PORT || 5003; // WebSocket relay runs on the main server port
@@ -27,7 +28,10 @@ module.exports = function(app, httpServer, sessionMiddleware) {
   // ─── 管理后台登录路由 ───
   app.post('/manage/login', (req, res) => {
     const { password } = req.body;
-    if (password === ADMIN_PASSWORD) {
+    const candidate = typeof password === 'string' ? password : '';
+    const passwordOk = ADMIN_ENABLED && candidate.length === ADMIN_PASSWORD.length &&
+      crypto.timingSafeEqual(Buffer.from(candidate), Buffer.from(ADMIN_PASSWORD));
+    if (passwordOk) {
       req.session.admin = true;
       req.session.save(function(err) {
         console.log('[AdminLogin] session saved, err:', err);
@@ -272,7 +276,10 @@ module.exports = function(app, httpServer, sessionMiddleware) {
   // 修改密码
   app.post('/api/admin/change_password', requireAdmin, (req, res) => {
     const { oldPassword, newPassword } = req.body;
-    if (oldPassword !== ADMIN_PASSWORD) return res.json({ ok: false, error: '旧密码错误' });
+    if (!ADMIN_ENABLED) return res.json({ ok: false, error: '后台未配置密码' });
+    const oldOk = typeof oldPassword === 'string' && oldPassword.length === ADMIN_PASSWORD.length &&
+      crypto.timingSafeEqual(Buffer.from(oldPassword), Buffer.from(ADMIN_PASSWORD));
+    if (!oldOk) return res.json({ ok: false, error: '旧密码错误' });
     if (!newPassword || newPassword.length < 6) return res.json({ ok: false, error: '新密码至少6位' });
     // 注意：修改后仅本次会话有效，重启失效。如需持久化需写入 .env
     process.env.ADMIN_PW = newPassword;
@@ -331,7 +338,7 @@ module.exports = function(app, httpServer, sessionMiddleware) {
     });
   });
 
-  console.log(`[AdminBackend] 管理后台已加载 → /manage （密码: ${ADMIN_PASSWORD}）`);
+  console.log(`[AdminBackend] 管理后台已加载 → /manage（${ADMIN_ENABLED ? '密码校验已启用' : '警告：未配置 ADMIN_PW，登录已拒绝'}）`);
   console.log(`[AdminBackend] 中继 WebSocket → ws://.../ws/relay`);
 };
 

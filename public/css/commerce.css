@@ -1,0 +1,222 @@
+/* ═══ 云栖小站 · 商业 / 赞助（栖光） ═══════════════════════════════════════════ */
+.page {
+  width: min(100%, 84rem);
+  margin: 0 auto;
+  padding: 0 var(--q-gutter) clamp(60px, 10vh, 120px);
+}
+.coopay-info {
+  padding: clamp(20px, 2.5vw, 32px);
+  margin-bottom: clamp(32px, 5vh, 52px);
+}
+.coopay-info .q-mono.q-accent {
+  display: block;
+  margin-bottom: 10px;
+}
+.coopay-info h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 clamp(1.25rem, 2vw, 1.65rem) / 1.3 var(--q-zh);
+  letter-spacing: .04em;
+  margin-bottom: 12px;
+  color: var(--q-fg);
+}
+.coopay-info h4 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--q-accent);
+  flex-shrink: 0;
+}
+.coopay-info p {
+  font-family: var(--q-zh);
+  font-size: 15px;
+  color: var(--q-dim);
+  line-height: 2;
+  letter-spacing: .04em;
+  margin-bottom: 4px;
+}
+.coopay-info p:last-child { margin-bottom: 0; }
+.coopay-info code {
+  padding: 2px 8px;
+  border: 1px solid var(--q-line);
+  font-size: 12.5px;
+  font-family: var(--q-mono);
+  color: var(--q-accent);
+  cursor: pointer;
+}
+
+.vip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 30px);
+  margin-bottom: clamp(40px, 7vh, 72px);
+  align-items: stretch;
+}
+.vip-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 2.6vw, 36px);
+  position: relative;
+}
+.vip-card.svip {
+  border-color: rgb(var(--q-accent-rgb) / .45) !important;
+}
+.vip-card.super {
+  border-color: var(--q-accent) !important;
+  background: linear-gradient(180deg, rgb(var(--q-accent-rgb) / .08), var(--q-panel) 55%) !important;
+}
+.vip-tier {
+  font: 400 10.5px / 1 var(--q-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--q-faint);
+  margin-bottom: 12px;
+}
+.vip-card.svip .vip-tier, .vip-card.super .vip-tier {
+  color: var(--q-accent);
+}
+.vip-card h3 {
+  font: italic 300 clamp(1.8rem, 2.8vw, 2.5rem) / 1.1 'Yunqi Latin', Georgia, serif;
+  letter-spacing: -.02em;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--q-fg);
+}
+.vip-card h3 svg {
+  color: var(--q-accent);
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.vip-card .price {
+  font-family: var(--q-zh);
+  font-size: 13px;
+  color: var(--q-faint);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--q-line);
+}
+.vip-card .price strong {
+  display: block;
+  font: 300 clamp(2.1rem, 3.6vw, 3.2rem) / 1 'Yunqi Latin', Georgia, serif;
+  letter-spacing: -.03em;
+  color: var(--q-fg);
+  margin-bottom: 8px;
+}
+.vip-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 28px;
+  padding: 0;
+  flex: 1;
+}
+.vip-card li {
+  font-family: var(--q-zh);
+  font-size: 14.5px;
+  color: var(--q-dim);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.75;
+  letter-spacing: .04em;
+}
+.vip-card li svg {
+  width: 15px;
+  height: 15px;
+  color: var(--q-faint);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.vip-card li.hot {
+  color: var(--q-fg);
+}
+.vip-card li.hot svg {
+  color: var(--q-accent);
+}
+.code-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--q-line);
+  background: rgb(var(--q-bg-rgb) / .5);
+  font-family: var(--q-mono);
+  font-size: 12px;
+  margin-top: auto;
+  min-width: 0;
+}
+.code-box code {
+  flex: 1;
+  min-width: 0;
+  color: var(--q-accent);
+  user-select: all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-box .button {
+  min-height: 34px;
+  padding: 0 14px;
+  flex: none;
+}
+
+.qr-band {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3.5vw, 44px);
+  padding: clamp(24px, 3vw, 36px);
+}
+.qr-band img {
+  width: 144px;
+  height: 144px;
+  border: 1px solid var(--q-line);
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.qr-band h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 clamp(1.35rem, 2.2vw, 1.85rem) / 1.25 var(--q-zh);
+  letter-spacing: .04em;
+  margin-bottom: 10px;
+  color: var(--q-fg);
+}
+.qr-band h4 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--q-accent);
+  flex-shrink: 0;
+}
+.qr-band p {
+  font-family: var(--q-zh);
+  font-size: 15px;
+  color: var(--q-dim);
+  line-height: 2;
+  letter-spacing: .05em;
+  max-width: 40em;
+}
+
+@media (max-width: 68rem) {
+  .vip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 52rem), (pointer: coarse) {
+  .code-box .button { min-height: 44px; padding: 0 16px; }
+  .coopay-info code[data-copy] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 52rem) {
+  .vip-grid { grid-template-columns: minmax(0, 1fr); }
+  .qr-band {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

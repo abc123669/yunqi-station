@@ -1,438 +1,969 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/js/theme.js?v=20261201s"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>云栖小站 · MC 管理</title>
+<meta name="theme-color" content="#0b1016">
+<link rel="icon" href="/cloud-icon.png">
+
+<link rel="stylesheet" href="/css/style.css?v=20261201s">
+<link rel="stylesheet" href="/css/site.css?v=20261201s">
+<link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a0e17;--card:#111827;--card2:#1f2937;--accent:#3b82f6;--accent2:#8b5cf6;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--text:#f1f5f9;--text2:#94a3b8;--radius:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans SC',sans-serif}
-body{background:var(--bg);color:var(--text);min-height:100vh}
-.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
-.login-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:40px;width:100%;max-width:360px;text-align:center}
-.login-card h1{font-size:24px;margin-bottom:8px}
-.login-card p{color:var(--text2);font-size:13px;margin-bottom:24px}
-.login-card input{width:100%;padding:12px 16px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:var(--card2);color:var(--text);font-size:15px;outline:none;transition:border-color .2s;margin-bottom:14px}
-.login-card input:focus{border-color:var(--accent)}
-.login-card button{width:100%;padding:12px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
-.login-card button:hover{opacity:.85}
-.err{color:var(--red);font-size:13px;margin-bottom:12px;display:none}
-/* ─── Layout ─── */
-.layout{display:flex;min-height:100vh}
-.sidebar{width:220px;background:var(--card);border-right:1px solid rgba(255,255,255,.06);padding:20px 0;flex-shrink:0;display:flex;flex-direction:column}
-.sidebar h2{font-size:14px;padding:0 20px;margin-bottom:20px;display:flex;align-items:center;gap:8px}
-.sidebar h2 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);font-size:13px;cursor:pointer;transition:all .15s;border-left:3px solid transparent}
-.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
-.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(59,130,246,.08)}
-.nav-item .icon{font-size:16px;width:20px;text-align:center}
-.sidebar-footer{margin-top:auto;padding:20px;border-top:1px solid rgba(255,255,255,.06)}
-.sidebar-footer .server-status{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.dot.online{background:var(--green);box-shadow:0 0 6px var(--green)}
-.dot.offline{background:var(--red)}
-.main{flex:1;padding:24px;max-width:1400px;overflow-y:auto}
-.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-.page-header h1{font-size:20px;font-weight:700}
-.page-header .sub{color:var(--text2);font-size:13px}
-/* ─── Cards ─── */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:24px}
-.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:20px}
-.card .label{font-size:12px;color:var(--text2);margin-bottom:6px}
-.card .value{font-size:24px;font-weight:700}
-.card .sub{font-size:12px;color:var(--text2);margin-top:4px}
-/* ─── Server Cards ─── */
-.server-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.server-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden}
-.server-card .head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
-.server-card .head h3{font-size:15px;display:flex;align-items:center;gap:8px}
-.server-card .body{padding:20px}
-.stat-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03)}
-.stat-row:last-child{border-bottom:none}
-.stat-row .label{color:var(--text2)}
-.stat-row .val{font-weight:500}
-/* ─── Players ─── */
-.player-list{max-height:250px;overflow-y:auto}
-.player-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03)}
-.player-item:last-child{border-bottom:none}
-.player-item .name{display:flex;align-items:center;gap:8px}
-.player-item .ping{color:var(--text2);font-size:12px}
-.ping-good{color:var(--green)}
-.ping-ok{color:var(--yellow)}
-.ping-bad{color:var(--red)}
-/* ─── Console ─── */
-.console-wrap{background:#000;border-radius:var(--radius);padding:16px;font-family:'JetBrains Mono','Fira Code','Courier New',monospace;font-size:12px;line-height:1.6;height:400px;overflow-y:auto;border:1px solid rgba(255,255,255,.06)}
-.console-wrap .line{color:#a8b2c1;white-space:pre-wrap;word-break:break-all}
-.console-wrap .line.warn{color:#eab308}
-.console-wrap .line.err{color:#ef4444}
-.console-wrap .line.info{color:#3b82f6}
-.console-input-wrap{display:flex;gap:8px;margin-top:8px}
-.console-input-wrap input{flex:1;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;font-family:'JetBrains Mono',monospace;outline:none}
-.console-input-wrap input:focus{border-color:var(--accent)}
-.console-input-wrap button{padding:10px 20px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer}
-/* ─── File Manager ─── */
-.file-manager{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden}
-.file-toolbar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);align-items:center;flex-wrap:wrap}
-.file-toolbar .path{flex:1;color:var(--text2);font-size:12px;font-family:monospace}
-.file-toolbar select,.file-toolbar button{font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:var(--card2);color:var(--text);cursor:pointer}
-.file-toolbar button{background:var(--accent);border:none;color:#fff}
-.file-list .file-row{display:flex;justify-content:space-between;padding:8px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer;transition:background .1s}
-.file-list .file-row:hover{background:rgba(255,255,255,.03)}
-.file-row .name{display:flex;align-items:center;gap:8px}
-.file-row .size{color:var(--text2);font-size:12px}
-.file-row .dir-icon{color:var(--yellow)}
-.file-row .file-icon{color:var(--accent)}
-/* ─── Config Editor ─── */
-.config-editor{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden}
-.config-editor textarea{width:100%;min-height:400px;padding:16px;background:var(--card2);color:var(--text);border:none;font-family:'JetBrains Mono',monospace;font-size:12px;resize:vertical;outline:none}
-.config-editor .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid rgba(255,255,255,.06)}
-.config-editor .bar button{padding:8px 16px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer}
-.config-editor .bar button.danger{background:var(--red)}
-.config-editor .bar .file-path{font-size:12px;color:var(--text2);font-family:monospace}
-/* ─── Section ─── */
-.section{display:none}
-.section.active{display:block}
-/* ─── Toast ─── */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 22px;border-radius:12px;font-size:13px;z-index:100;transition:opacity .3s;opacity:0;pointer-events:none}
-.toast.show{opacity:1}
-/* ─── Modal ─── */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center}
-.modal-overlay.open{display:flex}
-.modal{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto}
-.modal h3{font-size:17px;font-weight:700;margin-bottom:16px}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-.modal-actions button{padding:8px 18px;border:none;border-radius:8px;font-size:13px;cursor:pointer}
-.modal-actions .btn-cancel{background:var(--card2);color:var(--text)}
-.modal-actions .btn-primary{background:var(--accent);color:#fff}
-.modal-actions .btn-danger{background:var(--red);color:#fff}
-/* ─── Settings ─── */
-.settings-group{margin-bottom:24px}
-.settings-group h3{font-size:14px;margin-bottom:12px;color:var(--text2)}
-.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)}
-.settings-row label{font-size:13px}
-.settings-row input[type=password]{padding:8px 12px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;outline:none}
-.settings-row input:focus{border-color:var(--accent)}
-.settings-row button{padding:8px 16px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;cursor:pointer}
+  :root { --admin-sidebar-w: 224px; }
+
+  body.admin-body {
+    background: var(--q-bg);
+    color: var(--q-fg);
+    font-family: var(--yq-font-body);
+    min-height: 100vh;
+    padding-top: 0;
+  }
+  body.admin-body .mono { font-family: var(--q-mono); font-variant-numeric: tabular-nums; }
+
+  body.admin-body .admin-sidebar nav,
+  body.admin-body .admin-topbar .breadcrumb {
+    position: static; top: auto; left: auto; right: auto; width: auto; z-index: auto;
+    padding: 0; background: none; border: none; box-shadow: none; border-radius: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+
+  /* ── 登录卡 ── */
+  body.admin-body .login-wrap {
+    position: relative; z-index: 2;
+    min-height: 100vh; display: grid; place-items: center;
+    padding: clamp(20px, 4vw, 40px);
+  }
+  body.admin-body button.login-theme-float {
+    position: fixed !important; top: 18px; right: 18px; z-index: 25;
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+    border-radius: 0 !important;
+    display: inline-grid; place-items: center;
+  }
+  body.admin-body .login-card {
+    position: relative;
+    width: min(100%, 26rem);
+    padding: clamp(24px, 4vw, 38px);
+    text-align: center;
+    border-radius: 0;
+    border: 1px solid var(--q-line-2);
+    background: var(--q-panel);
+    box-shadow: none;
+  }
+  body.admin-body .login-brand { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  body.admin-body .login-logo {
+    width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center;
+    border-radius: 0; border: 1px solid var(--q-line-2); background: var(--yq-accent-soft); color: var(--q-accent);
+  }
+  body.admin-body .login-logo svg { width: 22px; height: 22px; }
+  body.admin-body .login-brand-name { display: block; font-family: var(--q-zh); font-size: 1.05rem; font-weight: 700; color: var(--q-fg); text-align: left; }
+  body.admin-body .login-brand-sub { display: block; font-family: var(--q-mono); font-size: .7rem; letter-spacing: .1em; color: var(--q-faint); margin-top: 2px; text-align: left; }
+  body.admin-body .login-card h1 { font-family: var(--q-zh); font-size: clamp(1.65rem, 3vw, 2.1rem); font-weight: 400; color: var(--q-fg); letter-spacing: -.02em; margin-bottom: 8px; }
+  body.admin-body .login-card > p { color: var(--q-dim); font-family: var(--q-zh); font-size: .92rem; margin-bottom: 24px; }
+  body.admin-body .form-alert {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--yq-danger); background: var(--yq-danger-soft); color: var(--yq-danger);
+    border-radius: 0; font-size: .88rem;
+    text-align: left; margin-bottom: 18px;
+  }
+  body.admin-body .form-alert[hidden] { display: none; }
+  body.admin-body .form-alert::before { content: "!"; font-family: var(--q-mono); font-weight: 700; flex-shrink: 0; }
+  body.admin-body .login-field { text-align: left; margin-bottom: 18px; }
+  body.admin-body .login-field > label { display: block; font-family: var(--q-mono); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--q-dim); margin-bottom: 8px; }
+  body.admin-body .login-submit { width: 100%; margin-top: 8px; min-height: 46px; }
+  body.admin-body .login-status { min-height: 1.25rem; margin-top: 14px; font-family: var(--q-mono); font-size: .74rem; color: var(--q-dim); }
+  body.admin-body .login-status[hidden] { display: none; }
+
+  /* ── 统一表单控件与卡片 ── */
+  body.admin-body .yq-card,
+  body.admin-body .modal,
+  body.admin-body .confirm-dialog {
+    border-radius: 0;
+    border: 1px solid var(--q-line);
+    background: var(--q-panel);
+    box-shadow: none;
+  }
+  body.admin-body .input,
+  body.admin-body .select,
+  body.admin-body .textarea {
+    border-radius: 0;
+    border: 1px solid var(--q-line);
+    background: color-mix(in srgb, var(--q-bg) 55%, transparent);
+    color: var(--q-fg);
+  }
+  body.admin-body .input:focus,
+  body.admin-body .select:focus,
+  body.admin-body .textarea:focus {
+    border-color: var(--q-accent);
+    box-shadow: none;
+  }
+
+  /* ── 布局：可折叠侧栏 + 顶栏 + 主内容 ── */
+  body.admin-body .admin-layout { position: relative; z-index: 2; display: flex; min-height: 100vh; }
+  body.admin-body .admin-sidebar {
+    width: var(--admin-sidebar-w);
+    flex-shrink: 0;
+    background: var(--q-panel-solid);
+    border-right: 1px solid var(--q-line);
+    padding: 16px 12px;
+    display: flex; flex-direction: column; gap: 2px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    transition: margin-left .25s ease, transform .25s ease;
+  }
+  body.admin-body .admin-sidebar.collapsed { margin-left: calc(-1 * var(--admin-sidebar-w)); }
+  body.admin-body .admin-brand {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 10px 18px;
+    border-bottom: 1px solid var(--q-line-3);
+    margin-bottom: 8px;
+  }
+  body.admin-body .admin-brand-logo {
+    width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center;
+    border-radius: 0; border: 1px solid var(--q-line-2); background: var(--yq-accent-soft); color: var(--q-accent);
+  }
+  body.admin-body .admin-brand-logo svg { width: 18px; height: 18px; }
+  body.admin-body .admin-brand-name { display: block; font-family: var(--q-zh); font-weight: 700; font-size: .98rem; color: var(--q-fg); }
+  body.admin-body .admin-brand-sub { display: block; font-family: var(--q-mono); font-size: .7rem; color: var(--q-faint); }
+
+  body.admin-body .admin-nav-label {
+    padding: 12px 12px 4px;
+    font-family: var(--q-mono);
+    font-size: .68rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--q-faint);
+  }
+  body.admin-body .admin-sidebar .side-link {
+    border-radius: 0;
+    font-family: var(--q-zh);
+    color: var(--q-dim);
+    min-height: 40px;
+  }
+  body.admin-body .admin-sidebar .side-link.active {
+    background: var(--yq-accent-soft);
+    color: var(--q-accent);
+    border-left: 2px solid var(--q-accent);
+  }
+  body.admin-body .admin-sidebar .side-link .nav-ico { width: 17px; height: 17px; flex-shrink: 0; }
+  body.admin-body .admin-side-foot {
+    margin-top: auto; padding: 14px 12px 0;
+    border-top: 1px solid var(--q-line);
+    display: flex; flex-direction: column; gap: 8px;
+    font-family: var(--q-mono); font-size: .74rem; color: var(--q-faint);
+  }
+  body.admin-body .side-relay { display: inline-flex; align-items: center; gap: 8px; }
+  body.admin-body .side-logout {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--q-dim); text-decoration: none; padding: 6px 8px;
+    border: 1px solid var(--q-line); border-radius: 0; min-height: 44px;
+  }
+  body.admin-body .side-logout:hover { border-color: var(--q-accent); color: var(--q-accent); }
+  body.admin-body .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--q-faint); flex-shrink: 0; }
+  body.admin-body .dot.online { background: var(--yq-success); box-shadow: 0 0 0 3px var(--yq-success-soft); }
+  body.admin-body .dot.offline { background: var(--yq-danger); }
+  body.admin-body .side-addr { word-break: break-all; }
+
+  body.admin-body .admin-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  body.admin-body .admin-topbar {
+    position: sticky; top: 0; z-index: 250;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    background: var(--q-panel-solid);
+    border-bottom: 1px solid var(--q-line);
+  }
+  body.admin-body .breadcrumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--q-mono); font-size: .78rem; color: var(--q-faint); min-width: 0; }
+  body.admin-body .breadcrumb a { color: var(--q-dim); text-decoration: none; }
+  body.admin-body .breadcrumb a:hover { color: var(--q-accent); text-decoration: underline; }
+  body.admin-body .breadcrumb .sep { color: var(--q-faint); }
+  body.admin-body .breadcrumb [aria-current] { color: var(--q-fg); font-weight: 500; }
+  body.admin-body .admin-top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  body.admin-body .topbar-addr { font-family: var(--q-mono); font-size: .74rem; color: var(--q-faint); margin-right: 8px; }
+
+  body.admin-body .admin-backdrop {
+    position: fixed; inset: 0; z-index: 240;
+    background: rgba(6, 6, 10, .72); backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+  }
+  body.admin-body .admin-backdrop.show { opacity: 1; visibility: visible; }
+
+  body.admin-body .admin-main { flex: 1; width: 100%; max-width: 78rem; padding: clamp(18px, 3vw, 32px); }
+
+  /* ── 页面头 ── */
+  body.admin-body .page-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--q-line);
+  }
+  body.admin-body .page-head h1 { font-family: var(--q-zh); font-size: clamp(1.35rem, 2.2vw, 1.85rem); font-weight: 400; color: var(--q-fg); line-height: 1.2; }
+  body.admin-body .page-head .sub { color: var(--q-dim); font-family: var(--q-mono); font-size: .78rem; margin-top: 6px; }
+  body.admin-body .page-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* ── 分区 / 统计卡 ── */
+  body.admin-body .section { display: none; }
+  body.admin-body .section.active { display: block; }
+  body.admin-body .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; background: var(--q-line); border: 1px solid var(--q-line); margin-bottom: 24px; }
+  body.admin-body .stat-card { border: 0; display: flex; flex-direction: column; gap: 6px; padding: 18px; }
+  body.admin-body .bento-label { font-family: var(--q-mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--q-faint); }
+  body.admin-body .bento-value { font-family: var(--q-mono); font-size: clamp(1.3rem, 2vw, 1.7rem); font-weight: 500; color: var(--q-fg); font-variant-numeric: tabular-nums; }
+  body.admin-body .stat-sub { font-family: var(--q-mono); font-size: .72rem; color: var(--q-faint); }
+
+  /* ── 服务器卡 ── */
+  body.admin-body .server-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  body.admin-body .server-card { display: flex; flex-direction: column; gap: 14px; }
+  body.admin-body .server-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  body.admin-body .server-card-head h3 { display: flex; align-items: center; gap: 8px; font-family: var(--q-zh); font-size: 1rem; font-weight: 600; color: var(--q-fg); }
+  body.admin-body .server-card-meta { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  body.admin-body .meta-item { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; }
+  body.admin-body .meta-label { font-family: var(--q-mono); font-size: .7rem; letter-spacing: .08em; color: var(--q-faint); }
+  body.admin-body .server-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--q-line-3); }
+  body.admin-body .empty-mini { padding: 24px 16px; text-align: center; color: var(--q-dim); font-size: .88rem; }
+  body.admin-body .player-name { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── 控制台 ── */
+  body.admin-body .console-wrap {
+    background: var(--q-panel-solid);
+    border: 1px solid var(--q-line);
+    border-radius: 0;
+    padding: 16px;
+    font-family: var(--q-mono);
+    font-size: .78rem;
+    line-height: 1.75;
+    height: 400px; overflow-y: auto;
+    color: var(--q-fg);
+  }
+  body.admin-body .console-wrap .line { white-space: pre-wrap; word-break: break-word; color: var(--q-dim); }
+  body.admin-body .console-wrap .line.warn { color: var(--yq-warning); }
+  body.admin-body .console-wrap .line.err { color: var(--yq-danger); }
+  body.admin-body .console-wrap .line.info { color: var(--yq-info); }
+  body.admin-body .console-form { display: flex; gap: 8px; margin-top: 12px; }
+  body.admin-body .console-form .console-input { font-family: var(--q-mono); }
+  body.admin-body .console-form .button { flex-shrink: 0; min-height: 44px; }
+
+  /* ── 文件管理 / 表格 ── */
+  body.admin-body .file-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--q-line-3);
+  }
+  body.admin-body .file-toolbar .path { font-family: var(--q-mono); font-size: .78rem; color: var(--q-dim); word-break: break-all; }
+  body.admin-body .file-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  body.admin-body .file-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  body.admin-body .file-controls .search-bar { flex: 1 1 16rem; min-width: 0; margin: 0; border-radius: 0; }
+  body.admin-body .file-sort { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--q-dim); }
+  body.admin-body .batch-note { font-family: var(--q-mono); font-size: .74rem; color: var(--q-faint); }
+  body.admin-body #fileList.data-table-wrap { border: 1px solid var(--q-line); border-radius: 0; }
+  body.admin-body .data-table th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; font-family: var(--q-mono); font-size: .72rem; }
+  body.admin-body .sort-mark { color: var(--q-accent); font-size: .7em; }
+  body.admin-body .cell-check { width: 2.5rem; }
+  body.admin-body .cell-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  body.admin-body .file-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  body.admin-body .dir-icon { color: var(--yq-warning); }
+  body.admin-body .file-icon { color: var(--q-accent); }
+  body.admin-body .table-empty { padding: 32px 16px; text-align: center; color: var(--q-dim); font-size: .88rem; }
+
+  /* ── 表单区 ── */
+  body.admin-body .config-editor { min-height: 24rem; font-family: var(--q-mono); font-size: .78rem; line-height: 1.7; }
+  body.admin-body .form-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  body.admin-body .form-status { font-family: var(--q-mono); font-size: .76rem; color: var(--q-dim); }
+  body.admin-body .settings-group { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--q-line-3); }
+  body.admin-body .settings-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  body.admin-body .settings-group h2 { font-family: var(--q-zh); font-size: 1rem; font-weight: 600; color: var(--q-fg); margin-bottom: 16px; }
+  body.admin-body .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--q-line-3); }
+  body.admin-body .settings-row:last-child { border-bottom: none; }
+  body.admin-body .modal .field { margin-bottom: 16px; }
+  body.admin-body .modal-path { font-family: var(--q-mono); font-size: .76rem; word-break: break-all; }
+  body.admin-body .upload-drop {
+    border: 1px dashed var(--q-line-2); border-radius: 0;
+    padding: 32px 16px; text-align: center; cursor: pointer;
+    color: var(--q-dim); transition: border-color .2s ease, background .2s ease;
+  }
+  body.admin-body .upload-drop:hover { border-color: var(--q-accent); background: var(--yq-accent-soft); }
+  body.admin-body .upload-progress { min-height: 1.25rem; font-family: var(--q-mono); font-size: .76rem; color: var(--q-dim); margin-top: 12px; }
+  body.admin-body .yq-toast-warning { border-color: var(--yq-warning); }
+  body.admin-body #adminMain:focus { outline: none; }
+
+  @media (max-width: 768px) {
+    body.admin-body .admin-layout { flex-direction: column; }
+    body.admin-body .admin-sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: min(82vw, 18rem); height: 100%;
+      flex-direction: column; overflow-y: auto;
+      border-right: 1px solid var(--q-line);
+      transform: translateX(-104%);
+      z-index: 420;
+      box-shadow: none;
+      margin-left: 0;
+    }
+    body.admin-body .admin-sidebar.open { transform: translateX(0); }
+    body.admin-body .admin-sidebar.collapsed { margin-left: 0; transform: translateX(-104%); }
+    body.admin-body .admin-main { padding: 16px; max-width: none; }
+    body.admin-body .admin-topbar { padding: 10px 14px; }
+    body.admin-body .topbar-addr { display: none; }
+    body.admin-body .server-cards { grid-template-columns: minmax(0, 1fr); }
+    body.admin-body .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.admin-body .console-form { flex-wrap: wrap; }
+    body.admin-body .console-form .button { flex: 1 1 auto; }
+    body.admin-body .admin-sidebar .side-link { min-height: var(--yq-control-touch, 44px); }
+    body.admin-body .admin-topbar .button-icon {
+      width: var(--yq-control-touch, 44px); height: var(--yq-control-touch, 44px);
+      min-height: var(--yq-control-touch, 44px);
+    }
+  }
+  @media (max-width: 480px) {
+    body.admin-body .stat-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (pointer: coarse) {
+    body.admin-body .button-sm { min-height: var(--yq-control-touch, 44px); }
+    body.admin-body .pagination .button { min-width: var(--yq-control-touch, 44px); min-height: var(--yq-control-touch, 44px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.admin-body .admin-sidebar, body.admin-body .admin-backdrop, body.admin-body .admin-topbar, body.admin-body .login-card { transition: none !important; }
+  }
 </style>
+<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
+<script defer src="/js/qiguang.js?v=20261201s"></script>
 </head>
-<body>
+<body class="admin-body" data-page="admin-panel">
+<a class="skip-link" href="#adminMain">跳到主要内容</a>
 
-<!-- Login -->
+<!-- ══════════ 登录 ══════════ -->
 <div class="login-wrap" id="loginPage">
-  <div class="login-card">
-    <h1>🔐 管理后台</h1>
+  <button class="button button-icon login-theme-float js-theme" type="button" aria-label="切换深浅主题">🌙</button>
+  <div class="login-card glass-surface q-panel q-ticks">
+    <div class="login-brand">
+      <span class="login-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19h10.5Z"/></svg>
+      </span>
+      <span>
+        <span class="login-brand-name">云栖小站</span>
+        <span class="login-brand-sub">YUNQI STATION · MC 管理后台</span>
+      </span>
+    </div>
+    <h1>管理后台</h1>
     <p>云栖小站 · MC 服务器管理</p>
-    <div class="err" id="loginErr">密码错误</div>
-    <input type="password" id="pwInput" placeholder="请输入管理密码" autofocus onkeydown="if(event.key==='Enter')doLogin()">
-    <button onclick="doLogin()">登录</button>
+    <div class="form-alert" id="loginErr" role="alert" hidden>密码错误</div>
+    <form id="loginForm" novalidate>
+      <div class="login-field">
+        <label for="pwInput">管理密码</label>
+        <input class="input input-lg" type="password" id="pwInput" placeholder="请输入管理密码" autocomplete="current-password" autofocus
+               onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
+      </div>
+      <button class="button button-primary button-lg login-submit" type="submit" id="loginBtn">登录</button>
+      <div class="login-status" id="loading" role="status" hidden>正在登录…</div>
+    </form>
   </div>
 </div>
 
-<!-- App -->
-<div class="layout" id="app" style="display:none">
-  <div class="sidebar">
-    <h2><span>☁️ 云栖管理</span></h2>
-    <div class="nav-item active" onclick="switchTab('dashboard')" data-tab="dashboard">
-      仪表盘
-    </div>
-    <div class="nav-item" onclick="switchTab('console')" data-tab="console">
-      <span class="icon">🖥</span> 控制台
-    </div>
-    <div class="nav-item" onclick="switchTab('files')" data-tab="files">
-      <span class="icon">📁</span> 文件管理
-    </div>
-    <div class="nav-item" onclick="switchTab('config')" data-tab="config">
-      <span class="icon">⚙️</span> 配置管理
-    </div>
-    <div class="nav-item" onclick="switchTab('settings')" data-tab="settings">
-      <span class="icon">🔧</span> 设置
-    </div>
-    <div class="sidebar-footer">
-      <div class="server-status" id="relayStatus">
-        <span class="dot offline"></span> 中继: 未连接
-      </div>
-      <div style="margin-top:8px;font-size:12px">
-        <a href="/manage/logout" style="color:var(--text2);text-decoration:none">退出登录 →</a>
-      </div>
-    </div>
-  </div>
+<!-- ══════════ 后台主体 ══════════ -->
+<div class="admin-layout" id="app" style="display:none">
+  <div class="admin-backdrop" id="sidebarBackdrop"></div>
 
-  <div class="main">
-
-    <!-- Dashboard -->
-    <div class="section active" id="section-dashboard">
-      <div class="page-header">
-        <div>
-          <h1>仪表盘</h1>
-          <div class="sub" id="lastUpdate">更新中...</div>
-        </div>
-        <button onclick="refreshDashboard()" style="padding:8px 16px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer">刷新</button>
-      </div>
-      <div class="cards" id="summaryCards">
-        <div class="card"><div class="label">在线玩家</div><div class="value" id="totalPlayers">-</div></div>
-        <div class="card"><div class="label">服务器数量</div><div class="value" id="serverCount">-</div></div>
-        <div class="card"><div class="label">中继状态</div><div class="value" id="relayCount">-</div><div class="sub">已连接中继</div></div>
-      </div>
-      <div class="server-cards" id="serverCards"></div>
+  <aside class="admin-sidebar" id="adminSidebar" aria-label="管理导航">
+    <div class="admin-brand">
+      <span class="admin-brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19h10.5Z"/></svg>
+      </span>
+      <span>
+        <span class="admin-brand-name">云栖管理</span>
+        <span class="admin-brand-sub">MC 服务器集群</span>
+      </span>
     </div>
 
-    <!-- Console -->
-    <div class="section" id="section-console">
-      <div class="page-header">
-        <h1>🖥 控制台</h1>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select id="consoleTarget" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
-            <option value="velocity">Velocity 代理</option>
-            <option value="survival">生存服</option>
-            <option value="lobby">大厅服</option>
-          </select>
-          <button onclick="refreshConsole()" style="padding:6px 12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;cursor:pointer"></button>
-        </div>
-      </div>
-      <div class="console-wrap" id="consoleOutput"></div>
-      <div class="console-input-wrap">
-        <input type="text" id="consoleInput" placeholder="输入命令 (不要带 /)" onkeydown="if(event.key==='Enter')sendConsoleCmd()">
-        <button onclick="sendConsoleCmd()">执行</button>
-      </div>
-    </div>
+    <div class="admin-nav-label">概览</div>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <button class="side-link nav-item active" type="button" data-tab="dashboard" onclick="switchTab('dashboard')" aria-current="page">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        仪表盘
+      </button>
+      <button class="side-link nav-item" type="button" data-tab="console" onclick="switchTab('console')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>
+        控制台
+      </button>
+    </nav>
+    <div class="admin-nav-label">运维</div>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <button class="side-link nav-item" type="button" data-tab="files" onclick="switchTab('files')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+        文件管理
+      </button>
+      <button class="side-link nav-item" type="button" data-tab="config" onclick="switchTab('config')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>
+        配置管理
+      </button>
+      <button class="side-link nav-item" type="button" data-tab="settings" onclick="switchTab('settings')">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        设置
+      </button>
+    </nav>
 
-    <!-- File Manager -->
-    <div class="section" id="section-files">
-      <div class="page-header">
-        <h1>📁 文件管理</h1>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select id="fileTarget" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
-            <option value="survival">生存服</option>
-            <option value="lobby">大厅服</option>
-            <option value="velocity">Velocity</option>
-          </select>
-        </div>
-      </div>
-      <div class="file-manager">
-        <div class="file-toolbar">
-          <span class="path" id="currentPath">/</span>
-          <button onclick="goUpDir()">⬆ 上级</button>
-          <button onclick="showNewFileModal()">📄 新建文件</button>
-          <button onclick="showUploadModal()">📤 上传</button>
-        </div>
-        <div class="file-list" id="fileList"></div>
-      </div>
-    </div>
+    <div class="admin-nav-label">站点内容</div>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <a class="side-link nav-item" href="/admin/upload">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        图片与展示
+      </a>
+      <a class="side-link nav-item" href="/admin/announce">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg>
+        公告管理
+      </a>
+      <a class="side-link nav-item" href="/admin/community">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        圈子管理
+      </a>
+      <a class="side-link nav-item" href="/admin/surveys">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        问卷与投票
+      </a>
+    </nav>
 
-    <!-- Config -->
-    <div class="section" id="section-config">
-      <div class="page-header">
-        <h1>⚙️ 配置管理</h1>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select id="configTarget" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
-            <option value="survival">生存服</option>
-            <option value="lobby">大厅服</option>
-            <option value="velocity">Velocity</option>
-          </select>
-          <select id="configFile" style="padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);font-size:13px">
-            <option value="server.properties">server.properties</option>
-            <option value="bukkit.yml">bukkit.yml</option>
-            <option value="spigot.yml">spigot.yml</option>
-            <option value="paper.yml">paper.yml</option>
-            <option value="permissions.yml">permissions.yml</option>
-            <option value="commands.yml">commands.yml</option>
-          </select>
-          <button onclick="loadConfig()" style="padding:6px 12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;cursor:pointer">加载</button>
-        </div>
-      </div>
-      <div class="config-editor">
-        <textarea id="configEditor" spellcheck="false"></textarea>
-        <div class="bar">
-          <span class="file-path" id="configFilePath">未加载</span>
-          <button onclick="saveConfig()">💾 保存</button>
-        </div>
-      </div>
+    <div class="admin-side-foot">
+      <span class="side-relay" id="relayStatus"><span class="dot offline"></span> 中继: 未连接</span>
+      <span class="side-addr">公开地址 <span class="mono" id="publicAddress">—</span></span>
+      <a class="side-logout" href="/manage/logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        退出登录
+      </a>
     </div>
+  </aside>
 
-    <!-- Settings -->
-    <div class="section" id="section-settings">
-      <div class="page-header"><h1>🔧 设置</h1></div>
-      <div class="settings-group">
-        <h3>修改管理密码</h3>
-        <div class="settings-row">
-          <label>旧密码</label>
-          <input type="password" id="oldPw" placeholder="••••••">
-        </div>
-        <div class="settings-row">
-          <label>新密码</label>
-          <input type="password" id="newPw" placeholder="至少6位">
-        </div>
-        <div class="settings-row">
-          <label></label>
-          <button onclick="changePassword()">修改密码</button>
-        </div>
+  <div class="admin-content">
+    <header class="admin-topbar">
+      <button class="button button-icon button-ghost" id="menuOpen" type="button" aria-label="展开 / 收起导航" aria-expanded="false" aria-controls="adminSidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      </button>
+      <nav class="breadcrumb" id="breadcrumb" aria-label="面包屑">
+        <a href="/manage/dashboard">管理后台</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">仪表盘</span>
+      </nav>
+      <div class="admin-top-actions">
+        <span class="topbar-addr mono" id="topbarAddr">—</span>
+        <button class="button button-icon button-ghost js-theme" type="button" aria-label="切换深浅主题">🌙</button>
+        <a class="button button-ghost button-sm" href="/manage/logout">退出</a>
       </div>
-      <div class="settings-group">
-        <h3>中继连接</h3>
-        <div class="settings-row"><label>中继状态</label><span id="relayDetail">检查中...</span></div>
-      </div>
-    </div>
+    </header>
 
+    <main class="admin-main" id="adminMain" tabindex="-1">
+
+      <!-- ── 仪表盘 ── -->
+      <section class="section active" id="section-dashboard" aria-labelledby="title-dashboard">
+        <div class="page-head">
+          <div>
+            <h1 id="title-dashboard">仪表盘</h1>
+            <p class="sub" id="lastUpdate">更新中...</p>
+          </div>
+          <div class="page-head-actions">
+            <button class="button button-outline button-sm" id="refreshDashBtn" type="button" onclick="refreshDashboard()">刷新</button>
+          </div>
+        </div>
+        <div class="stat-grid" id="summaryCards">
+          <div class="yq-card stat-card">
+            <span class="bento-label">在线玩家</span>
+            <span class="bento-value" id="totalPlayers">-</span>
+          </div>
+          <div class="yq-card stat-card">
+            <span class="bento-label">服务器数量</span>
+            <span class="bento-value" id="serverCount">-</span>
+          </div>
+          <div class="yq-card stat-card">
+            <span class="bento-label">中继状态</span>
+            <span class="bento-value" id="relayCount">-</span>
+            <span class="stat-sub">已连接中继</span>
+          </div>
+          <div class="yq-card stat-card">
+            <span class="bento-label">公开地址</span>
+            <span class="bento-value mono" id="dashAddress" style="font-size:var(--yq-text-base)">—</span>
+            <span class="stat-sub">玩家连接地址</span>
+          </div>
+        </div>
+        <div class="server-cards" id="serverCards"></div>
+      </section>
+
+      <!-- ── 控制台 ── -->
+      <section class="section" id="section-console" aria-labelledby="title-console">
+        <div class="page-head">
+          <div>
+            <h1 id="title-console">控制台</h1>
+            <p class="sub">查看实时日志并下发命令（命令不带 /）</p>
+          </div>
+          <div class="page-head-actions">
+            <label class="visually-hidden" for="consoleTarget">目标服务器</label>
+            <select id="consoleTarget" class="select">
+              <option value="velocity">Velocity 代理</option>
+              <option value="survival">生存服</option>
+              <option value="lobby">大厅服</option>
+            </select>
+            <button class="button button-outline button-sm" id="refreshConsoleBtn" type="button" onclick="refreshConsole()">刷新</button>
+          </div>
+        </div>
+        <div class="console-wrap" id="consoleOutput" role="log" aria-live="polite" aria-label="控制台输出"></div>
+        <form class="console-form" onsubmit="event.preventDefault();sendConsoleCmd();">
+          <label class="visually-hidden" for="consoleInput">命令输入</label>
+          <input class="input console-input" type="text" id="consoleInput" placeholder="输入命令（不要带 /）" autocomplete="off">
+          <button class="button button-primary" id="sendConsoleBtn" type="submit">执行</button>
+        </form>
+      </section>
+
+      <!-- ── 文件管理 ── -->
+      <section class="section" id="section-files" aria-labelledby="title-files">
+        <div class="page-head">
+          <div>
+            <h1 id="title-files">文件管理</h1>
+            <p class="sub">浏览、搜索、编辑与批量维护远端服务器文件</p>
+          </div>
+          <div class="page-head-actions">
+            <label class="visually-hidden" for="fileTarget">目标服务器</label>
+            <select id="fileTarget" class="select">
+              <option value="survival">生存服</option>
+              <option value="lobby">大厅服</option>
+              <option value="velocity">Velocity</option>
+            </select>
+          </div>
+        </div>
+        <div class="yq-card" style="padding:var(--yq-space-4)">
+          <div class="file-toolbar">
+            <span class="path" id="currentPath">/</span>
+            <div class="file-tools">
+              <button class="button button-outline button-sm" type="button" onclick="goUpDir()">上级目录</button>
+              <button class="button button-outline button-sm" type="button" onclick="showNewFileModal()">新建文件</button>
+              <button class="button button-primary button-sm" type="button" onclick="showUploadModal()">上传</button>
+            </div>
+          </div>
+          <div class="file-controls">
+            <div class="search-bar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="input" id="fileSearch" type="search" placeholder="搜索当前目录（名称）" aria-label="搜索当前目录">
+            </div>
+            <div class="file-sort">
+              <label for="fileSortKey">排序</label>
+              <select id="fileSortKey" class="select" style="min-height:var(--yq-control-h-sm);width:auto;padding-right:var(--yq-space-8)">
+                <option value="name">名称</option>
+                <option value="size">大小</option>
+              </select>
+              <button class="button button-ghost button-sm" id="fileSortDir" type="button" aria-label="切换升序 / 降序">升序</button>
+            </div>
+            <span class="batch-note" id="selectedCount">未选择文件</span>
+            <button class="button button-danger button-sm" id="batchDeleteBtn" type="button" disabled onclick="batchDelete()">删除所选</button>
+          </div>
+          <div id="fileList" class="data-table-wrap"></div>
+          <div class="pagination" id="filePager"></div>
+        </div>
+      </section>
+
+      <!-- ── 配置管理 ── -->
+      <section class="section" id="section-config" aria-labelledby="title-config">
+        <div class="page-head">
+          <div>
+            <h1 id="title-config">配置管理</h1>
+            <p class="sub">读取并编辑远端服务器配置文件；保存即生效于目标服务器</p>
+          </div>
+          <div class="page-head-actions">
+            <label class="visually-hidden" for="configTarget">目标服务器</label>
+            <select id="configTarget" class="select">
+              <option value="survival">生存服</option>
+              <option value="lobby">大厅服</option>
+              <option value="velocity">Velocity</option>
+            </select>
+            <label class="visually-hidden" for="configFile">配置文件</label>
+            <select id="configFile" class="select">
+              <option value="server.properties">server.properties</option>
+              <option value="bukkit.yml">bukkit.yml</option>
+              <option value="spigot.yml">spigot.yml</option>
+              <option value="paper.yml">paper.yml</option>
+              <option value="permissions.yml">permissions.yml</option>
+              <option value="commands.yml">commands.yml</option>
+            </select>
+            <button class="button button-primary button-sm" id="loadConfigBtn" type="button" onclick="loadConfig()">加载</button>
+          </div>
+        </div>
+        <div class="yq-card">
+          <div class="field">
+            <label for="configEditor">配置内容 <span class="hint mono" id="configFilePath">未加载</span></label>
+            <textarea class="textarea config-editor" id="configEditor" spellcheck="false" placeholder="点击「加载」读取配置文件"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="button button-primary" id="saveConfigBtn" type="button" onclick="saveConfig()">保存到服务器</button>
+            <span class="hint">保存会直接写入远端文件，请确认修改无误。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 设置 ── -->
+      <section class="section" id="section-settings" aria-labelledby="title-settings">
+        <div class="page-head">
+          <div>
+            <h1 id="title-settings">设置</h1>
+            <p class="sub">管理密码与中继连接状态</p>
+          </div>
+        </div>
+        <div class="yq-card">
+          <div class="settings-group">
+            <h2>修改管理密码</h2>
+            <div class="field">
+              <label for="oldPw">旧密码</label>
+              <input class="input" type="password" id="oldPw" autocomplete="current-password" placeholder="请输入当前管理密码">
+            </div>
+            <div class="field">
+              <label for="newPw">新密码</label>
+              <input class="input" type="password" id="newPw" autocomplete="new-password" placeholder="至少 6 位">
+              <span class="hint">修改后立即生效，其他已登录会话不受影响</span>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary" id="changePwBtn" type="button" onclick="changePassword()">修改密码</button>
+              <span class="form-status" id="pwStatus" role="status"></span>
+            </div>
+          </div>
+          <div class="settings-group">
+            <h2>中继连接</h2>
+            <div class="settings-row"><span class="meta-label">中继状态</span><span class="hint" id="relayDetail">检查中...</span></div>
+            <div class="settings-row"><span class="meta-label">公开地址</span><span class="mono" id="settingsAddress">—</span></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal" id="modalContent"></div>
+<!-- 全局反馈 -->
+<div class="yq-toast-region" id="toast" aria-live="polite" aria-atomic="false"></div>
+
+<!-- 通用确认框（危险操作二次确认） -->
+<div class="confirm-dialog-backdrop" id="confirmBackdrop">
+  <div class="modal confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+    <h3 class="modal-title" id="confirmTitle">确认操作</h3>
+    <p class="modal-body" id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="button button-outline" id="confirmCancel" type="button">取消</button>
+      <button class="button button-danger-solid" id="confirmOk" type="button">确认</button>
+    </div>
+  </div>
 </div>
 
+<!-- 通用弹窗 -->
+<div class="modal-backdrop" id="modalOverlay">
+  <div class="modal" id="modalContent" role="dialog" aria-modal="true"></div>
+</div>
+
+<script src="/js/app.js?v=20261201s"></script>
 <script>
-// ===== State =====
-let currentDir = '.';
-let currentTarget = 'survival';
-let configLoaded = false;
+/* ════════════════════════════════════════════════════════════
+   云栖管理后台逻辑
+   功能与接口调用保持原状：/manage/login、/manage/logout、
+   /api/admin/{relays,dashboard,command,console,file_*,config_*,server_action,change_password}
+   ════════════════════════════════════════════════════════════ */
 
-// ===== Auth =====
-async function doLogin() {
-  const pw = document.getElementById('pwInput').value;
-  const r = await fetch('/manage/login', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ password: pw })
+// ===== 状态 =====
+var FILE_PAGE_SIZE = 20;
+var currentDir = '.';
+var currentTarget = 'survival';
+var configLoaded = false;
+var authBusy = false;
+var dashboardTimer = null;
+
+// 文件表格状态
+var fileEntries = [];
+var lastPageItems = [];
+var fileFilter = '';
+var fileSortKey = 'name';
+var fileSortAsc = true;
+var filePage = 1;
+var selectedFiles = new Set();
+
+function byId(id) { return document.getElementById(id); }
+
+function escapeHtml(str) {
+  var d = document.createElement('div');
+  d.textContent = (str === null || str === undefined) ? '' : String(str);
+  return d.innerHTML;
+}
+function escAttr(str) {
+  return escapeHtml(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function setLoading(btn, on) {
+  if (!btn) return;
+  btn.classList.toggle('is-loading', !!on);
+  btn.disabled = !!on;
+}
+
+// ===== 主题（登录页及顶栏全部 .js-theme 按钮同步） =====
+function bindThemeButton() {
+  var btns = document.querySelectorAll('.js-theme');
+  if (!btns.length) return;
+  var sync = function () {
+    var dark = document.documentElement.dataset.theme === 'dark' ||
+      document.documentElement.classList.contains('dark');
+    btns.forEach(function (btn) { btn.textContent = dark ? '☀' : '☾'; });
+  };
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (window.yqApplyTheme) {
+        var dark = !(document.documentElement.dataset.theme === 'dark' ||
+          document.documentElement.classList.contains('dark'));
+        window.yqApplyTheme(dark);
+        try { localStorage.setItem(window.yqThemeKey || 'yunqi-theme', dark ? 'dark' : 'light'); } catch (e) {}
+        sync();
+      }
+    });
   });
-  const d = await r.json();
-  if (d.ok) {
-    document.getElementById('loginPage').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    init();
-  } else {
-    document.getElementById('loginErr').style.display = 'block';
+  sync();
+}
+
+// ===== 公开地址（优先 window.YQ_CONFIG / yqPublicAddress） =====
+function renderPublicAddress() {
+  var addr = '';
+  try { if (window.yqPublicAddress) addr = window.yqPublicAddress(); } catch (e) {}
+  if (!addr) addr = '—';
+  ['publicAddress', 'dashAddress', 'topbarAddr', 'settingsAddress'].forEach(function (id) {
+    var el = byId(id);
+    if (el) el.textContent = addr;
+  });
+}
+
+// ===== 登录 =====
+async function doLogin() {
+  if (authBusy) return;
+  var pw = byId('pwInput').value;
+  if (!pw) { showLoginError('请输入管理密码'); return; }
+  authBusy = true;
+  setLoading(byId('loginBtn'), true);
+  byId('loading').hidden = false;
+  byId('loginErr').hidden = true;
+  try {
+    var r = await fetch('/manage/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    var d = await r.json();
+    if (d.ok) {
+      byId('loginPage').style.display = 'none';
+      byId('app').style.display = 'flex';
+      init();
+    } else {
+      showLoginError(d.error || '密码错误');
+    }
+  } catch (e) {
+    showLoginError('网络错误');
+  } finally {
+    authBusy = false;
+    setLoading(byId('loginBtn'), false);
+    byId('loading').hidden = true;
   }
 }
-
-// ===== Init =====
-function init() {
-  refreshDashboard();
-  setInterval(refreshDashboard, 10000);
+function showLoginError(msg) {
+  var el = byId('loginErr');
+  el.textContent = msg;
+  el.hidden = false;
 }
 
-// ===== Tab =====
-function switchTab(tab) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('section-' + tab).classList.add('active');
-  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+// ===== 初始化 =====
+function init() {
+  renderPublicAddress();
+  refreshDashboard();
+  if (dashboardTimer) clearInterval(dashboardTimer);
+  dashboardTimer = setInterval(refreshDashboard, 10000);
+}
 
+// ===== Tab / 面包屑 =====
+var TAB_TITLES = {
+  dashboard: '仪表盘',
+  console: '控制台',
+  files: '文件管理',
+  config: '配置管理',
+  settings: '设置'
+};
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(function (s) {
+    s.classList.toggle('active', s.id === 'section-' + tab);
+  });
+  document.querySelectorAll('.nav-item').forEach(function (n) {
+    var on = n.dataset.tab === tab;
+    n.classList.toggle('active', on);
+    if (on) n.setAttribute('aria-current', 'page');
+    else n.removeAttribute('aria-current');
+  });
+  var crumb = byId('breadcrumb');
+  if (crumb) {
+    crumb.innerHTML = '<a href="/manage/dashboard">管理后台</a>' +
+      '<span class="sep" aria-hidden="true">/</span>' +
+      '<span aria-current="page">' + escapeHtml(TAB_TITLES[tab] || tab) + '</span>';
+  }
+  if (isMobile()) closeSidebar();
   if (tab === 'console') refreshConsole();
   if (tab === 'files') refreshFileList();
 }
 
-// ===== Toast =====
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
+// ===== Toast（全局反馈） =====
+function toast(msg, kind) {
+  var region = byId('toast');
+  if (!region) return;
+  var el = document.createElement('div');
+  el.className = 'yq-toast' + (kind ? ' yq-toast-' + kind : '');
+  el.setAttribute('role', 'status');
+  el.textContent = msg;
+  region.appendChild(el);
+  requestAnimationFrame(function () { el.classList.add('show'); });
+  setTimeout(function () {
+    el.classList.remove('show');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+  }, 3000);
 }
 
-// ===== Relay check =====
-async function checkRelays() {
-  const r = await fetch('/api/admin/relays');
-  const d = await r.json();
-  const status = document.getElementById('relayStatus');
-  const count = document.getElementById('relayCount');
-  const detail = document.getElementById('relayDetail');
+// ===== 确认框 =====
+var confirmResolve = null;
+function openConfirm(message, okText) {
+  byId('confirmMsg').textContent = message;
+  byId('confirmOk').textContent = okText || '确认';
+  byId('confirmBackdrop').classList.add('open');
+  return new Promise(function (resolve) { confirmResolve = resolve; });
+}
+function settleConfirm(value) {
+  byId('confirmBackdrop').classList.remove('open');
+  if (confirmResolve) { var r = confirmResolve; confirmResolve = null; r(value); }
+}
 
-  if (d.ok && d.relays && d.relays.length > 0) {
-    status.innerHTML = '<span class="dot online"></span> 中继: 已连接(' + d.relays.length + ')';
-    if (count) count.textContent = d.relays.length;
-    if (detail) detail.textContent = d.relays.map(r => r.id + ' (' + r.servers.join(',') + ')').join('; ');
-    return d.relays;
+// ===== 侧栏折叠 / 抽屉 =====
+function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
+function setSidebar(open) {
+  var sb = byId('adminSidebar');
+  if (isMobile()) {
+    sb.classList.toggle('open', open);
+    byId('sidebarBackdrop').classList.toggle('show', open);
+    byId('menuOpen').setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('nav-open', open);
   } else {
+    sb.classList.toggle('collapsed', !open);
+    byId('menuOpen').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+}
+function closeSidebar() { setSidebar(false); }
+function bindSidebar() {
+  byId('menuOpen').addEventListener('click', function () {
+    var sb = byId('adminSidebar');
+    var open = isMobile() ? !sb.classList.contains('open') : sb.classList.contains('collapsed');
+    setSidebar(open);
+  });
+  byId('sidebarBackdrop').addEventListener('click', function () { closeSidebar(); });
+  window.addEventListener('resize', function () {
+    if (!isMobile()) {
+      byId('adminSidebar').classList.remove('open');
+      byId('sidebarBackdrop').classList.remove('show');
+      document.body.classList.remove('nav-open');
+      byId('menuOpen').setAttribute('aria-expanded', 'true');
+    }
+  });
+}
+
+// ===== 中继状态 =====
+async function checkRelays() {
+  var status = byId('relayStatus');
+  var count = byId('relayCount');
+  var detail = byId('relayDetail');
+  try {
+    var r = await fetch('/api/admin/relays');
+    var d = await r.json();
+    if (d.ok && d.relays && d.relays.length > 0) {
+      status.innerHTML = '<span class="dot online"></span> 中继: 已连接(' + d.relays.length + ')';
+      if (count) count.textContent = d.relays.length;
+      if (detail) detail.textContent = d.relays.map(function (x) { return x.id + ' (' + x.servers.join(',') + ')'; }).join('; ');
+      return d.relays;
+    }
     status.innerHTML = '<span class="dot offline"></span> 中继: 未连接';
     if (count) count.textContent = '0';
     if (detail) detail.textContent = '无连接';
     return [];
+  } catch (e) {
+    status.innerHTML = '<span class="dot offline"></span> 中继: 未连接';
+    return [];
   }
 }
 
-// ===== Dashboard =====
+// ===== 仪表盘 =====
 async function refreshDashboard() {
   try {
-    document.getElementById('lastUpdate').textContent = '更新中 ' + new Date().toLocaleTimeString();
-
-    // Check relays first
+    byId('lastUpdate').textContent = '更新中 ' + new Date().toLocaleTimeString();
     await checkRelays();
+    setLoading(byId('refreshDashBtn'), true);
 
-    const r = await fetch('/api/admin/dashboard');
-    const d = await r.json();
-    if (!d.ok) return;
+    var r = await fetch('/api/admin/dashboard');
+    var d = await r.json();
+    if (!d.ok) { setLoading(byId('refreshDashBtn'), false); return; }
 
-    document.getElementById('totalPlayers').textContent = d.totalPlayers || 0;
-    document.getElementById('serverCount').textContent = d.serverCount || 0;
+    byId('totalPlayers').textContent = d.totalPlayers || 0;
+    byId('serverCount').textContent = d.serverCount || 0;
 
-    const cards = document.getElementById('serverCards');
+    var cards = byId('serverCards');
     if (!d.servers || d.servers.length === 0) {
-      cards.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2)">暂无服务器连接</div>';
+      cards.innerHTML = '<div class="empty-mini">暂无服务器连接</div>';
       return;
     }
 
-    cards.innerHTML = d.servers.map(s => `
-      <div class="server-card">
-        <div class="head">
-          <h3><span class="dot ${s.online ? 'online' : 'offline'}"></span> ${s.type}</h3>
-          <span style="font-size:13px;color:var(--text2)">${s.players||0}/${s.maxPlayers||0} 人</span>
+    cards.innerHTML = d.servers.map(function (s) {
+      var players = Array.isArray(s.playerList) ? s.playerList : [];
+      var rows = players.map(function (p) {
+        var ping = Number(p.ping) || 0;
+        var cls = ping < 50 ? 'badge-success' : ping < 150 ? 'badge-warning' : 'badge-danger';
+        return '<tr><td><span class="player-name">' + escapeHtml(p.name) + '</span></td>' +
+          '<td class="num"><span class="badge ' + cls + '">' + ping + ' ms</span></td></tr>';
+      }).join('');
+      return `
+      <article class="yq-card server-card">
+        <header class="server-card-head">
+          <h3><span class="dot ${s.online ? 'online' : 'offline'}"></span>${escapeHtml(s.type)}</h3>
+          <span class="badge ${s.online ? 'badge-success' : 'badge-danger'} badge-dot">${s.online ? '在线' : '离线'}</span>
+        </header>
+        <div class="server-card-meta">
+          <span class="meta-item"><span class="meta-label">人数</span><strong>${s.players || 0}/${s.maxPlayers || 0}</strong></span>
+          <span class="meta-item"><span class="meta-label">版本</span><strong>${escapeHtml(s.version || '-')}</strong></span>
         </div>
-        <div class="body">
-          <div class="stat-row"><span class="label">版本</span><span class="val">${s.version || '-'}</span></div>
-          <div class="stat-row"><span class="label">在线</span><span class="val">${s.online ? '✅' : '❌'}</span></div>
-          <div class="stat-row"><span class="label">操作</span>
-            <span class="val">
-              <button onclick="execQuickCmd('${s.type}','list')" style="padding:4px 8px;border:none;border-radius:4px;background:var(--card2);color:var(--text);font-size:11px;cursor:pointer">list</button>
-              <button onclick="execQuickCmd('${s.type}','tps')" style="padding:4px 8px;border:none;border-radius:4px;background:var(--card2);color:var(--text);font-size:11px;cursor:pointer">tps</button>
-            </span>
-          </div>
-          ${s.playerList && s.playerList.length > 0 ? `
-            <div style="margin-top:8px">
-              <div class="label" style="font-size:12px;color:var(--text2);margin-bottom:4px">玩家列表</div>
-              <div class="player-list">
-                ${s.playerList.map(p => `
-                  <div class="player-item">
-                    <span class="name">⛏ ${p.name}</span>
-                    <span class="ping ${p.ping < 50 ? 'ping-good' : p.ping < 150 ? 'ping-ok' : 'ping-bad'}">${p.ping}ms</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
+        <div class="data-table-wrap" style="border:none;border-radius:var(--yq-radius-xs);overflow:hidden">
+          ${players.length ? '<table class="data-table"><thead><tr><th>玩家</th><th class="num">延迟</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty-mini" style="padding:var(--yq-space-4)">暂无玩家在线</div>'}
         </div>
-      </div>
-    `).join('');
-
+        <div class="server-card-actions">
+          <button class="button button-sm button-outline" type="button" data-target="${escAttr(s.type)}" data-cmd="list">list</button>
+          <button class="button button-sm button-outline" type="button" data-target="${escAttr(s.type)}" data-cmd="tps">tps</button>
+        </div>
+      </article>`;
+    }).join('');
   } catch (e) {
     console.error('Dashboard refresh error:', e);
+  } finally {
+    setLoading(byId('refreshDashBtn'), false);
   }
 }
 
 async function execQuickCmd(target, cmd) {
-  const r = await fetch('/api/admin/command', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ target, command: cmd })
-  });
-  const d = await r.json();
-  toast(d.message || '执行失败');
+  try {
+    var r = await fetch('/api/admin/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, command: cmd })
+    });
+    var d = await r.json();
+    toast(d.message || (d.ok ? '已执行' : '执行失败'), d.ok ? 'success' : 'error');
+  } catch (e) { toast('命令执行失败: ' + e.message, 'error'); }
 }
 
-// ===== Console =====
+// ===== 控制台 =====
 async function refreshConsole() {
-  const target = document.getElementById('consoleTarget').value;
+  var target = byId('consoleTarget').value;
+  var out = byId('consoleOutput');
+  setLoading(byId('refreshConsoleBtn'), true);
   try {
-    const r = await fetch('/api/admin/console', {
+    var r = await fetch('/api/admin/console', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ target, lines: 100 })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, lines: 100 })
     });
-    const d = await r.json();
-    const out = document.getElementById('consoleOutput');
+    var d = await r.json();
     if (d.lines) {
-      out.innerHTML = d.lines.map(l => {
-        let cls = 'line';
+      out.innerHTML = d.lines.map(function (l) {
+        var cls = 'line';
         if (l.includes('WARN') || l.includes('警告')) cls += ' warn';
         if (l.includes('ERROR') || l.includes('严重') || l.includes('Exception')) cls += ' err';
         if (l.includes('INFO') || l.includes('信息')) cls += ' info';
@@ -441,71 +972,60 @@ async function refreshConsole() {
       out.scrollTop = out.scrollHeight;
     }
   } catch (e) {
-    toast('获取日志失败: ' + e.message);
+    toast('获取日志失败: ' + e.message, 'error');
+  } finally {
+    setLoading(byId('refreshConsoleBtn'), false);
   }
 }
 
-let consoleRefreshInterval = null;
-
-document.addEventListener('DOMContentLoaded', function() {
-  // Set up console auto-refresh
-  document.getElementById('consoleTarget').addEventListener('change', () => {
-    refreshConsole();
-    clearInterval(consoleRefreshInterval);
-    consoleRefreshInterval = setInterval(refreshConsole, 5000);
-  });
-  // Start console auto-refresh when console tab is active
-});
-
+var consoleRefreshInterval = null;
 async function sendConsoleCmd() {
-  const target = document.getElementById('consoleTarget').value;
-  const input = document.getElementById('consoleInput');
-  const cmd = input.value.trim();
+  var target = byId('consoleTarget').value;
+  var input = byId('consoleInput');
+  var cmd = input.value.trim();
   if (!cmd) return;
-
   input.value = '';
-  const r = await fetch('/api/admin/command', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ target, command: cmd })
-  });
-  const d = await r.json();
-  toast(d.message || '已执行');
-  setTimeout(refreshConsole, 500);
+  setLoading(byId('sendConsoleBtn'), true);
+  try {
+    var r = await fetch('/api/admin/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, command: cmd })
+    });
+    var d = await r.json();
+    toast(d.message || (d.ok ? '已执行' : '执行失败'), d.ok ? 'success' : 'error');
+    setTimeout(refreshConsole, 500);
+  } catch (e) {
+    toast('命令发送失败: ' + e.message, 'error');
+  } finally {
+    setLoading(byId('sendConsoleBtn'), false);
+  }
 }
 
-// ===== File Manager =====
+// ===== 文件管理 =====
 async function refreshFileList(dir) {
-  const target = document.getElementById('fileTarget').value;
+  var target = byId('fileTarget').value;
   currentTarget = target;
   if (dir !== undefined) currentDir = dir;
 
   try {
-    const r = await fetch('/api/admin/file_list', {
+    var r = await fetch('/api/admin/file_list', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ target, path: currentDir })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, path: currentDir })
     });
-    const d = await r.json();
-    document.getElementById('currentPath').textContent = '/' + currentDir;
-
-    const list = document.getElementById('fileList');
-    if (!d.files || d.files.length === 0) {
-      list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text2);font-size:13px">空目录</div>';
-      return;
-    }
-
-    list.innerHTML = d.files.map(f => `
-      <div class="file-row" onclick="${f.isDir ? `enterDir('${currentDir}/${f.name}')` : `openFile('${currentDir}/${f.name}')`}">
-        <span class="name">
-          <span class="${f.isDir ? 'dir-icon' : 'file-icon'}">${f.isDir ? '📁' : '📄'}</span>
-          ${f.name}
-        </span>
-        <span class="size">${f.isDir ? '-' : formatSize(f.size)}</span>
-      </div>
-    `).join('');
+    var d = await r.json();
+    byId('currentPath').textContent = '/' + currentDir;
+    fileEntries = (Array.isArray(d.files) ? d.files : []).map(function (f) {
+      f.path = currentDir + '/' + f.name;
+      return f;
+    });
+    fileFilter = '';
+    var si = byId('fileSearch'); if (si) si.value = '';
+    selectedFiles.clear();
+    renderFileList();
   } catch (e) {
-    toast('获取文件列表失败');
+    toast('获取文件列表失败', 'error');
   }
 }
 
@@ -513,227 +1033,524 @@ function enterDir(dir) {
   currentDir = dir;
   refreshFileList(dir);
 }
-
 function goUpDir() {
-  const parts = currentDir.split('/').filter(Boolean);
+  var parts = currentDir.split('/').filter(Boolean);
   parts.pop();
-  const parent = parts.join('/') || '.';
+  var parent = parts.join('/') || '.';
   enterDir(parent);
+}
+
+function fileComparator(a, b) {
+  if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+  var r = 0;
+  if (fileSortKey === 'size') r = (Number(a.size) || 0) - (Number(b.size) || 0);
+  else r = String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
+  return fileSortAsc ? r : -r;
+}
+
+function renderFileList() {
+  var list = byId('fileList');
+  if (!list) return;
+  var entries = fileEntries.slice();
+  if (fileFilter) {
+    var q = fileFilter.toLowerCase();
+    entries = entries.filter(function (f) { return String(f.name).toLowerCase().indexOf(q) >= 0; });
+  }
+  entries.sort(fileComparator);
+
+  var total = entries.length;
+  var pages = Math.max(1, Math.ceil(total / FILE_PAGE_SIZE));
+  if (filePage > pages) filePage = pages;
+  if (filePage < 1) filePage = 1;
+  var start = (filePage - 1) * FILE_PAGE_SIZE;
+  lastPageItems = entries.slice(start, start + FILE_PAGE_SIZE);
+
+  if (!total) {
+    list.innerHTML = '<div class="table-empty">空目录</div>';
+    byId('filePager').innerHTML = '';
+    updateBatchUI();
+    return;
+  }
+
+  var rows = lastPageItems.map(function (f) {
+    var checked = selectedFiles.has(f.path) ? ' checked' : '';
+    var safeName = escapeHtml(f.name);
+    return `<tr data-path="${escAttr(f.path)}" data-dir="${f.isDir ? 1 : 0}">
+      <td class="cell-check"><input type="checkbox" class="row-check" data-path="${escAttr(f.path)}"${checked} aria-label="选择 ${safeName}"></td>
+      <td><span class="file-name"><span class="${f.isDir ? 'dir-icon' : 'file-icon'}" aria-hidden="true">${f.isDir ? '📁' : '📄'}</span><span>${safeName}</span></span></td>
+      <td>${f.isDir ? '<span class="badge badge-outline">目录</span>' : '<span class="badge badge-outline">文件</span>'}</td>
+      <td class="num">${f.isDir ? '-' : formatSize(f.size)}</td>
+      <td class="cell-actions">
+        <button class="button button-sm button-outline" type="button" data-act="${f.isDir ? 'enter' : 'open'}" data-path="${escAttr(f.path)}">${f.isDir ? '进入' : '编辑'}</button>
+        <button class="button button-sm button-danger" type="button" data-act="delete" data-path="${escAttr(f.path)}">删除</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  list.innerHTML = `<table class="data-table">
+    <thead><tr>
+      <th class="cell-check"><input type="checkbox" id="checkAllFiles" aria-label="全选当前页"></th>
+      <th data-sort="name">名称 <span class="sort-mark" aria-hidden="true">${fileSortKey === 'name' ? (fileSortAsc ? '▲' : '▼') : ''}</span></th>
+      <th>类型</th>
+      <th data-sort="size" class="num">大小 <span class="sort-mark" aria-hidden="true">${fileSortKey === 'size' ? (fileSortAsc ? '▲' : '▼') : ''}</span></th>
+      <th>操作</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+
+  var allChecked = lastPageItems.length > 0 && lastPageItems.every(function (f) { return selectedFiles.has(f.path); });
+  byId('checkAllFiles').checked = allChecked;
+  renderPager(pages);
+  updateBatchUI();
+}
+
+function renderPager(pages) {
+  var pager = byId('filePager');
+  if (!pager) return;
+  if (pages <= 1) { pager.innerHTML = ''; return; }
+  var items = [];
+  items.push('<button class="button button-sm" type="button" data-page="' + (filePage - 1) + '"' + (filePage <= 1 ? ' disabled' : '') + '>上一页</button>');
+  var windowPages = [];
+  for (var p = 1; p <= pages; p++) {
+    if (p === 1 || p === pages || Math.abs(p - filePage) <= 1) windowPages.push(p);
+  }
+  var prev = 0;
+  windowPages.forEach(function (p) {
+    if (prev && p - prev > 1) items.push('<span class="batch-note">…</span>');
+    items.push('<button class="button button-sm" type="button" data-page="' + p + '"' + (p === filePage ? ' aria-current="page"' : '') + '>' + p + '</button>');
+    prev = p;
+  });
+  items.push('<button class="button button-sm" type="button" data-page="' + (filePage + 1) + '"' + (filePage >= pages ? ' disabled' : '') + '>下一页</button>');
+  pager.innerHTML = items.join('');
+}
+
+function updateBatchUI() {
+  var n = selectedFiles.size;
+  var note = byId('selectedCount');
+  var btn = byId('batchDeleteBtn');
+  if (note) note.textContent = n ? ('已选择 ' + n + ' 项') : '未选择文件';
+  if (btn) btn.disabled = n === 0;
+}
+
+function handleFileAction(act, path) {
+  if (act === 'enter') enterDir(path);
+  else if (act === 'open') openFile(path);
+  else if (act === 'delete') deleteFile(path);
+}
+
+function bindFileList() {
+  var list = byId('fileList');
+  list.addEventListener('click', function (e) {
+    var th = e.target.closest('th[data-sort]');
+    if (th) {
+      var key = th.dataset.sort;
+      if (fileSortKey === key) fileSortAsc = !fileSortAsc;
+      else { fileSortKey = key; fileSortAsc = true; }
+      syncSortControls();
+      renderFileList();
+      return;
+    }
+    var actBtn = e.target.closest('[data-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      handleFileAction(actBtn.dataset.act, actBtn.dataset.path);
+      return;
+    }
+    var row = e.target.closest('tr[data-path]');
+    if (row && !e.target.closest('input[type="checkbox"]')) {
+      handleFileAction(row.dataset.dir === '1' ? 'enter' : 'open', row.dataset.path);
+    }
+  });
+  list.addEventListener('change', function (e) {
+    var cb = e.target.closest('input.row-check');
+    if (cb) {
+      if (cb.checked) selectedFiles.add(cb.dataset.path);
+      else selectedFiles.delete(cb.dataset.path);
+      updateBatchUI();
+      return;
+    }
+    if (e.target.id === 'checkAllFiles') {
+      lastPageItems.forEach(function (f) {
+        if (e.target.checked) selectedFiles.add(f.path);
+        else selectedFiles.delete(f.path);
+      });
+      renderFileList();
+    }
+  });
+  byId('filePager').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-page]');
+    if (!btn || btn.disabled) return;
+    filePage = parseInt(btn.dataset.page, 10) || 1;
+    renderFileList();
+  });
+  byId('fileSearch').addEventListener('input', function (e) {
+    fileFilter = e.target.value.trim();
+    filePage = 1;
+    renderFileList();
+  });
+  byId('fileSortKey').addEventListener('change', function (e) {
+    fileSortKey = e.target.value;
+    filePage = 1;
+    renderFileList();
+  });
+  byId('fileSortDir').addEventListener('click', function () {
+    fileSortAsc = !fileSortAsc;
+    syncSortControls();
+    renderFileList();
+  });
+}
+function syncSortControls() {
+  var key = byId('fileSortKey');
+  var dir = byId('fileSortDir');
+  if (key) key.value = fileSortKey;
+  if (dir) dir.textContent = fileSortAsc ? '升序' : '降序';
+}
+
+async function batchDelete() {
+  if (!selectedFiles.size) return;
+  var ok = await openConfirm('确定删除选中的 ' + selectedFiles.size + ' 项？此操作不可撤销。', '删除');
+  if (!ok) return;
+  var paths = Array.from(selectedFiles);
+  var done = 0, failed = 0;
+  setLoading(byId('batchDeleteBtn'), true);
+  for (var i = 0; i < paths.length; i++) {
+    try {
+      var r = await fetch('/api/admin/file_delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: currentTarget, path: paths[i] })
+      });
+      var d = await r.json();
+      if (d.ok) done++; else failed++;
+    } catch (e) { failed++; }
+  }
+  setLoading(byId('batchDeleteBtn'), false);
+  toast('删除完成：成功 ' + done + ' 项' + (failed ? '，失败 ' + failed + ' 项' : ''), failed ? 'warning' : 'success');
+  selectedFiles.clear();
+  await refreshFileList();
 }
 
 function openFile(path) {
   fetch('/api/admin/file_read', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ target: currentTarget, path })
-  }).then(r => r.json()).then(d => {
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target: currentTarget, path: path })
+  }).then(function (r) { return r.json(); }).then(function (d) {
     if (d.content !== undefined) {
       showModal(`
-        <h3>编辑文件</h3>
-        <textarea style="width:100%;min-height:300px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;font-family:monospace;font-size:12px;resize:vertical" id="editFileContent">${escapeHtml(d.content)}</textarea>
+        <h3 class="modal-title">编辑文件</h3>
+        <p class="modal-body modal-path">${escapeHtml(path)}</p>
+        <div class="field">
+          <label for="editFileContent" class="visually-hidden">文件内容</label>
+          <textarea id="editFileContent" class="textarea mono" style="min-height:300px;font-size:var(--yq-text-xs)">${escapeHtml(d.content)}</textarea>
+        </div>
         <div class="modal-actions">
-          <button class="btn-cancel" onclick="closeModal()">取消</button>
-          <button class="btn-danger" onclick="deleteFile('${path}')">删除</button>
-          <button class="btn-primary" onclick="saveFile('${path}', document.getElementById('editFileContent').value)">保存</button>
+          <button class="button button-outline" type="button" data-action="close">取消</button>
+          <button class="button button-danger" type="button" data-action="delete-file" data-path="${escAttr(path)}">删除</button>
+          <button class="button button-primary" type="button" data-action="save-file" data-path="${escAttr(path)}">保存</button>
         </div>
       `);
+    } else {
+      toast('读取文件失败: ' + (d.error || '未知错误'), 'error');
     }
-  });
+  }).catch(function () { toast('读取文件失败', 'error'); });
 }
 
 async function saveFile(path, content) {
-  const r = await fetch('/api/admin/file_write', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ target: currentTarget, path, content })
-  });
-  const d = await r.json();
-  toast(d.message || '已保存');
-  if (d.ok) closeModal();
+  var btn = document.querySelector('#modalContent [data-action="save-file"]');
+  setLoading(btn, true);
+  try {
+    var r = await fetch('/api/admin/file_write', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: currentTarget, path: path, content: content })
+    });
+    var d = await r.json();
+    toast(d.message || (d.ok ? '已保存' : '保存失败'), d.ok ? 'success' : 'error');
+    if (d.ok) closeModal();
+  } catch (e) {
+    toast('保存失败: ' + e.message, 'error');
+  } finally {
+    setLoading(btn, false);
+  }
 }
 
 async function deleteFile(path) {
-  if (!confirm('确定删除 ' + path + ' ？')) return;
-  const r = await fetch('/api/admin/file_delete', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ target: currentTarget, path })
-  });
-  const d = await r.json();
-  toast(d.message || '已删除');
-  if (d.ok) { closeModal(); refreshFileList(); }
+  var ok = await openConfirm('确定删除 ' + path + ' ？此操作不可撤销。', '删除');
+  if (!ok) return;
+  try {
+    var r = await fetch('/api/admin/file_delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: currentTarget, path: path })
+    });
+    var d = await r.json();
+    toast(d.message || (d.ok ? '已删除' : '删除失败'), d.ok ? 'success' : 'error');
+    if (d.ok) { closeModal(); await refreshFileList(); }
+  } catch (e) {
+    toast('删除失败: ' + e.message, 'error');
+  }
 }
 
 function showNewFileModal() {
   showModal(`
-    <h3>新建文件</h3>
-    <input id="newFileName" placeholder="文件名 (如: test.txt)" style="width:100%;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:var(--card2);color:var(--text);font-size:14px;outline:none;margin-bottom:12px">
-    <textarea id="newFileContent" placeholder="文件内容" style="width:100%;min-height:200px;background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;font-family:monospace;font-size:12px;resize:vertical"></textarea>
+    <h3 class="modal-title">新建文件</h3>
+    <div class="field">
+      <label for="newFileName">文件名</label>
+      <input id="newFileName" class="input" placeholder="例如 test.txt">
+    </div>
+    <div class="field">
+      <label for="newFileContent">文件内容</label>
+      <textarea id="newFileContent" class="textarea mono" style="min-height:200px;font-size:var(--yq-text-xs)" placeholder="留空则创建空文件"></textarea>
+    </div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">取消</button>
-      <button class="btn-primary" onclick="createNewFile()">创建</button>
+      <button class="button button-outline" type="button" data-action="close">取消</button>
+      <button class="button button-primary" type="button" data-action="create-file">创建</button>
     </div>
   `);
 }
 
 async function createNewFile() {
-  const name = document.getElementById('newFileName').value.trim();
-  const content = document.getElementById('newFileContent').value;
-  if (!name) { toast('请输入文件名'); return; }
-  const path = (currentDir === '.' ? '' : currentDir) + '/' + name;
-  const r = await fetch('/api/admin/file_write', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ target: currentTarget, path, content })
-  });
-  const d = await r.json();
-  toast(d.message || '已创建');
-  if (d.ok) { closeModal(); refreshFileList(); }
+  var name = byId('newFileName').value.trim();
+  var content = byId('newFileContent').value;
+  if (!name) { toast('请输入文件名', 'error'); return; }
+  var path = (currentDir === '.' ? '' : currentDir) + '/' + name;
+  var btn = document.querySelector('#modalContent [data-action="create-file"]');
+  setLoading(btn, true);
+  try {
+    var r = await fetch('/api/admin/file_write', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: currentTarget, path: path, content: content })
+    });
+    var d = await r.json();
+    toast(d.message || (d.ok ? '已创建' : '创建失败'), d.ok ? 'success' : 'error');
+    if (d.ok) { closeModal(); await refreshFileList(); }
+  } catch (e) {
+    toast('创建失败: ' + e.message, 'error');
+  } finally {
+    setLoading(btn, false);
+  }
 }
 
 function showUploadModal() {
   showModal(`
-    <h3>上传文件</h3>
-    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">将文件拖拽到下方区域，或点击选择</p>
-    <div style="border:2px dashed rgba(255,255,255,.15);border-radius:12px;padding:40px;text-align:center;cursor:pointer" onclick="document.getElementById('fileUpload').click()">
-      <div style="font-size:32px;margin-bottom:8px">📤</div>
-      <div style="color:var(--text2);font-size:13px">点击选择文件</div>
-    </div>
-    <input type="file" id="fileUpload" style="display:none" multiple onchange="uploadFiles(this.files)">
-    <div id="uploadProgress" style="margin-top:12px;font-size:12px;color:var(--text2)"></div>
+    <h3 class="modal-title">上传文件</h3>
+    <p class="modal-body">将文件上传到当前目录（${escapeHtml(currentDir)}），单个文件过大会占用带宽，请分批上传。</p>
+    <div class="upload-drop" id="uploadDrop">点击选择文件（可多选）</div>
+    <input type="file" id="fileUpload" class="visually-hidden" multiple onchange="uploadFiles(this.files)">
+    <div class="upload-progress" id="uploadProgress" role="status"></div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">关闭</button>
+      <button class="button button-outline" type="button" data-action="close">关闭</button>
     </div>
   `);
+  byId('uploadDrop').addEventListener('click', function () { byId('fileUpload').click(); });
 }
 
 async function uploadFiles(files) {
-  const progress = document.getElementById('uploadProgress');
-  for (const file of files) {
-    progress.textContent = '上传: ' + file.name + '...';
-    const content = await file.text();
-    const path = (currentDir === '.' ? '' : currentDir) + '/' + file.name;
-    const r = await fetch('/api/admin/file_write', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ target: currentTarget, path, content })
-    });
-    const d = await r.json();
-    if (!d.ok) {
-      progress.textContent = '❌ ' + file.name + ' 上传失败';
-      return;
-    }
+  var progress = byId('uploadProgress');
+  var ok = 0, failed = 0;
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    progress.textContent = '上传中: ' + file.name + ' …';
+    try {
+      var content = await file.text();
+      var path = (currentDir === '.' ? '' : currentDir) + '/' + file.name;
+      var r = await fetch('/api/admin/file_write', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: currentTarget, path: path, content: content })
+      });
+      var d = await r.json();
+      if (d.ok) ok++; else failed++;
+    } catch (e) { failed++; }
   }
-  progress.textContent = '✅ 上传完成';
-  refreshFileList();
+  progress.textContent = '✅ 上传完成：成功 ' + ok + ' 个' + (failed ? '，失败 ' + failed + ' 个' : '');
+  toast('上传完成：成功 ' + ok + ' 个' + (failed ? '，失败 ' + failed + ' 个' : ''), failed ? 'warning' : 'success');
+  await refreshFileList();
 }
 
-// ===== Config =====
+// ===== 配置 =====
 async function loadConfig() {
-  const target = document.getElementById('configTarget').value;
-  const file = document.getElementById('configFile').value;
-
+  var target = byId('configTarget').value;
+  var file = byId('configFile').value;
+  var btn = byId('loadConfigBtn');
+  setLoading(btn, true);
   try {
-    const r = await fetch('/api/admin/config_get', {
+    var r = await fetch('/api/admin/config_get', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ target, file })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, file: file })
     });
-    const d = await r.json();
+    var d = await r.json();
     if (d.content !== undefined) {
-      document.getElementById('configEditor').value = d.content;
-      document.getElementById('configFilePath').textContent = '/' + file + ' (' + target + ')';
+      byId('configEditor').value = d.content;
+      byId('configFilePath').textContent = '/' + file + ' (' + target + ')';
       configLoaded = true;
+      toast('配置已加载', 'success');
     } else {
-      toast('加载失败: ' + (d.error || '未知错误'));
+      toast('加载失败: ' + (d.error || '未知错误'), 'error');
     }
   } catch (e) {
-    toast('加载配置失败: ' + e.message);
+    toast('加载配置失败: ' + e.message, 'error');
+  } finally {
+    setLoading(btn, false);
   }
 }
 
 async function saveConfig() {
-  if (!configLoaded) { toast('请先加载配置'); return; }
-  const target = document.getElementById('configTarget').value;
-  const file = document.getElementById('configFile').value;
-  const content = document.getElementById('configEditor').value;
-
+  if (!configLoaded) { toast('请先加载配置', 'warning'); return; }
+  var target = byId('configTarget').value;
+  var file = byId('configFile').value;
+  var content = byId('configEditor').value;
+  var btn = byId('saveConfigBtn');
+  setLoading(btn, true);
   try {
-    const r = await fetch('/api/admin/config_set', {
+    var r = await fetch('/api/admin/config_set', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ target, file, content })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, file: file, content: content })
     });
-    const d = await r.json();
-    toast(d.message || (d.ok ? '已保存' : '保存失败'));
+    var d = await r.json();
+    toast(d.message || (d.ok ? '已保存' : '保存失败'), d.ok ? 'success' : 'error');
   } catch (e) {
-    toast('保存失败: ' + e.message);
+    toast('保存失败: ' + e.message, 'error');
+  } finally {
+    setLoading(btn, false);
   }
 }
 
-// ===== Server Action =====
+// ===== 服务器操作（危险：二次确认，服务端仍做权限校验） =====
 async function serverAction(target, action) {
-  if (!confirm('确定' + (action === 'stop' ? '停止' : '重启') + ' ' + target + ' 服务器？')) return;
-  const r = await fetch('/api/admin/server_action', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ target, action })
-  });
-  const d = await r.json();
-  toast(d.message || (d.ok ? '已发送' : '失败'));
+  var label = action === 'stop' ? '停止' : '重启';
+  var ok = await openConfirm('确定' + label + ' ' + target + ' 服务器？', label);
+  if (!ok) return;
+  try {
+    var r = await fetch('/api/admin/server_action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, action: action })
+    });
+    var d = await r.json();
+    toast(d.message || (d.ok ? '已发送' : '操作失败'), d.ok ? 'success' : 'error');
+  } catch (e) {
+    toast('操作失败: ' + e.message, 'error');
+  }
 }
 
-// ===== Password =====
+// ===== 密码 =====
 async function changePassword() {
-  const oldPw = document.getElementById('oldPw').value;
-  const newPw = document.getElementById('newPw').value;
-  if (!newPw || newPw.length < 6) { toast('新密码至少6位'); return; }
-
-  const r = await fetch('/api/admin/change_password', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw })
-  });
-  const d = await r.json();
-  toast(d.message || (d.ok ? '密码已修改' : '修改失败'));
-  if (d.ok) { document.getElementById('oldPw').value = ''; document.getElementById('newPw').value = ''; }
+  var oldPw = byId('oldPw').value;
+  var newPw = byId('newPw').value;
+  var statusEl = byId('pwStatus');
+  if (!oldPw) { statusEl.textContent = '请输入旧密码'; return; }
+  if (!newPw || newPw.length < 6) { statusEl.textContent = '新密码至少 6 位'; return; }
+  var btn = byId('changePwBtn');
+  setLoading(btn, true);
+  statusEl.textContent = '';
+  try {
+    var r = await fetch('/api/admin/change_password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw })
+    });
+    var d = await r.json();
+    toast(d.message || (d.ok ? '密码已修改' : '修改失败'), d.ok ? 'success' : 'error');
+    statusEl.textContent = d.ok ? '修改成功' : (d.error || '修改失败');
+    if (d.ok) { byId('oldPw').value = ''; byId('newPw').value = ''; }
+  } catch (e) {
+    toast('修改失败: ' + e.message, 'error');
+    statusEl.textContent = '网络错误';
+  } finally {
+    setLoading(btn, false);
+  }
 }
 
-// ===== Modal =====
+// ===== 弹窗 =====
 function showModal(html) {
-  document.getElementById('modalContent').innerHTML = html;
-  document.getElementById('modalOverlay').classList.add('open');
+  byId('modalContent').innerHTML = html;
+  byId('modalOverlay').classList.add('open');
 }
 function closeModal() {
-  document.getElementById('modalOverlay').classList.remove('open');
+  byId('modalOverlay').classList.remove('open');
+  byId('modalContent').innerHTML = '';
 }
-document.getElementById('modalOverlay').addEventListener('click', (e) => {
-  if (e.target === e.currentTarget) closeModal();
-});
+function bindModal() {
+  byId('modalOverlay').addEventListener('click', function (e) {
+    if (e.target === e.currentTarget) closeModal();
+  });
+  byId('modalContent').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    var action = btn.dataset.action;
+    if (action === 'close') closeModal();
+    else if (action === 'save-file') saveFile(btn.dataset.path, byId('editFileContent').value);
+    else if (action === 'delete-file') deleteFile(btn.dataset.path);
+    else if (action === 'create-file') createNewFile();
+  });
+}
 
-// ===== Utils =====
+// ===== 工具 =====
 function formatSize(bytes) {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
-  return (bytes/1024/1024).toFixed(1) + ' MB';
+  var n = Number(bytes) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
 }
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
+// ===== 启动绑定 =====
+document.addEventListener('DOMContentLoaded', function () {
+  bindThemeButton();
+  bindSidebar();
+  bindFileList();
+  bindModal();
+  syncSortControls();
+  renderPublicAddress();
+  if (window.yqLoadConfig) window.yqLoadConfig(renderPublicAddress);
 
-// Check login status on load
-(async function() {
-  // Try to check if already logged in
-  const r = await fetch('/api/admin/dashboard');
-  if (r.ok) {
-    document.getElementById('loginPage').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    init();
-  }
-})();
+  byId('confirmOk').addEventListener('click', function () { settleConfirm(true); });
+  byId('confirmCancel').addEventListener('click', function () { settleConfirm(false); });
+  byId('confirmBackdrop').addEventListener('click', function (e) {
+    if (e.target === e.currentTarget) settleConfirm(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (byId('confirmBackdrop').classList.contains('open')) settleConfirm(false);
+    else if (byId('modalOverlay').classList.contains('open')) closeModal();
+    else if (isMobile() && byId('adminSidebar').classList.contains('open')) closeSidebar();
+  });
+
+  byId('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    doLogin();
+  });
+
+  byId('consoleTarget').addEventListener('change', function () {
+    refreshConsole();
+    if (consoleRefreshInterval) clearInterval(consoleRefreshInterval);
+    consoleRefreshInterval = setInterval(refreshConsole, 5000);
+  });
+
+  // 服务器卡快捷命令（事件委托）
+  byId('serverCards').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cmd]');
+    if (!btn) return;
+    execQuickCmd(btn.dataset.target, btn.dataset.cmd);
+  });
+
+  // 已登录则直接进入后台
+  (async function () {
+    try {
+      var r = await fetch('/api/admin/dashboard');
+      if (r.ok) {
+        byId('loginPage').style.display = 'none';
+        byId('app').style.display = 'flex';
+        init();
+      }
+    } catch (e) { /* 未登录：停留在登录卡 */ }
+  })();
+});
 </script>
 </body>
 </html>
