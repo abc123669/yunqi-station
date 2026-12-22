@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN" data-theme-default="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="/js/theme.js?v=20261201s"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+    <title>登录 — 云栖小站</title>
+    <meta name="theme-color" content="#0b1016" />
+    <link rel="stylesheet" href="/css/style.css?v=20261201s" />
+    <link rel="stylesheet" href="/css/site.css?v=20261201s" />
+    <script defer src="/js/site-shell.js?v=20261201s"></script>
+    <link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="/cloud-icon.png" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="stylesheet" href="/css/qiguang.css?v=20261201s" />
+    <link rel="stylesheet" href="/css/chronicle.css?v=3" />
+    <script defer src="/js/qiguang.js?v=20261201s"></script>
+    <script defer src="/js/login.js?v=1"></script>
+  </head>
+  <body class="site-page" data-page="login">
+    <header class="site-header" data-site-header></header>
+    <main class="site-main" id="main-content" tabindex="-1">
+      <div class="folio gate">
+        <section class="welcome">
+          <div class="q-sec">
+            <span class="n">云栖</span><span class="zh">玩家通行证</span><span class="rule"></span>
+          </div>
+          <h1 class="q-title">欢迎<br /><span class="it">Yunqi</span>回来</h1>
+          <p>云海之上，留着你的一方天地。</p>
+        </section>
+        <form id="gate" class="q-panel q-ticks">
+          <div class="modes">
+            <button type="button" aria-pressed="true">登录</button
+            ><button type="button" aria-pressed="false">注册</button>
+          </div>
+          <p id="guide">使用 Minecraft 游戏账号登录</p>
+          <label
+            >游戏用户名<input
+              class="input"
+              name="username"
+              required
+              autocomplete="username"
+              placeholder="你的游戏 ID"
+              maxlength="16"
+              autocapitalize="none"
+              spellcheck="false"
+          /></label>
+          <label
+            >密码<span class="secret"
+              ><input
+                class="input"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="游戏密码"
+              /><button type="button" id="eye">显示</button></span
+            ></label
+          >
+          <label hidden
+            >确认密码<input
+              class="input"
+              name="again"
+              type="password"
+              placeholder="再输入一次密码"
+              autocomplete="new-password"
+              disabled
+          /></label>
+          <div id="feedback" role="status"></div>
+          <button class="button button-primary" type="submit">登录</button>
+          <a class="gateHome" href="/">返回首页</a>
+        </form>
+      </div>
+    </main>
+    <footer class="site-footer" data-site-footer></footer>
+  </body>
+</html>

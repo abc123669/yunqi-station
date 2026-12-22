@@ -38,6 +38,7 @@ function callRewardBridge(username, days) {
     const urlObj = new URL(endpoint);
     const payload = JSON.stringify({ username, days });
     const lib = urlObj.protocol === 'https:' ? https : http;
+    const uncertain = error => reject(Object.assign(error,{deliveryUnknown:true}));
     const req = lib.request({
       hostname: urlObj.hostname,
       port: urlObj.port || (urlObj.protocol === 'https:' ? 443 : 80),
@@ -50,6 +51,9 @@ function callRewardBridge(username, days) {
         'Authorization': 'Bearer ' + token
       }
     }, res => {
+      res.setEncoding('utf8');
+      res.once('aborted',()=>uncertain(new Error('发奖响应中断，请核对游戏服记录')));
+      res.once('error',uncertain);
       let body = '';
       res.on('data', chunk => { body += chunk; });
       res.on('end', () => {
@@ -57,15 +61,16 @@ function callRewardBridge(username, days) {
         try { parsed = JSON.parse(body); } catch (_) {}
         if (res.statusCode >= 200 && res.statusCode < 300 && parsed && parsed.ok) {
           resolve(parsed);
+        } else if(!parsed || typeof parsed.ok!=='boolean') {
+          uncertain(new Error('发奖响应不完整，请核对游戏服记录'));
         } else {
           reject(new Error((parsed && parsed.error) || ('HTTP ' + res.statusCode)));
         }
       });
     });
-    req.on('timeout', () => {
-      req.destroy(new Error('Reward bridge request timed out'));
-    });
-    req.on('error', reject);
+    const timer=setTimeout(()=>req.destroy(new Error('发奖响应超时，请核对游戏服记录')),8000);
+    req.once('close',()=>clearTimeout(timer));
+    req.once('error', e=>req.socket?.bytesWritten ? uncertain(e) : reject(e));
     req.write(payload);
     req.end();
   });
@@ -97,6 +102,7 @@ function createRewardEngine(db) {
       INSERT INTO survey_rewards (survey_id, response_id, username, reward_type, reward_days, extra_chars, status, detail, created_at, updated_at)
       VALUES (?, ?, ?, 'vip', ?, ?, ?, ?, ?, ?)
     `),
+    claim: db.prepare("UPDATE survey_rewards SET status='pending', updated_at=? WHERE id=? AND status='failed'"),
     updateStatus: db.prepare('UPDATE survey_rewards SET status = ?, detail = ?, updated_at = ? WHERE id = ?'),
     listBySurvey: db.prepare('SELECT * FROM survey_rewards WHERE survey_id = ? ORDER BY created_at DESC LIMIT 200')
   };
@@ -114,6 +120,10 @@ function createRewardEngine(db) {
     }
 
     const existing = stmts.getBySurveyUser.get(survey.id, cleanUser);
+    if (existing && existing.status!=='granted') {
+      return {eligible:false, alreadyGranted:false, status:existing.status,days:existing.reward_days,
+        username:cleanUser,message:existing.status==='pending'?'你的问卷奖励正在处理中。':'你的问卷奖励已登记，发放结果待管理员核对。'};
+    }
     if (existing) {
       return {
         eligible: false,
@@ -142,18 +152,16 @@ function createRewardEngine(db) {
       );
       rewardId = info.lastInsertRowid;
     } catch (e) {
-      return {
-        eligible: false,
-        alreadyGranted: true,
-        status: 'duplicate',
-        days: decision.days,
-        username: cleanUser,
-        message: '你的游戏账号 ' + cleanUser + ' 已登记过本次问卷奖励。'
-      };
+      const row=stmts.getBySurveyUser.get(survey.id,cleanUser);
+      if(!row)throw e;
+      return {eligible:false,alreadyGranted:row.status==='granted',status:row.status,
+        days:row.reward_days,username:cleanUser,message:'该账号已登记，请查看奖励状态。'};
     }
 
+    let delivered=false;
     try {
       const bridgeRes = await callRewardBridge(cleanUser, decision.days);
+      delivered=true;
       stmts.updateStatus.run('granted', JSON.stringify(bridgeRes).slice(0, 500), Date.now(), rewardId);
       const tierHint = decision.qualifiedForFive
         ? '你认真写了超过 10 个字的建议，已触发满额 5 天 VIP 奖励！如果写得特别走心，腐竹看后台时还会额外给你发奖励。'
@@ -166,14 +174,16 @@ function createRewardEngine(db) {
         message: '已自动为游戏账号 ' + cleanUser + ' 发放 ' + decision.days + ' 天 VIP（若原有临时 VIP 会自动叠加）。' + tierHint
       };
     } catch (e) {
-      stmts.updateStatus.run('failed', String(e.message || e).slice(0, 500), Date.now(), rewardId);
+      if(delivered)throw e;
+      const status=e.deliveryUnknown?'unknown':'failed';
+      stmts.updateStatus.run(status, String(e.message || e).slice(0, 500), Date.now(), rewardId);
       console.error('[Surveys] VIP reward grant failed for ' + cleanUser + ':', e.message);
       return {
         eligible: true,
-        status: 'failed',
+        status,
         days: decision.days,
         username: cleanUser,
-        message: '答卷已保存成功！你的 ' + decision.days + ' 天 VIP 奖励已登记到账号 ' + cleanUser + '，但刚才游戏服暂时没连上，腐竹看到后台记录后会为你补发。'
+        message: '答卷已保存成功！你的 ' + decision.days + ' 天 VIP 奖励已登记到账号 ' + cleanUser + '，发放结果请联系管理员核对。'
       };
     }
   }
@@ -182,12 +192,17 @@ function createRewardEngine(db) {
     const row = stmts.getById.get(rewardId, surveyId);
     if (!row) return { ok: false, error: '未找到该发奖记录' };
     if (row.status === 'granted') return { ok: true, alreadyGranted: true, row };
+    if(!stmts.claim.run(Date.now(),row.id).changes)
+      return {ok:false,busy:true,error:'正在处理或结果尚待核对，请勿重复发放'};
+    let delivered=false;
     try {
       const bridgeRes = await callRewardBridge(row.username, row.reward_days);
+      delivered=true;
       stmts.updateStatus.run('granted', JSON.stringify(bridgeRes).slice(0, 500), Date.now(), row.id);
       return { ok: true, row: stmts.getById.get(row.id, surveyId) };
     } catch (e) {
-      stmts.updateStatus.run('failed', String(e.message || e).slice(0, 500), Date.now(), row.id);
+      if(delivered)throw e;
+      stmts.updateStatus.run(e.deliveryUnknown?'unknown':'failed', String(e.message || e).slice(0, 500), Date.now(), row.id);
       return { ok: false, error: e.message };
     }
   }

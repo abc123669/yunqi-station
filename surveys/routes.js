@@ -317,9 +317,15 @@ function registerSurveyRoutes(app, store, db) {
 
       const compiled = compileSurveyPresentation(survey, '#yqSurveyRoot');
 
-      const reward = await rewardEngine.grantForSubmission(survey, record, identity.username, validation.answers);
+      let reward;
+      try {
+        reward=await rewardEngine.grantForSubmission(survey,record,identity.username,validation.answers);
+      }catch(err){
+        console.error('[Surveys] reward status unavailable',record.id,err.code||err.name);
+        reward={status:'unknown',message:'答卷已保存，奖励状态请联系管理员核对。'};
+      }
       const thankYouMessage = (reward && reward.message)
-        ? (reward.message + ' 点击下方按钮可直接查看大家目前的投票统计。')
+        ? (reward.message + (canViewResults?' 点击下方按钮可直接查看大家目前的投票统计。':''))
         : survey.thank_you_message;
 
       res.status(201).json({
@@ -551,7 +557,7 @@ function registerSurveyRoutes(app, store, db) {
   adminRouter.post('/:id/rewards/:rewardId/retry', async (req, res) => {
     try {
       const r = await rewardEngine.retryReward(req.params.id, parseInt(req.params.rewardId, 10));
-      if (!r.ok) return res.status(502).json(r);
+      if (!r.ok) return res.status(r.busy?409:502).json(r);
       res.json(r);
     } catch (e) {
       res.status(500).json({ ok: false, error: '补发失败' });

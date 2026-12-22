@@ -69,7 +69,7 @@
     }
   }
 
-  const CONFIG_FALLBACK = Object.freeze({ publicAddress: 'mc.example.com', copyText: 'mc.example.com' });
+  const CONFIG_FALLBACK = Object.freeze({ publicAddress: 'mc.yunqimc.cn', copyText: 'mc.yunqimc.cn' });
   let configRequest;
   window.YQ_CONFIG = null;
 

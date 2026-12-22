@@ -102,52 +102,26 @@ module.exports = function(app, httpServer, sessionMiddleware) {
   // 仪表盘概览
   app.get('/api/admin/dashboard', requireAdmin, async (req, res) => {
     const summary = { totalPlayers: 0, serverCount: relays.size, servers: [] };
-    const promises = [];
-    for (const [id, relay] of relays) {
-      promises.push(
-        sendToRelay(relay.ws, 'velocity', 'status', {})
-          .then(data => {
-            if (data) {
-              summary.totalPlayers += data.players || 0;
-              summary.servers.push({
-                id, type: 'proxy',
-                online: data.online, players: data.players,
-                maxPlayers: data.maxPlayers, version: data.version,
-                playerList: data.playerList || []
-              });
-            }
-          }).catch(() => {})
-      );
-      promises.push(
-        sendToRelay(relay.ws, 'survival', 'status', {})
-          .then(data => {
-            if (data) {
-              summary.totalPlayers += data.players || 0;
-              summary.servers.push({
-                id: id + '-survival', type: 'survival',
-                online: data.online, players: data.players,
-                maxPlayers: data.maxPlayers, version: data.version,
-                tps: data.tps, memory: data.memory, worlds: data.worlds,
-                playerList: data.playerList || []
-              });
-            }
-          }).catch(() => {})
-      );
-      promises.push(
-        sendToRelay(relay.ws, 'lobby', 'status', {})
-          .then(data => {
-            if (data) {
-              summary.servers.push({
-                id: id + '-lobby', type: 'lobby',
-                online: data.online, players: data.players,
-                maxPlayers: data.maxPlayers, version: data.version,
-                playerList: data.playerList || []
-              });
-            }
-          }).catch(() => {})
-      );
+    const snapshots = await Promise.all([...relays].map(async ([id,relay])=>{
+      const targets = ['velocity','survival','lobby'].filter(t=>relay.servers.includes(t));
+      const list=await Promise.all(targets.map(async target=>{
+        try {
+          const d=await sendToRelay(relay.ws,target,'status',{});
+          if(!d || d.ok===false || d.error)return null;
+          return { id:target==='velocity'?id:id+'-'+target,
+            type:target==='velocity'?'proxy':target, online:d.online, players:d.players,
+            maxPlayers:d.maxPlayers,version:d.version,playerList:d.playerList||[],
+            tps:d.tps,memory:d.memory,worlds:d.worlds };
+        } catch { return null; }
+      }));
+      return list.filter(Boolean);
+    }));
+    for(const rows of snapshots){
+      summary.servers.push(...rows);
+      const proxy=rows.find(r=>r.type==='proxy' && r.online!==false && r.players!=null && Number.isFinite(+r.players));
+      summary.totalPlayers+=proxy?Number(proxy.players):rows.filter(r=>r.type!=='proxy'&&r.online!==false)
+        .reduce((n,r)=>n+(Number(r.players)||0),0);
     }
-    await Promise.all(promises);
     res.json({ ok: true, ...summary });
   });
 
@@ -309,7 +283,7 @@ module.exports = function(app, httpServer, sessionMiddleware) {
             authenticated = true;
             serverId = msg.serverId || clientIp;
             relays.set(serverId, {
-              ws, servers: msg.servers || [],
+              ws, servers: Array.isArray(msg.servers) ? msg.servers : [],
               connectedAt: Date.now(), ip: clientIp
             });
             clearTimeout(authTimer);
@@ -326,7 +300,7 @@ module.exports = function(app, httpServer, sessionMiddleware) {
     });
 
     ws.on('close', () => {
-      if (serverId) {
+      if (serverId && relays.get(serverId)?.ws === ws) {
         relays.delete(serverId);
         console.log(`[AdminRelay] ❌ ${serverId} 断开`);
       }
@@ -346,42 +320,49 @@ module.exports = function(app, httpServer, sessionMiddleware) {
 
 function findRelay(target) {
   for (const [id, relay] of relays) {
-    if (relay.servers.includes(target)) return relay.ws;
+    if (relay.ws.readyState===1 && relay.servers.includes(target)) return relay.ws;
   }
   throw new Error(`没有找到 ${target} 的中继连接`);
 }
 
-function sendToRelay(ws, target, action, params) {
-  return new Promise((resolve, reject) => {
-    if (!ws || ws.readyState !== 1) {
-      return reject(new Error('中继未连接'));
-    }
-
-    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const timer = setTimeout(() => reject(new Error('请求超时')), 30000);
-
-    const handler = (data) => {
-      try {
-        const msg = JSON.parse(data.toString());
-        if (msg.type === 'response' && msg.id === id) {
-          clearTimeout(timer);
-          ws.removeListener('message', handler);
-          // 展开中继嵌套数据
-          console.log('[sendToRelay] raw msg.data=' + (typeof msg.data) + ' data=' + (typeof msg.data === 'string' ? msg.data : JSON.stringify(msg.data)));
-          if (typeof msg.data === 'string') {
-            try { 
-              const parsed = JSON.parse(msg.data);
-              console.log('[sendToRelay] parsed data keys:', Object.keys(parsed).join(','));
-              Object.assign(msg, parsed);
-            } catch (e) { console.log('[sendToRelay] parse error:', e.message); }
-          }
-          console.log('[sendToRelay] resolved msg keys:', Object.keys(msg).join(','));
-          resolve(msg);
-        }
-      } catch (e) {}
+// Multiplex all requests over one listener per socket.
+const pendingBySocket = new WeakMap();
+function sendToRelay(ws,target,action,params) {
+  if (!ws || ws.readyState !== 1) return Promise.reject(new Error('中继未连接'));
+  let pending=pendingBySocket.get(ws);
+  if(!pending){
+    pending=new Map();
+    pendingBySocket.set(ws,pending);
+    const receive=data=>{
+      let msg;
+      try { msg=JSON.parse(data.toString()); } catch { return; }
+      if(msg?.type!=='response')return;
+      const end=pending.get(msg.id);
+      if(!end)return;
+      let payload=msg.data;
+      if(typeof payload==='string'){
+        try {payload=JSON.parse(payload)} catch {payload=null}
+      }
+      if(payload && typeof payload==='object' && !Array.isArray(payload)) Object.assign(msg,payload);
+      end(null,msg);
     };
-    ws.on('message', handler);
-
-    ws.send(JSON.stringify({ type: 'request', id, target, action, ...params }));
+    ws.on('message',receive);
+    ws.once('close',()=>{
+      ws.off('message',receive);
+      pendingBySocket.delete(ws);
+      for(const finish of pending.values())finish(new Error('中继已断开'));
+    });
+  }
+  return new Promise((resolve,reject)=>{
+    const id=crypto.randomUUID();
+    const finish=(error,response)=>{
+      if(!pending.delete(id))return;
+      clearTimeout(timer);
+      if(error)reject(error);else resolve(response);
+    };
+    const timer=setTimeout(()=>finish(new Error('请求超时')),30000);
+    pending.set(id,finish);
+    try {ws.send(JSON.stringify({type:'request',id,target,action,...params}),err=>{if(err)finish(err)})}
+    catch(err){finish(err)}
   });
 }

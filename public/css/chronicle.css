@@ -1,0 +1,637 @@
+/* 栖光 · 纸面留白、印色、山岚直接取自全站 */
+.folio,
+.page-profile {
+  width: min(100%, 1300px);
+  margin: auto;
+  padding: clamp(30px, 5vw, 78px) clamp(18px, 5vw, 72px) 110px;
+  color: var(--q-fg);
+}
+.folio h1,
+.folio h2,
+.habit h2,
+.invitation h2,
+.portrait h1 {
+  font: 400 clamp(1.7rem, 3.4vw, 3.4rem)/1.38 var(--q-zh);
+  letter-spacing: 0.04em;
+  color: inherit;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.folio p,
+.habit,
+.portrait p,
+.invitation p {
+  font: 400 1rem/1.95 var(--q-zh);
+  color: var(--q-dim);
+  margin: 12px 0;
+}
+.folio button:not(.button, [data-level]),
+.heatTools select,
+.shareButtons a:not(.button) {
+  color: var(--q-accent-ink);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 8px;
+  font: inherit;
+}
+.folio a:not(.button) {
+  color: var(--q-fg);
+  text-decoration: none;
+}
+.folio a:hover,
+.folio button:hover {
+  color: var(--q-accent-ink);
+}
+.folio .button.button-primary:hover {
+  color: var(--q-on-accent);
+}
+.folio [hidden] {
+  display: none !important;
+}
+.landscape,
+.gate {
+  position: relative;
+  isolation: isolate;
+}
+.landscape:before,
+.gate:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/images/hero-ink-wide.webp) 70% center / cover no-repeat;
+  opacity: 0.73;
+  mask-image:
+    linear-gradient(90deg, transparent 4%, black 78%),
+    linear-gradient(transparent, black 22%, black 80%, transparent);
+  mask-composite: intersect;
+}
+html[data-theme='light'] :is(.landscape, .gate):before {
+  filter: grayscale(1) contrast(1.22);
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+.gate {
+  display: grid;
+  grid-template-columns: 1.3fr minmax(355px, 0.9fr);
+  align-items: center;
+  gap: 7%;
+  min-height: 82svh;
+}
+.gate:before {
+  background-position: 58% center;
+  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+  opacity: 0.4;
+}
+.welcome .q-title {
+  font-size: clamp(72px, 9.8vw, 146px);
+  line-height: 1.12;
+}
+.welcome .it,
+.frontText i {
+  font:
+    italic 300 0.42em/1 'Yunqi Latin',
+    Georgia,
+    serif;
+  color: var(--q-accent);
+  vertical-align: top;
+  margin: 0.28em 0.28em 0 0;
+  display: inline-block;
+}
+.welcome p {
+  letter-spacing: 0.17em;
+  margin-top: 35px;
+}
+#gate {
+  padding: clamp(23px, 3.5vw, 54px);
+  background: var(--q-panel-hi);
+}
+.modes {
+  display: flex;
+  gap: 26px;
+  border-bottom: 1px solid var(--q-line);
+}
+#gate .modes button {
+  font: 400 1.45rem var(--q-zh);
+  padding: 0 0 12px;
+  color: var(--q-dim);
+}
+#gate .modes [aria-pressed='true'] {
+  border-bottom: 2px solid var(--q-accent);
+  color: var(--q-fg);
+}
+#gate label,
+#gate p,
+#feedback,
+.gateHome {
+  display: block;
+  font: 14px/1.8 var(--q-sans);
+  margin-top: 20px;
+}
+#gate input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  min-height: 50px;
+  padding-left: 14px;
+}
+.secret {
+  display: block;
+  position: relative;
+}
+.secret input {
+  padding-right: 64px;
+}
+#gate #eye {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  font: 13px/26px var(--q-sans);
+}
+#feedback {
+  color: var(--q-accent-ink);
+  min-height: 26px;
+  margin: 8px 0;
+}
+#gate [type='submit'] {
+  width: 100%;
+  min-height: 50px;
+}
+.gateHome {
+  text-align: center;
+}
+.portrait,
+.invitation,
+.heatTools,
+.heatFoot,
+.shareButtons,
+.booknav,
+.dedicate {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  flex-wrap: wrap;
+}
+.portrait .q-sub,
+.portrait p,
+.invitation p {
+  margin: 0;
+}
+.portrait h1 {
+  font: 400 clamp(36px, 5.4vw, 80px)/1.25 var(--q-serif);
+  letter-spacing: 0;
+}
+.portrait > div {
+  flex: 1;
+  min-width: 190px;
+}
+#face {
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 8vw, 100px);
+  aspect-ratio: 1;
+  background: var(--q-accent);
+  color: var(--q-on-accent);
+  font: 400 40px var(--q-serif);
+  outline: 1px solid var(--q-line-2);
+  outline-offset: 5px;
+  margin: 6px;
+}
+#face canvas {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.invitation {
+  border-block: 1px solid var(--q-line-2);
+  padding: clamp(24px, 4vw, 60px) 2%;
+  color: var(--q-fg);
+  text-decoration: none;
+}
+.invitation:hover {
+  color: var(--q-fg);
+  border-color: var(--q-accent);
+}
+.invitation .button {
+  margin-left: auto;
+}
+.seal {
+  writing-mode: vertical-rl;
+  font: 500 17px var(--q-zh);
+  letter-spacing: 0.15em;
+  display: inline-block;
+  padding: 8px 4px 5px;
+  color: var(--q-on-accent);
+  background: var(--q-accent);
+  outline: 1px solid var(--q-accent);
+  outline-offset: 2px;
+  transform: rotate(-4deg);
+}
+.habit {
+  margin: 34px 0;
+  padding: clamp(14px, 3vw, 36px);
+  color: var(--q-fg);
+}
+.habit h2 {
+  font-size: 1.6rem;
+}
+.heatTools,
+.heatFoot {
+  justify-content: space-between;
+  margin: 18px 0;
+  font: 14px/1.7 var(--q-sans);
+}
+.heatTools select {
+  font-size: 13px;
+  border: 1px solid var(--q-line-2);
+  color: var(--q-fg);
+  background: var(--q-panel-solid);
+  border-radius: 0;
+}
+.heatWrap {
+  display: flex;
+  --box: clamp(12px, 1.22vw, 17px);
+  --space: 3px;
+  gap: 12px;
+  color: var(--q-dim);
+  font: 11px/1.15 var(--q-sans);
+}
+.week {
+  display: grid;
+  grid-template-rows: repeat(4, var(--box));
+  gap: calc(var(--box) + 2 * var(--space));
+  padding-top: calc(var(--box) + var(--space));
+  align-items: center;
+}
+.heatScroll {
+  overflow-x: auto;
+  flex: 1;
+  scrollbar-width: thin;
+  padding: 0 3px 6px;
+}
+.heat {
+  display: grid;
+  position: relative;
+  grid-template-rows: repeat(8, var(--box));
+  grid-auto-columns: minmax(var(--box), 1fr);
+  gap: var(--space);
+}
+.heat span {
+  white-space: nowrap;
+}
+.heat button[data-level],
+.heatFoot i[data-level] {
+  border: none;
+  display: inline-block;
+  border-radius: 2px;
+  min-width: 0;
+  background: color-mix(in srgb, var(--q-accent) var(--int, 0%), var(--q-line));
+  padding: 0 !important;
+  min-height: 0;
+  cursor: pointer;
+}
+.heatFoot i[data-level] {
+  width: 12px;
+  height: 12px;
+}
+[data-level='1'] {
+  --int: 24%;
+}
+[data-level='2'] {
+  --int: 48%;
+}
+[data-level='3'] {
+  --int: 72%;
+}
+[data-level='4'] {
+  --int: 100%;
+}
+.heat button[data-level='x'] {
+  opacity: 0.24;
+  cursor: default;
+}
+.heat .marked,
+.heat button:focus-visible {
+  outline: 1px solid var(--q-fg);
+  outline-offset: 1px;
+}
+.heat [aria-current] {
+  box-shadow: inset 0 0 0 1px var(--q-accent);
+}
+.habit small,
+.folio small,
+.folio .note {
+  font: 13px/1.75 var(--q-sans);
+  color: var(--q-dim);
+}
+.front {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(560px, 74svh, 940px);
+}
+.front .q-sec {
+  margin: 0;
+}
+.frontText h1 {
+  font: 400 clamp(66px, 9.5vw, 146px)/1.13 var(--q-zh);
+  letter-spacing: 0.04em;
+}
+.vertical {
+  position: absolute;
+  right: 4%;
+  top: 21%;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.38em;
+  font: 18px var(--q-zh);
+}
+.dedicate {
+  margin-top: 36px;
+  font-size: clamp(17px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.dedicate canvas {
+  width: 48px;
+}
+.booknav {
+  justify-content: space-between;
+  padding-block: 25px;
+  border-bottom: 1px solid var(--q-line-2);
+}
+.leaf {
+  padding-top: clamp(75px, 15vh, 180px);
+  scroll-margin-top: 40px;
+}
+.leaf .q-sec {
+  margin-bottom: clamp(28px, 5vw, 64px);
+}
+.poem {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 7%;
+  align-items: start;
+}
+.poem > * {
+  min-width: 0;
+}
+.poem h2 {
+  font-size: clamp(27px, 3.05vw, 46px);
+  text-wrap: balance;
+  line-height: 1.6;
+  max-width: 10em;
+}
+.wide .poem {
+  display: block;
+}
+.wide h2 {
+  max-width: none;
+  margin-bottom: 42px;
+}
+.folio .inkNumber {
+  font: 400 clamp(38px, 5.2vw, 84px)/1.13 var(--q-serif);
+  color: var(--q-accent-ink);
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+.inkNumber small {
+  font-size: 18px;
+}
+.facts {
+  margin: 12px 0 32px;
+}
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--q-line);
+}
+.facts dt {
+  color: var(--q-dim);
+  font-family: var(--q-zh);
+  overflow-wrap: anywhere;
+}
+.facts dd {
+  font: 400 clamp(20px, 2vw, 30px)/1.25 var(--q-serif);
+  text-align: right;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.months {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
+  overflow: auto;
+  padding: 12px 0;
+}
+.months > div {
+  flex: 1;
+  display: flex;
+  height: 95px;
+  min-width: 26px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  text-align: center;
+}
+.months i {
+  background: var(--q-accent);
+  opacity: 0.72;
+}
+.finale {
+  text-align: center;
+  position: relative;
+  padding-bottom: 7vh;
+}
+.finale h2 {
+  margin-top: 11vh;
+}
+#sparks {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  width: 100%;
+  height: 360px;
+  pointer-events: none;
+}
+.shareButtons {
+  justify-content: center;
+  gap: 16px;
+  margin: 32px auto 20px;
+}
+#sharing {
+  max-width: 640px;
+  margin: auto;
+}
+#shareURL {
+  width: 100%;
+}
+#print img {
+  display: block;
+  width: min(100%, 370px);
+  margin: 24px auto;
+}
+.again {
+  display: block;
+  margin-top: 44px;
+}
+.board {
+  margin: 68px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .unfold .poem,
+  .frontText,
+  .welcome,
+  .portrait {
+    animation: openLeaf 0.8s var(--q-ease) both;
+  }
+  @keyframes openLeaf {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .gate {
+    display: block;
+    padding-top: 36px;
+  }
+  .gate:before,
+  .front:before {
+    background-image: url(/images/hero-ink-portrait.webp);
+  }
+  .welcome .q-title {
+    font-size: clamp(44px, 11vw, 74px);
+  }
+  .welcome .q-title br,
+  .welcome .it {
+    display: none;
+  }
+  .welcome p {
+    margin: 12px 0 30px;
+    font-size: 14px;
+  }
+  .welcome .q-sec {
+    margin-bottom: 20px;
+  }
+  .invitation .button {
+    margin: 4px 0 0 40px;
+  }
+  .invitation p {
+    font-size: 13px;
+  }
+  .invitation div {
+    flex: 1;
+    min-width: 75%;
+  }
+  .frontText h1 {
+    font-size: clamp(47px, 14.5vw, 90px);
+  }
+  .front {
+    min-height: 74svh;
+  }
+  .vertical {
+    right: 1%;
+    font-size: 13px;
+    top: 15%;
+    letter-spacing: 0.18em;
+  }
+  .frontText {
+    max-width: 90%;
+  }
+  .dedicate {
+    gap: 10px;
+    font-size: 16px;
+  }
+  .dedicate canvas {
+    width: 32px;
+  }
+  .poem {
+    display: block;
+  }
+  .poem h2 {
+    margin-bottom: 28px;
+    max-width: none;
+    font-size: 26px;
+  }
+  .heatWrap {
+    --box: 16px;
+  }
+  .heatFoot {
+    font-size: 12px;
+  }
+  .page-profile .q-sec {
+    gap: 6px;
+  }
+  .page-profile .q-sec .zh {
+    letter-spacing: 0.05em;
+  }
+  .page-profile #logoutBtn {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 1560px) {
+  body:is([data-page='annual'], [data-page='profile']) .qg-hud {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .site-nav .qg-live {
+    display: none !important;
+  }
+  .site-nav {
+    padding-inline: 9px !important;
+  }
+  .site-brand {
+    gap: 6px !important;
+  }
+}
+
+/* ── FIX2 2026-12-19：登录页 / 纪念册背景与主站首页统一 ──
+   主站首页背景 = 固定全屏的 WebGL 山水画布 #qg-canvas；无 WebGL 时退化为
+   .hero-artwork（img object-position 74% 45%、filter invert+grayscale+contrast+brightness、
+   mix-blend-mode screen、opacity .2、横向+纵向 mask 渐隐）。
+   原 .gate:before / .landscape:before 直接铺 hero-ink-wide 原图（不反相、不混合、
+   opacity 0.4~0.73），比首页重得多；且 .landscape:before 只盖住封面一块（实测约 666px，
+   整页 1811px），下方近千 px 无背景。这里改为：
+   1) 复用首页那套处理（反相 + screen + 渐隐 mask），铺满视口；
+   2) 只在无 WebGL（html:not(.qg-gl)）时出现，避免与画布叠成两层；
+   3) 有 WebGL 时隐藏，直接露出与首页完全相同的画布。 */
+body[data-page='login'] .folio.gate::before,
+body[data-page='annual'] .landscape::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #0b1016 url(/images/hero-ink-wide.webp) 74% 45% / cover no-repeat;
+  opacity: .3;
+  filter: invert(1) grayscale(1) contrast(1.35) brightness(.9);
+  mix-blend-mode: screen;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 45%),
+    linear-gradient(0deg, transparent 4%, #000 40%, #000 70%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+html.qg-gl body[data-page='login'] .folio.gate::before,
+html.qg-gl body[data-page='annual'] .landscape::before {
+  display: none;
+}
+html[data-theme='light'] body[data-page='login'] .folio.gate::before,
+html[data-theme='light'] body[data-page='annual'] .landscape::before {
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+  opacity: .42;
+}
+/* 保留原移动端意图：窄屏改用竖幅水墨图（原 .gate:before,.front:before 规则） */
+@media (max-width: 760px) {
+  body[data-page='login'] .folio.gate::before,
+  body[data-page='annual'] .landscape::before {
+    background-image: url(/images/hero-ink-portrait.webp);
+  }
+}

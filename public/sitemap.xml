@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://example.com/</loc><priority>1.0</priority></url>
-  <url><loc>https://example.com/rules.html</loc><priority>0.8</priority></url>
-  <url><loc>https://example.com/shop.html</loc><priority>0.7</priority></url>
-  <url><loc>https://example.com/community.html</loc><priority>0.7</priority></url>
-  <url><loc>https://example.com/gallery.html</loc><priority>0.6</priority></url>
-  <url><loc>https://example.com/leaderboard.html</loc><priority>0.6</priority></url>
-  <url><loc>https://example.com/download.html</loc><priority>0.6</priority></url>
-  <url><loc>https://example.com/sponsor.html</loc><priority>0.5</priority></url>
-  <url><loc>https://example.com/chat.html</loc><priority>0.5</priority></url>
-  <url><loc>https://example.com/commands-player.html</loc><priority>0.4</priority></url>
-  <url><loc>https://example.com/commands-vip.html</loc><priority>0.3</priority></url>
-  <url><loc>https://example.com/commands-admin.html</loc><priority>0.2</priority></url>
+  <url><loc>https://www.lt123.cloud/</loc><priority>1.0</priority></url>
+  <url><loc>https://www.lt123.cloud/rules.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.lt123.cloud/shop.html</loc><priority>0.7</priority></url>
+  <url><loc>https://www.lt123.cloud/community.html</loc><priority>0.7</priority></url>
+  <url><loc>https://www.lt123.cloud/gallery.html</loc><priority>0.6</priority></url>
+  <url><loc>https://www.lt123.cloud/leaderboard.html</loc><priority>0.6</priority></url>
+  <url><loc>https://www.lt123.cloud/download.html</loc><priority>0.6</priority></url>
+  <url><loc>https://www.lt123.cloud/sponsor.html</loc><priority>0.5</priority></url>
+  <url><loc>https://www.lt123.cloud/chat.html</loc><priority>0.5</priority></url>
+  <url><loc>https://www.lt123.cloud/commands-player.html</loc><priority>0.4</priority></url>
+  <url><loc>https://www.lt123.cloud/commands-vip.html</loc><priority>0.3</priority></url>
+  <url><loc>https://www.lt123.cloud/commands-admin.html</loc><priority>0.2</priority></url>
 </urlset>

@@ -20,7 +20,7 @@
       { title: '监控', en: 'Monitor', href: '/monitor' },
       { title: '排行榜', en: 'Leaderboard', href: '/leaderboard' },
       { title: '收录', en: 'Collection', href: '/collection' },
-      { title: '商城', en: 'Shop', href: 'https://shop.example.com/', external: true, paths: ['/shop'] }
+      { title: '商城', en: 'Shop', href: 'https://shop.yunqimc.cn/', external: true, paths: ['/shop'] }
     ] },
     { title: '游戏指南', en: 'Guide', links: [
       { title: '规则', en: 'Rules', href: '/rules' },
@@ -201,13 +201,13 @@
       <div class="qg-foot-cta">
         <div>
           <span class="q-mono">( 连接服务器 · Java 版直接连接，无需端口 )</span>
-          <button class="qg-foot-addr" type="button" id="footAddr" data-copy data-cursor="复制" aria-label="复制服务器地址">mc.example.com</button>
+          <button class="qg-foot-addr" type="button" id="footAddr" data-copy data-cursor="复制" aria-label="复制服务器地址">mc.yunqimc.cn</button>
         </div>
         <p class="qg-foot-note">东方山野间的一处落脚地。<br>点击地址即可复制，打开 Minecraft 多人游戏添加服务器。</p>
       </div>
       <nav class="qg-foot-grid" aria-label="页脚导航">
         ${col('社区 — Community', [{ title: '玩家圈子', href: '/community' }, { title: '问卷与投票', href: '/surveys' }, { title: '聊天', href: '/chat' }, { title: '作品展示', href: '/gallery' }])}
-        ${col('服务器 — Server', [{ title: '服务器监控', href: '/monitor' }, { title: '排行榜', href: '/leaderboard' }, { title: '收录', href: '/collection' }, { title: '商城', href: 'https://shop.example.com/', external: true }])}
+        ${col('服务器 — Server', [{ title: '服务器监控', href: '/monitor' }, { title: '排行榜', href: '/leaderboard' }, { title: '收录', href: '/collection' }, { title: '商城', href: 'https://shop.yunqimc.cn/', external: true }])}
         ${col('游戏指南 — Guide', [{ title: '服务器规则', href: '/rules' }, { title: '命令手册', href: '/commands' }, { title: '源码下载', href: '/download' }])}
         ${col('云栖 — Yunqi', [{ title: '支持我们', href: '/sponsor' }, { title: '个人中心', href: '/profile' }])}
       </nav>

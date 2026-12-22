@@ -596,19 +596,10 @@ function round1(n) { return Math.round(n * 10) / 10; }
 function round2(n) { return Math.round(n * 100) / 100; }
 
 function formatLocalDate(ts) {
-  const d = new Date(ts);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return new Date(Number(ts)+28800000).toISOString().slice(0,10);
 }
-
 function formatLocalDateTime(ts) {
-  const d = new Date(ts);
-  const h = String(d.getHours()).padStart(2, '0');
-  const mi = String(d.getMinutes()).padStart(2, '0');
-  const s = String(d.getSeconds()).padStart(2, '0');
-  return `${formatLocalDate(ts)} ${h}:${mi}:${s}`;
+  return new Date(Number(ts)+28800000).toISOString().slice(0,19).replace('T',' ');
 }
 
 function formatAnswerForExport(q, val, optMap) {

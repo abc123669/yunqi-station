@@ -42,7 +42,7 @@
     <div class="ld-count"><span data-ld-num>000</span><sup>%</sup></div>
   </div>
   <div class="ld-bar" aria-hidden="true"><i data-ld-bar></i></div>
-  <div class="ld-row q-mono"><span>从云海里显影 · 一座云上的家</span><span>mc.example.com</span></div>
+  <div class="ld-row q-mono"><span>从云海里显影 · 一座云上的家</span><span>mc.yunqimc.cn</span></div>
   <button class="button button-outline button-sm ld-skip" type="button">跳过开场</button>
 </aside>
 
@@ -123,14 +123,14 @@
     <div class="hm-join-grid">
       <div>
         <p class="hm-join-lede rv">Java 版直接连接，无需输入端口。打开 Minecraft，进入多人游戏，添加下面这个地址——群山已经在等你。</p>
-        <button class="hm-addr magnetic rv" id="joinAddr" type="button" data-cursor="复制" aria-label="复制服务器地址">mc.example.com</button>
+        <button class="hm-addr magnetic rv" id="joinAddr" type="button" data-cursor="复制" aria-label="复制服务器地址">mc.yunqimc.cn</button>
       </div>
       <div class="hm-join-side rv" style="--d:.12s">
         <div class="hero-join">
           <label class="q-mono" for="serverSelect">选择地址</label>
           <div class="hero-join-row">
             <select id="serverSelect" class="select" aria-label="选择服务器地址">
-              <option value="mc.example.com">mc.example.com</option>
+              <option value="mc.yunqimc.cn">mc.yunqimc.cn</option>
             </select>
             <button class="button button-primary hj-copy" id="copyBtn" type="button">复制地址</button>
           </div>
@@ -252,7 +252,7 @@
 <script>
 (function(){
 'use strict';
-var ST=3e4, DEFAULT_ADDR='mc.example.com';
+var ST=3e4, DEFAULT_ADDR='mc.yunqimc.cn';
 function $(id){return document.getElementById(id)}
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -267,7 +267,7 @@ function pubCfg(){
   return {addr:addr,copy:copy};
 }
 
-var KNOWN_ADDRS=['mc.example.com','mc2.example.com'];
+var KNOWN_ADDRS=['mc.yunqimc.cn','mc.yqmc.top'];
 
 function renderAddress(){
   var cfg=pubCfg(), sel=$('serverSelect');

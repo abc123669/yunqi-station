@@ -17,27 +17,7 @@
 <style>
 .page-profile{max-width:var(--yq-container-max,1380px);margin:0 auto;padding:clamp(28px,4vw,48px) clamp(18px,4vw,56px) clamp(72px,9vh,112px)}
 .page-profile .q-head{padding-top:clamp(12px,2.5vh,36px);margin-bottom:clamp(24px,4vh,40px)}
-.profile-page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
 #logoutBtn{font-family:var(--q-mono);font-size:.76rem;letter-spacing:.08em;min-height:44px;padding:0 18px}
-.page-desc{font-family:var(--q-zh);font-size:clamp(.95rem,1.08vw,1.04rem);color:var(--q-dim);margin:14px 0 32px;line-height:1.9}
-
-/* ── 未登录引导面（保留水墨云海意象） ── */
-.profile-guest{position:relative;isolation:isolate;min-height:clamp(22rem,42vh,30rem);padding:clamp(28px,4.2vw,52px);border:1px solid var(--q-line);background:var(--q-panel);border-radius:0}
-.profile-guest .q-head{padding-top:0;margin-bottom:20px}
-.profile-cloudsea{position:absolute;z-index:-1;inset:0 0 0 30%;overflow:hidden;background:url('/images/profile-cloudsea.webp') 63% 55% / cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 66%),linear-gradient(0deg,transparent,#000 20%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 66%),linear-gradient(0deg,transparent,#000 20%,#000 78%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;opacity:.34;mix-blend-mode:screen;pointer-events:none}
-:root[data-theme="light"] .profile-cloudsea{mix-blend-mode:multiply;opacity:.48}
-.profile-guest .yq-page-desc{font-family:var(--q-zh);font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.9;color:var(--q-dim);max-width:44ch;margin:16px 0 28px}
-.profile-guest .button{min-height:46px}
-
-/* ── 登录态名片栏 ── */
-.profile-header{display:flex;align-items:center;gap:20px;margin-bottom:28px;padding:24px;border:1px solid var(--q-line);background:var(--q-panel);border-radius:0;flex-wrap:wrap}
-.profile-avatar{width:64px;height:64px;border-radius:0;flex-shrink:0;background:var(--yq-accent-soft);display:flex;align-items:center;justify-content:center;font-family:var(--q-mono);font-size:1.4rem;font-weight:600;color:var(--q-accent);user-select:none;border:1px solid var(--q-line-2)}
-.profile-info{flex:1;min-width:0}
-.profile-name{font-family:var(--q-sans);font-size:clamp(1.2rem,2vw,1.5rem);font-weight:600;color:var(--q-fg);display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
-.profile-name .mc-badge{font-family:var(--q-mono);font-size:.72rem;letter-spacing:.06em;padding:4px 10px;border-radius:0;border:1px solid color-mix(in srgb,var(--yq-success) 38%,transparent);background:var(--yq-success-soft);color:var(--yq-success);font-weight:500;display:inline-flex;align-items:center;gap:6px}
-.profile-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-family:var(--q-mono);font-size:.78rem;color:var(--q-faint)}
-.profile-meta span{display:flex;align-items:center;gap:6px}
-.profile-meta svg{width:14px;height:14px}
 
 /* ── 数据卡片与统计格网 ── */
 .page-profile .card{border:1px solid var(--q-line);background:var(--q-panel);border-radius:0;padding:clamp(20px,3vw,30px);box-shadow:none}
@@ -87,29 +67,21 @@
 .turnstile-desc{font-family:var(--q-zh);font-size:.9rem;color:var(--q-dim);margin-bottom:20px}
 .turnstile-status{font-family:var(--q-mono);font-size:.76rem;color:var(--q-faint);margin-top:14px}
 
-/* ── 登录对话框（栖光极细线版） ── */
-.yq-dialog{border:1px solid var(--q-line-2);border-radius:0;background:var(--q-panel-solid);color:var(--q-fg);max-width:420px;width:calc(100% - 28px);padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.yq-dialog::backdrop{background:rgba(6,6,10,.72);backdrop-filter:blur(8px)}
-.yq-dialog .input{border-radius:0;border:1px solid var(--q-line);background:transparent;color:var(--q-fg);min-height:44px}
-.yq-dialog .yq-auth-tabs{border-bottom:1px solid var(--q-line);gap:16px;padding-bottom:8px;margin-bottom:18px}
-.yq-dialog .yq-auth-tabs .tab{border-radius:0;font-family:var(--q-mono);min-height:44px}
 
 @media(max-width:62rem){
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:52rem){
   .page-profile{padding:20px var(--page-gutter) 56px}
-  .profile-guest{min-height:22rem;padding:24px 20px}
-  .profile-cloudsea{inset:38% 0 0;-webkit-mask-image:linear-gradient(0deg,transparent,#000 32%,#000 66%,transparent);mask-image:linear-gradient(0deg,transparent,#000 32%,#000 66%,transparent);opacity:.3}
   .stats-grid{grid-template-columns:1fr}
-  .profile-header{padding:18px 16px}
-  #logoutBtn{width:100%}
   .device-row{align-items:stretch}
   .device-row .button{flex:1}
 }
 </style>
 <link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
 <script defer src="/js/qiguang.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/chronicle.css?v=1">
+<script src="/js/calendar.js?v=1"></script>
 </head>
 <body class="site-page" data-page="profile">
 
@@ -117,33 +89,6 @@
   <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
 </header>
 <main class="site-main" id="main-content" tabindex="-1">
-
-<dialog class="yq-dialog yq-liquid" id="authModal" aria-label="登录或注册">
-  <button class="site-icon yq-dialog-close" id="modalClose" type="button" aria-label="关闭">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
-  <div class="tabs yq-auth-tabs" aria-label="账户操作">
-    <button class="tab active" type="button" data-tab="login" aria-pressed="true" aria-controls="loginForm">登录</button>
-    <button class="tab" type="button" data-tab="register" aria-pressed="false" aria-controls="registerForm">注册</button>
-  </div>
-    <form id="loginForm" novalidate>
-      <h2>欢迎回来</h2>
-      <p>登录后查看个人数据</p>
-      <div class="yq-dialog-error" role="status" id="loginErr"></div>
-      <label class="yq-dialog-field" for="loginUser">用户名<input class="input" id="loginUser" placeholder="用户名" autocomplete="username" autofocus></label>
-      <label class="yq-dialog-field" for="loginPass">密码<input class="input" id="loginPass" type="password" placeholder="密码" autocomplete="current-password"></label>
-      <button class="button button-primary" type="submit" id="loginBtn">登录</button>
-    </form>
-    <form id="registerForm" novalidate hidden>
-      <h2>创建账号</h2>
-      <p>注册后来圈子留言互动</p>
-      <div class="yq-dialog-error" role="status" id="registerErr"></div>
-      <label class="yq-dialog-field" for="registerUser">用户名<input class="input" id="registerUser" placeholder="用户名" autocomplete="off"></label>
-      <label class="yq-dialog-field" for="registerPass">密码<input class="input" id="registerPass" type="password" placeholder="密码" autocomplete="new-password"></label>
-      <label class="yq-dialog-field" for="registerPass2">确认密码<input class="input" id="registerPass2" type="password" placeholder="确认密码" autocomplete="new-password"></label>
-      <button class="button button-primary" type="submit" id="registerBtn">注册</button>
-    </form>
-</dialog>
 
 <div class="page-profile">
   <div id="profileContent">
@@ -176,73 +121,7 @@ function activateQiguang(){
 
 let currentUser = null;
 
-const authDialog = window.yqAuthDialog($('authModal'));
-const showModal = () => authDialog.show();
-const hideModal = () => authDialog.close();
-
-$('loginForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const username = $('loginUser').value.trim();
-  const password = $('loginPass').value;
-  $('loginErr').textContent = '';
-  if (!username || !password){ $('loginErr').textContent = '请填写完整'; return }
-  try {
-    const r = await fetch(API + '/api/auth/login', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ username, password })
-    });
-    const d = await r.json();
-    if (!d.ok){ $('loginErr').textContent = d.error; return }
-    currentUser = d.username; hideModal();
-    $('loginUser').value = ''; $('loginPass').value = '';
-    toast('登录成功');
-    setTimeout(() => location.reload(), 600);
-  } catch { $('loginErr').textContent = '网络错误' }
-});
-
-$('registerForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const username = $('registerUser').value.trim();
-  const password = $('registerPass').value;
-  const password2 = $('registerPass2').value;
-  $('registerErr').textContent = '';
-  if (!username || !password || !password2){ $('registerErr').textContent = '请填写完整'; return }
-  if (password !== password2){ $('registerErr').textContent = '两次密码不一致'; return }
-  if (username.length < 2 || username.length > 16){ $('registerErr').textContent = '用户名2-16个字符'; return }
-  if (password.length < 6){ $('registerErr').textContent = '密码至少6位'; return }
-  try {
-    const r = await fetch(API + '/api/auth/register', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ username, password })
-    });
-    const d = await r.json();
-    if (!d.ok){ $('registerErr').textContent = d.error; return }
-    currentUser = d.username; hideModal();
-    $('registerUser').value = ''; $('registerPass').value = ''; $('registerPass2').value = '';
-    toast('注册成功');
-    setTimeout(() => location.reload(), 600);
-  } catch { $('registerErr').textContent = '网络错误' }
-});
-
-function renderGuest(){
-  $('profileContent').innerHTML = `
-    <section class="profile-guest q-panel q-ticks rv" aria-labelledby="profile-title">
-      <div class="profile-cloudsea" aria-hidden="true"></div>
-      <div class="q-head">
-        <div class="q-sec" data-q-no-sec><span class="n">12</span><span class="zh">个人中心 — Profile</span><span class="rule"></span><span class="end">( Member Archive )</span></div>
-        <h1 class="yq-page-title q-title" id="profile-title">个人<em>中心</em></h1>
-        <span class="q-sub">Account archive &amp; Minecraft statistics</span>
-      </div>
-      <p class="yq-page-desc">登录后可查看你的游戏数据与个人资料。</p>
-      <button class="button button-primary button-lg" id="guestLoginBtn" type="button">登录 / 注册</button>
-    </section>
-  `;
-  $('guestLoginBtn').addEventListener('click', showModal);
-  activateQiguang();
-}
-
+function renderGuest(){ location.replace('/login?next=/profile') }
 function renderProfile(data){
   const u = data;
   const mc = u.mc;
@@ -358,31 +237,12 @@ function renderProfile(data){
 
   $('profileContent').innerHTML = `
     <div class="q-head">
-      <div class="q-sec" data-q-no-sec><span class="n">12</span><span class="zh">个人中心 — Profile</span><span class="rule"></span><span class="end">( ${esc(u.username)} )</span></div>
-      <header class="profile-page-header">
-        <div>
-          <h1 class="yq-page-title q-title">个人<em>中心</em></h1>
-          <span class="q-sub">Account archive &amp; Minecraft statistics</span>
-          <p class="page-desc" style="margin:14px 0 0">查看你在服务器上的游戏数据</p>
-        </div>
-        <button class="button button-outline" id="logoutBtn" type="button">退出登录</button>
-      </header>
+      <div class="q-sec in"><span class="n">12</span><span class="zh">个人中心 — Profile</span><span class="rule"></span><button class="button button-outline" id="logoutBtn" type="button">退出登录</button></div>
+      <div class="portrait"><span id="face">${esc(initial)}</span><div><span class="q-sub">Welcome back</span><h1>${esc(u.username)}</h1>
+      <p>${u.reg_date ? new Date(u.reg_date).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'})+' 加入小站　·　' : ''}已相伴 ${esc(u.days_since_register)} 天</p></div></div>
     </div>
-
-    <div class="profile-header q-panel rv">
-      <div class="avatar profile-avatar">${esc(initial)}</div>
-      <div class="profile-info">
-        <div class="profile-name">
-          ${esc(u.username)}
-          <span class="badge mc-badge">
-            <span class="dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--yq-success)"></span>
-            已注册 ${esc(u.days_since_register)} 天
-          </span>
-        </div>
-        ${u.reg_date ? `<div class="profile-meta"><span>注册于 ${new Date(u.reg_date).toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric'})}</span></div>` : ''}
-      </div>
-    </div>
-
+    <a class="invitation landscape" href="/annual/"><span class="seal">丁未</span><div><h2>新春纪念册</h2><p id="inviteLine">翻一翻你在云栖走过的山河</p></div><span class="button button-primary">翻开我的纪念册　↗</span></a>
+    <section class="q-panel q-ticks habit"><h2>游戏足迹</h2><div id="habits">正在读取登录记录…</div></section>
     ${mcSection}
 
     <div class="card card-lite q-panel q-ticks" id="deviceCard" style="display:none">
@@ -414,12 +274,36 @@ function renderProfile(data){
     </div>
   `;
 
+  fetch('/api/annual/mine').then(r=>r.json()).then(d=>{
+    if(!d.ok){
+      $('habits').textContent=d.error;
+      if(d.error?.includes('游戏密码')){
+        const a=document.createElement('a')
+        a.href='/login?next=/profile&verify=1';a.textContent='　确认游戏身份 ↗'
+        $('habits').append(a)
+      }
+      return
+    }
+    const p=d.player;
+    $('inviteLine').textContent=(p.title_name||'云栖旅人')+'　·　已在云栖度过 '+p.play_hours+' 小时';
+    window.YunqiCalendar($('habits'),p,d.updated);
+    if(p.skin){
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement('canvas');canvas.width=canvas.height=80;
+        const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
+        const ratio=img.width/64;for(const x of [8,40])c.drawImage(img,x*ratio,8*ratio,8*ratio,8*ratio,0,0,80,80);
+        $('face').replaceChildren(canvas)
+      };
+      img.src='/annual/data/skins/'+encodeURIComponent(p.uuid)+'.png'
+    }
+  }).catch(()=>{if($('habits'))$('habits').textContent='游戏足迹暂时不可用'});
   $('logoutBtn').addEventListener('click', async () => {
     try {
       await fetch(API + '/api/auth/logout', { method: 'POST', credentials: 'include' });
     } catch {}
     currentUser = null;
-    renderGuest();
+    location.replace("/");
     toast('已退出');
   });
 
@@ -489,7 +373,7 @@ async function approveDevice(token){
   }
   document.getElementById('turnstileStatus').textContent = '请完成人机验证';
   turnstile.render('#turnstileWidget', {
-    sitekey: 'YOUR_TURNSTILE_SITEKEY',
+    sitekey: '0x4AAAAAADqP0GaIgcq-yIEU',
     callback: function(cfToken) {
       document.getElementById('turnstileStatus').textContent = '验证通过，正在审批...';
       doApprove(token, cfToken);
@@ -553,6 +437,7 @@ async function init(){
   }
 }
 
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 init();
 </script>
 

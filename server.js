@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const runtime = require('./station-runtime');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
@@ -78,14 +79,17 @@ setInterval(() => {
   db.prepare('DELETE FROM device_requests WHERE approved=0 AND time < ?').run(now - 30 * 60 * 1000);
 }, 60000);
 
+const checkin = runtime.checkins(db);
+db.exec(`CREATE TRIGGER IF NOT EXISTS cleanup_post_likes AFTER DELETE ON posts
+ BEGIN DELETE FROM post_likes WHERE post_id=OLD.id; END;`);
 const S = {
   getUser:    db.prepare('SELECT * FROM users WHERE username = ?'),
   insertUser: db.prepare('INSERT INTO users (username, password, created_at) VALUES (?, ?, ?)'),
-  listPosts:  db.prepare('SELECT id,nickname,content,time,likes FROM posts ORDER BY time DESC LIMIT ? OFFSET ?'),
+  listPosts:  db.prepare('SELECT id,nickname,content,time,likes FROM posts ORDER BY time DESC,rowid DESC LIMIT ? OFFSET ?'),
   countPosts: db.prepare('SELECT COUNT(*) as total FROM posts'),
   getPost:    db.prepare('SELECT * FROM posts WHERE id = ?'),
   insertPost: db.prepare('INSERT INTO posts (id,nickname,content,time,likes) VALUES (?,?,?,?,0)'),
-  trimPosts:  db.prepare('DELETE FROM posts WHERE id NOT IN (SELECT id FROM posts ORDER BY time DESC LIMIT ?)'),
+  trimPosts:  db.prepare('DELETE FROM posts WHERE id NOT IN (SELECT id FROM posts ORDER BY time DESC,rowid DESC LIMIT ?)'),
   incrLike:   db.prepare('UPDATE posts SET likes = likes + 1 WHERE id = ?'),
   hasLike:    db.prepare('SELECT 1 FROM post_likes WHERE post_id=? AND username=?'),
   addLike:    db.prepare('INSERT OR IGNORE INTO post_likes (post_id,username) VALUES (?,?)'),
@@ -99,10 +103,6 @@ const S = {
   featuredSC: db.prepare('SELECT * FROM showcases WHERE featured=1 ORDER BY time DESC LIMIT 3'),
   setFeatured: db.prepare('UPDATE showcases SET featured=0'),
   setFeaturedSC: db.prepare('UPDATE showcases SET featured=1 WHERE id=?'),
-  getCheckin: db.prepare('SELECT * FROM checkins WHERE username=? AND date=?'),
-  addCheckin: db.prepare('INSERT OR IGNORE INTO checkins (username,date,time) VALUES (?,?,?)'),
-  countCheckins: db.prepare('SELECT COUNT(*) as cnt FROM checkins WHERE username=?'),
-  recentCheckins: db.prepare('SELECT date FROM checkins WHERE username=? ORDER BY date DESC LIMIT 30'),
   insertDeviceRequest: db.prepare('INSERT INTO device_requests (token,username,ip,time) VALUES (?,?,?,?)'),
   getDeviceRequest: db.prepare('SELECT * FROM device_requests WHERE token = ?'),
   rejectOldDeviceRequests: db.prepare("DELETE FROM device_requests WHERE username = ? AND approved = 0"),
@@ -152,7 +152,7 @@ app.use(cors());
 // ─── Session 中间件 ───
 app.set('trust proxy', 1);
 const sessionMiddleware = session({
-  secret: process.env.SESSION_SECRET || require('crypto').randomBytes(32).toString('hex'),
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: { maxAge: 24 * 60 * 60 * 1000, secure: false, sameSite: "lax" }
@@ -169,7 +169,7 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   if (!res.getHeader('Content-Security-Policy')) {
-    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https://api.mineatar.io; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self' ws: wss:; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https://api.mineatar.io; style-src 'self' www.lt123.cloud 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self' ws: wss:; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com");
   }
   next();
 });
@@ -187,7 +187,7 @@ let announceCache = { data: null, time: 0 };
 // ─── 监控数据上游（内网探测机）───
 // 本站对外入口在海外，Minecraft 节点与 Stats API / 在线地图都在国内内网，
 // 本机直连不到。因此状态与监控数据优先取「内网探测机」的结果，本机逻辑仅作降级兜底。
-const PROBE_UPSTREAM = process.env.PROBE_UPSTREAM || '';
+const PROBE_UPSTREAM = process.env.PROBE_UPSTREAM || 'http://127.0.0.1:4999';
 
 // 上游响应缓存：监控页 60 秒才刷一次，没必要每次都跨洋现探
 const upstreamCache = new Map(); // path -> { data, time }
@@ -205,7 +205,7 @@ async function proxyUpstream(path, res, fallback) {
     res.json(json);
   } catch (e) {
     console.log(`[监控代理] ${path} 上游不可用（${e.message}），回退本机探测`);
-    if (hit) return res.json(hit.data); // 上游抖动时先给上一次的数据
+    if (hit && Date.now()-hit.time < ttl*3) return res.json(hit.data); // 短暂抖动可用缓存，长期离线回退本机
     fallback(res);
   }
 }
@@ -223,48 +223,8 @@ for (const p of Object.keys(UPSTREAM_TTL)) {
 }
 
 // ─── 开服时间计算 ───
-function getLocalNow() {
-  const now = new Date();
-  const offset = config.schedule.timezone === 'Asia/Shanghai' ? 8 * 60 : 0;
-  return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + offset * 60000);
-}
-
-function isInSchedule(now) {
-  const day = now.getDay(); // 0=Sun, 1=Mon...
-  const hour = now.getHours();
-  const minute = now.getMinutes();
-  return (
-    config.schedule.openDays.includes(day) &&
-    (hour > config.schedule.openHour || (hour === config.schedule.openHour && minute >= 0)) &&
-    (hour < config.schedule.closeHour || (hour === config.schedule.closeHour && minute <= config.schedule.closeMinute))
-  );
-}
-
-function getNextOpenTime(now) {
-  const today = now.getDay();
-  const daysUntilFriday = (5 - today + 7) % 7;
-  const daysUntilNext = daysUntilFriday === 0 && !isInSchedule(now) ? 7 : daysUntilFriday === 0 ? 7 : daysUntilFriday;
-  const next = new Date(now);
-  next.setDate(next.getDate() + daysUntilNext);
-  next.setHours(config.schedule.openHour, 0, 0, 0);
-  return next;
-}
-
-function getRemaining(now) {
-  if (isInSchedule(now)) {
-    const end = new Date(now);
-    end.setHours(config.schedule.closeHour, config.schedule.closeMinute, 59, 999);
-    // If Sunday and past close hour, next is Friday
-    if (now.getDay() === 0 && now.getHours() >= config.schedule.closeHour) {
-      return { status: 'offline', nextOpen: getNextOpenTime(now) };
-    }
-    return { status: 'online' };
-  }
-  return { status: 'offline', nextOpen: getNextOpenTime(now) };
-}
-
 function formatTimeDiff(target) {
-  const now = getLocalNow();
+  const now = new Date();
   const diff = target.getTime() - now.getTime();
   if (diff <= 0) return '即将开服';
   const days = Math.floor(diff / 86400000);
@@ -335,7 +295,7 @@ async function doPing(host, port) {
       try {
         const server = new mcPing.MinecraftServer(host, port);
         server.ping(5000, null, (err, res) => {
-          if (err) { resolve(null); return; }
+          if (err || !res) { resolve(null); return; }
           resolve({
           online: true,
           host: host, port: port,
@@ -420,8 +380,7 @@ async function pingWithRetry() {
 // ─── 后端定期检测服务器状态 ───
 async function refreshStatus() {
   const result = await pingWithRetry();
-  const localNow = getLocalNow();
-  const schedule = getRemaining(localNow);
+  const schedule = runtime.scheduleAt(config.schedule);
 
   let data;
   if (result.online) {
@@ -465,8 +424,16 @@ async function refreshStatus() {
   statusCache = { data, time: Date.now() };
 }
 // 立即执行一次，之后每 30 秒刷新
-refreshStatus();
-setInterval(refreshStatus, config.server.cacheTTL);
+let refreshing = false;
+async function updateStatusCache() {
+  if (refreshing) return;
+  refreshing = true;
+  try { await refreshStatus(); }
+  catch (err) { console.warn('状态更新失败，沿用缓存', err.message); }
+  finally { refreshing = false; }
+}
+updateStatusCache();
+setInterval(updateStatusCache, config.server.cacheTTL);
 
 // ─── Announcements API ───
 app.get('/api/announcements', (req, res) => {
@@ -626,19 +593,9 @@ app.get('/admin/announce', requireLogin, (req, res) => {
 app.post('/api/upload', requireLogin, upload.array('images', 20), async (req, res) => {
   if (!req.files || req.files.length === 0) return res.json({ ok: false, error: '未选择文件' });
   try {
-    for (const f of req.files) {
-      const inPath = f.path;
-      const outName = f.filename.replace(/\.[^.]+$/, '.webp');
-      const outPath = path.join(uploadDir, outName);
-      // Compress to WebP, max 1920px, 80% quality
-      await sharp(inPath)
-        .resize(1920, 1080, { fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toFile(outPath);
-      // Remove original
-      if (inPath !== outPath) fs.unlinkSync(inPath);
-      S.insertSC.run('/uploads/' + outName, Date.now());
-    }
+    await runtime.saveImages(req.files, uploadDir, sharp, db.transaction(names => {
+      for (const name of names) S.insertSC.run('/uploads/' + name, Date.now());
+    }));
     res.json({ ok: true, count: req.files.length });
   } catch (e) {
     console.error('Upload error:', e);
@@ -648,7 +605,8 @@ app.post('/api/upload', requireLogin, upload.array('images', 20), async (req, re
 
 // ─── 图片删除 API ───
 app.delete('/api/upload', requireLogin, (req, res) => {
-  const idx = req.body.index;
+  const idx = Number(req.body.index);
+  if (!['string','number'].includes(typeof req.body.index) || !Number.isInteger(idx) || !String(req.body.index).trim()) return res.json({ok:false,error:'索引无效'});
   const list = S.listSC.all();
   if (idx < 0 || idx >= list.length) return res.json({ ok: false, error: '索引无效' });
   const img = list[idx];
@@ -662,11 +620,10 @@ app.delete('/api/upload', requireLogin, (req, res) => {
 // ─── 公告文件读写 ───
 const ANNOUNCE_PATH = path.join(__dirname, 'data', 'announcements.json');
 function readAnnounces() {
-  try { return JSON.parse(fs.readFileSync(ANNOUNCE_PATH, 'utf-8')); }
-  catch { return []; }
+  return runtime.readList(ANNOUNCE_PATH);
 }
 function writeAnnounces(list) {
-  fs.writeFileSync(ANNOUNCE_PATH, JSON.stringify(list, null, 2), 'utf-8');
+  runtime.atomicJSON(ANNOUNCE_PATH,list);
   announceCache = { data: null, time: 0 }; // 清除缓存
 }
 
@@ -675,10 +632,11 @@ function writeAnnounces(list) {
 // 添加公告
 app.post('/api/admin/announcements', requireLogin, (req, res) => {
   const { title, content } = req.body;
-  if (!title || !title.trim()) return res.json({ ok: false, error: '标题不能为空' });
+  if (content != null && typeof content !== 'string') return res.json({ok:false,error:'公告内容格式不正确'});
+  if (typeof title !== 'string' || !title.trim()) return res.json({ ok: false, error: '标题不能为空' });
   const list = readAnnounces();
   const maxId = list.reduce((m, a) => Math.max(m, a.id || 0), 0);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = runtime.dayKey();
   list.push({ id: maxId + 1, title: title.trim(), content: (content || '').trim(), date: today, pinned: false });
   writeAnnounces(list);
   res.json({ ok: true });
@@ -691,6 +649,8 @@ app.put('/api/admin/announcements/:id', requireLogin, (req, res) => {
   const list = readAnnounces();
   const idx = list.findIndex(a => a.id === id);
   if (idx === -1) return res.json({ ok: false, error: '公告不存在' });
+  if (title !== undefined && (typeof title !== 'string'||!title.trim())) return res.json({ok:false,error:'标题不能为空'});
+  if (content != null && typeof content !== 'string') return res.json({ok:false,error:'公告内容格式不正确'});
   if (title !== undefined) list[idx].title = title.trim();
   if (content !== undefined) list[idx].content = (content || '').trim();
   writeAnnounces(list);
@@ -754,7 +714,7 @@ app.delete('/api/admin/community/:id', requireLogin, (req, res) => {
 app.put('/api/admin/community/:id', requireLogin, (req, res) => {
   const id = req.params.id;
   const { content } = req.body;
-  if (!content || !content.trim()) return res.json({ ok: false, error: '内容不能为空' });
+  if (typeof content !== 'string' || !content.trim()) return res.json({ ok: false, error: '内容不能为空' });
   if (content.length > 500) return res.json({ ok: false, error: '内容过长' });
   const post = S.getPost.get(id);
   if (!post) return res.json({ ok: false, error: '帖子不存在' });
@@ -845,31 +805,34 @@ app.post('/api/auth/sync-mc-user', (req, res) => {
 
 app.post('/api/auth/register', (req, res) => {
   const { username, password } = req.body;
-  const name = username ? username.trim() : '';
+  const name = typeof username === 'string' ? username.trim() : '';
   if (!name || !/^[A-Za-z0-9_]{3,16}$/.test(name))
     return res.json({ ok: false, error: '用户名需 3-16 位字母、数字或下划线' });
-  if (!password || password.length < 6)
+  if (typeof password !== 'string' || password.length < 6)
     return res.json({ ok: false, error: '密码至少 6 位' });
   if (isWeakPassword(password))
     return res.json({ ok: false, error: '密码强度太弱，请换一个' });
   if (S.getUser.get(name)) return res.json({ ok: false, error: '用户名已存在' });
-  S.insertUser.run(name, hashPw(password), Date.now());
-  S.insertPendingAuthSync.run(name, password, Date.now());
+  db.transaction(() => {
+    const now = Date.now();
+    S.insertUser.run(name, hashPw(password), now);
+    S.insertPendingAuthSync.run(name, password, now);
+  })();
   console.log('[AuthSync] Pending MC sync queued:', name);
   req.session.communityUser = { username: name };
   res.json({ ok: true, username: name });
 });
 
 // ─── 登录（支持游戏密码 + 社区密码） ───
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', (req, res, next) => {
   const { username, password } = req.body;
-  const name = username ? username.trim() : '';
-  if (!name || !password) return res.json({ ok: false, error: '请输入用户名和密码' });
+  const name = typeof username === 'string' ? username.trim() : '';
+  if (!name || typeof password !== 'string' || !password) return res.json({ ok: false, error: '请输入用户名和密码' });
 
   // 0. 社区账号密码优先本地校验：命中直接放行（毫秒级），不必跨洋问 AuthMe。
   //    纯游戏账号在库里的 password 为空，自然落到下面的 AuthMe 分支。
   const localUser = S.getUser.get(name);
-  if (localUser && localUser.password && verifyPw(password, localUser.password)) {
+  if (!req.body.gameFirst && localUser && localUser.password && verifyPw(password, localUser.password)) {
     req.session.communityUser = { username: name };
     return res.json({ ok: true, username: name, from_game: false });
   }
@@ -883,50 +846,24 @@ app.post('/api/auth/login', (req, res) => {
     method: 'GET',
     timeout: 15000,
   };
-  const vReq = httpMod.request(verifyOpts, function(vRes) {
-    let body = '';
-    vRes.on('data', function(chunk) { body += chunk; });
-    vRes.on('end', function() {
-      try {
-        const v = JSON.parse(body);
-        if (v.ok === true) {
-          // 游戏密码正确 → 自动创建社区账号（如不存在）
-          const existing = S.getUser.get(name);
-          if (!existing) {
-            S.insertUser.run(name, '', Date.now());  // 空密码，因为用游戏密码登录
-          }
-          req.session.communityUser = { username: name };
-          return res.json({ ok: true, username: name, from_game: true });
-        }
-      } catch(e) {}
-
-      // 2. 游戏密码验证失败 → 尝试社区账号
-      const user = S.getUser.get(name);
-      if (user && user.password && verifyPw(password, user.password)) {
-        req.session.communityUser = { username: name };
-        return res.json({ ok: true, username: name, from_game: false });
-      }
-
-      // 3. 都不行
-      res.json({ ok: false, error: '用户名或密码错误' });
-    });
-  });
-  vReq.on('timeout', function() {
-    // http.request 的 timeout 只是发事件，不会自动中断；必须自己 destroy，
-    // 否则请求永久挂起，前端按钮会一直禁用。
-    vReq.destroy();
-    return res.json({ ok: false, error: '验证服务超时' });
-  });
-  vReq.on('error', function() {
-    // MC 服不可达时，仅使用社区账号
+  runtime.requestText(httpMod, verifyOpts).then(({status,body}) => {
+    let v;
+    try { v = JSON.parse(body); } catch {}
+    if (status === 200 && v?.ok === true) {
+      if (!S.getUser.get(name)) S.insertUser.run(name, '', Date.now());
+      req.session.communityUser = { username: name, gameVerified: true, uuid: v.uuid || undefined };
+      return res.json({ ok: true, username: name, from_game: true });
+    }
+    fallbackLogin();
+  }, err => fallbackLogin(err.code)).catch(next);
+  function fallbackLogin(code) {
     const user = S.getUser.get(name);
     if (user && user.password && verifyPw(password, user.password)) {
       req.session.communityUser = { username: name };
       return res.json({ ok: true, username: name, from_game: false });
     }
-    res.json({ ok: false, error: '用户名或密码错误' });
-  });
-  vReq.end();
+    res.json({ ok:false, error:code === 'ETIMEDOUT' ? '验证服务超时' : code ? '游戏验证暂不可用' : '用户名或密码错误' });
+  }
 });
 
 // ─── 退出 ───
@@ -936,54 +873,13 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 // ─── 签到 ───
-app.post('/api/checkin', (req, res) => {
-  if (!req.session || !req.session.communityUser)
-    return res.json({ ok: false, error: '未登录' });
-  const name = req.session.communityUser.username;
-  const today = new Date().toISOString().slice(0, 10);
-  const existing = S.getCheckin.get(name, today);
-  if (existing) return res.json({ ok: false, error: '今日已签到' });
-  S.addCheckin.run(name, today, Date.now());
-  const cnt = S.countCheckins.get(name).cnt;
-  // 计算连续签到
-  const rows = S.recentCheckins.all(name);
-  let streak = 0;
-  const d = new Date();
-  for (let i = 0; i < rows.length; i++) {
-    const expected = new Date(d);
-    expected.setDate(expected.getDate() - i);
-    const y = expected.getFullYear();
-    const m = String(expected.getMonth() + 1).padStart(2, '0');
-    const day = String(expected.getDate()).padStart(2, '0');
-    if (rows[i].date === y + '-' + m + '-' + day) streak++;
-    else break;
-  }
-  res.json({ ok: true, total: cnt, streak: streak });
-});
-
-// ─── 签到状态 ───
-app.get('/api/checkin/status', (req, res) => {
-  if (!req.session || !req.session.communityUser)
-    return res.json({ ok: false, error: '未登录' });
-  const name = req.session.communityUser.username;
-  const today = new Date().toISOString().slice(0, 10);
-  const done = !!S.getCheckin.get(name, today);
-  const cnt = S.countCheckins.get(name).cnt;
-  // 连续签到
-  const rows = S.recentCheckins.all(name);
-  let streak = 0;
-  const d = new Date();
-  for (let i = 0; i < rows.length; i++) {
-    const expected = new Date(d);
-    expected.setDate(expected.getDate() - i);
-    const y = expected.getFullYear();
-    const m = String(expected.getMonth() + 1).padStart(2, '0');
-    const day = String(expected.getDate()).padStart(2, '0');
-    if (rows[i].date === y + '-' + m + '-' + day) streak++;
-    else break;
-  }
-  res.json({ ok: true, checked_in: done, total: cnt, streak: streak });
-});
+function checkinRoute(req,res) {
+  const name=req.session?.communityUser?.username;
+  if(!name) return res.json({ok:false,error:'未登录'});
+  res.json(checkin(name,req.method==='POST'));
+}
+app.post('/api/checkin',checkinRoute);
+app.get('/api/checkin/status',checkinRoute);
 
 // ─── 当前登录状态 ───
 app.get('/api/auth/me', (req, res) => {
@@ -994,13 +890,15 @@ app.get('/api/auth/me', (req, res) => {
 });
 
 
+require('./annual-api')(app, db);
+
 // ─── 用户个人信息 ───
 // ─── 数据看板 API ───
 app.get('/api/stats/history', (req, res) => {
   try {
     // Daily registrations from users table
     const regs = db.prepare(`
-      SELECT date(created_at / 1000, 'unixepoch', 'localtime') as date,
+      SELECT date(created_at / 1000, 'unixepoch', '+8 hours') as date,
              COUNT(*) as count
       FROM users GROUP BY date ORDER BY date
     `).all();
@@ -1008,7 +906,7 @@ app.get('/api/stats/history', (req, res) => {
     // Global stats snapshots
     const snaps = db.prepare('SELECT * FROM stats_history ORDER BY time ASC').all();
     const snapshots = snaps.map(s => ({
-      label: new Date(s.time * 1000).toLocaleDateString('zh-CN', {month:'short',day:'numeric',hour:'2-digit'}),
+      label: new Date(s.time * 1000).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai',month:'short',day:'numeric',hour:'2-digit'}),
       damage_dealt: s.total_damage_dealt,
       damage_taken: s.total_damage_taken,
       blocks_placed: s.total_blocks_placed,
@@ -1032,7 +930,7 @@ app.get('/api/stats/history', (req, res) => {
   }
 });
 
-app.get('/api/user/profile', (req, res) => {
+app.get('/api/user/profile', (req, res, next) => {
   if (!req.session || !req.session.communityUser) {
     return res.json({ ok: false, error: '未登录' });
   }
@@ -1049,23 +947,13 @@ app.get('/api/user/profile', (req, res) => {
     port: config.integration.authmePort,
     path: '/api/stats?user=' + encodeURIComponent(username),
     method: 'GET',
-    timeout: 15000,
+    timeout: 5000,
   };
-  const mcReq = httpMod.request(options, function(mcRes) {
-    let body = '';
-    mcRes.on('data', function(chunk) { body += chunk; });
-    mcRes.on('end', function() {
-      let mcData = null;
-      try { mcData = JSON.parse(body); } catch(e) {}
-      if (mcRes.statusCode !== 200 || !mcData || mcData.error) {
-        return res.json({
-          ok: true,
-          username: username,
-          reg_date: regDate,
-          days_since_register: daysSince,
-          mc: null,
-        });
-      }
+  const unavailable = () => res.json({ok:true,username,reg_date:regDate,days_since_register:daysSince,mc:null});
+  runtime.requestText(httpMod,options).then(({status,body})=>{
+      let mcData;
+      try { mcData=JSON.parse(body); } catch {}
+      if(status!==200 || !mcData || mcData.error || mcData.ok===false) return unavailable();
       const playTicks = mcData.play_time || 0;
       const playHours = Math.floor(playTicks / 72000);
       const playMinutes = Math.floor((playTicks % 72000) / 1200);
@@ -1089,18 +977,7 @@ app.get('/api/user/profile', (req, res) => {
           advancements_done: mcData.advancements_done || 0,
         },
       });
-    });
-  });
-  mcReq.on('error', function() {
-    res.json({
-      ok: true,
-      username: username,
-      reg_date: regDate,
-      days_since_register: daysSince,
-      mc: null,
-    });
-  });
-  mcReq.end();
+  },unavailable).catch(next);
 });
 
 // ═══════════════════════════════════════════
@@ -1112,13 +989,15 @@ app.get('/api/user/profile', (req, res) => {
 app.post('/api/community/post', requireCommunityLogin, (req, res) => {
   const { content } = req.body;
   const username = req.session.communityUser.username;
-  if (!content || !content.trim()) return res.json({ ok: false, error: '内容不能为空' });
+  if (typeof content !== 'string' || !content.trim()) return res.json({ ok: false, error: '内容不能为空' });
   if (content.length > 500) return res.json({ ok: false, error: '内容过长' });
   const postId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  S.insertPost.run(postId, username, content.trim(), Date.now());
-  const total = S.countPosts.get().total;
-  if (total > 200) S.trimPosts.run(200);
-  res.json({ ok: true, post: { id: postId, nickname: username, content: content.trim(), time: Date.now(), likes: 0 } });
+  const created=Date.now();
+  db.transaction(()=>{
+    S.insertPost.run(postId, username, content.trim(), created);
+    S.trimPosts.run(200);
+  })();
+  res.json({ ok: true, post: { id: postId, nickname: username, content: content.trim(), time: created, likes: 0 } });
 });
 
 // ─── 社区：获取留言列表 ───
@@ -1151,8 +1030,12 @@ app.post('/api/community/like/:id', requireCommunityLogin, likeLimiter, uaCheck,
   const username = req.session.communityUser.username;
   const post = S.getPost.get(req.params.id);
   if (!post) return res.json({ ok: false, error: '留言不存在' });
-  if (S.hasLike.get(req.params.id, username)) return res.json({ ok: false, error: '已点过赞' });
-  db.transaction(() => { S.addLike.run(req.params.id, username); S.incrLike.run(req.params.id); })();
+  const added = db.transaction(() => {
+    if (!S.addLike.run(req.params.id, username).changes) return false;
+    S.incrLike.run(req.params.id);
+    return true;
+  })();
+  if(!added) return res.json({ ok: false, error: '已点过赞' });
   const updated = S.getPost.get(req.params.id);
   res.json({ ok: true, likes: updated.likes });
 });
@@ -1200,7 +1083,7 @@ app.get('/api/showcase', (req, res) => {
 });
 
 // ─── 全局统计 API ───
-app.get('/api/stats/global', (req, res) => {
+app.get('/api/stats/global', (req, res, next) => {
   const opts = {
     hostname: config.integration.authmeHost,
     port: config.integration.authmePort,
@@ -1208,20 +1091,12 @@ app.get('/api/stats/global', (req, res) => {
     method: 'GET',
     timeout: 10000,
   };
-  const proxyReq = http.request(opts, (proxyRes) => {
-    let body = '';
-    proxyRes.on('data', (c) => body += c);
-    proxyRes.on('end', () => {
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Content-Type', 'application/json');
-      res.statusCode = proxyRes.statusCode;
-      res.end(body);
-    });
-  });
-  proxyReq.on('error', () => {
-    try { res.json({ ok: false, error: 'global stats unavailable' }); } catch {}
-  });
-  proxyReq.end();
+  const unavailable = () => res.json({ok:false,error:'global stats unavailable'});
+  runtime.requestText(http,opts).then(({status,body})=>{
+    let result;
+    try { result=JSON.parse(body); } catch { return unavailable(); }
+    res.status(status).json(result);
+  },unavailable).catch(next);
 });
 
 // ─── 图库页 ───
@@ -1271,10 +1146,13 @@ app.post("/api/leaderboard/sync", (req, res) => {
     return res.json({ ok: false, error: "invalid token" });
   }
   const body = req.body || {};
+  const incoming=body.data||body;
+  const names=['by_play_time','by_kills','by_damage','by_skill_level'];
+  if(!names.some(k=>Array.isArray(incoming[k]))||names.some(k=>incoming[k]!=null&&!Array.isArray(incoming[k]))) return res.json({ok:false,error:'排行榜格式不正确'});
   // 支持两种格式：{data:{...}} 或直接 {by_play_time:..., by_kills:..., by_damage:...}
   if (body.data) {
     leaderboardCache = body.data;
-  } else if (body.by_play_time) {
+  } else {
     leaderboardCache = {
       by_play_time: body.by_play_time || [],
       by_kills: body.by_kills || [],
@@ -1350,9 +1228,13 @@ async function getMonitorData() {
       // 获取 TPS (通过 RCON)
       let tps = null;
       try {
-        if (process.env.RCON_HOST && process.env.RCON_PASSWORD) {
-          tps = await getRconTps(process.env.RCON_HOST, parseInt(process.env.RCON_PORT || '25575', 10), process.env.RCON_PASSWORD, 'tps');
-        }
+        // RCON 参数一律走环境变量，凭据不进源码
+        tps = await getRconTps(
+          process.env.RCON_HOST || '127.0.0.1',
+          Number(process.env.RCON_PORT || 25575),
+          process.env.RCON_PASSWORD || '',
+          'tps',
+        );
         console.log(`[监控] ${srv.label} TPS: ${tps}`);
       } catch (rconErr) {
         console.log(`[监控] ${srv.label} RCON 失败: ${rconErr.message}`);
@@ -1387,7 +1269,7 @@ async function getMonitorData() {
   // 3. 在线人数趋势
   const playerCount = mcServers.length > 0 ? (mcServers[0].players || 0) : 0;
   playerTrendCache.push({
-    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    time: new Date().toLocaleTimeString('zh-CN', {timeZone:'Asia/Shanghai', hour: '2-digit', minute: '2-digit' }),
     players: playerCount
   });
   if (playerTrendCache.length > MAX_TREND_POINTS) playerTrendCache.shift();
@@ -1452,8 +1334,8 @@ async function checkServices() {
   // 排行榜 8092 / 聊天记录 8085 / 聊天桥 3001）已移除，避免拉低可用率分母。
   const services = [
     { name: '官网', url: 'http://127.0.0.1:4999', type: 'http' },
-    { name: 'Stats API', url: process.env.STATS_API_URL || 'http://your-server.example.com:8321/api/stats/global', type: 'http' },
-    { name: '在线地图', url: process.env.MAP_INTERNAL_URL || 'http://your-server.example.com:8804', type: 'http' },
+    { name: 'Stats API', url: 'http://127.0.0.1:8321/api/stats/global', type: 'http' },
+    { name: '在线地图', url: 'http://127.0.0.1:8804', type: 'http' },
   ];
 
   const results = await Promise.allSettled(services.map(async (s) => {
@@ -1506,9 +1388,9 @@ function checkTcp(host, port) {
 }
 
 // ─── 404 兜底（标准中间件，无通配符） ───
-// ─── squaremap 在线地图跳转 ───
+// ─── squaremap 地图（独立子域 map.lt123.cloud 代理到 .99:8804） ───
 app.get("/map", (req, res) => {
-  res.redirect(process.env.MAP_PUBLIC_URL || "https://map.example.com");
+  res.redirect("https://map.lt123.cloud");
 });
 
 // ─── Dynmap 资源代理（支持多级路径） ───
@@ -1589,6 +1471,7 @@ app.post('/api/verify-turnstile', express.json(), async (req, res) => {
   // 验证 Cloudflare Turnstile
   try {
     const cfResp = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      signal: AbortSignal.timeout(10000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1665,6 +1548,7 @@ app.post('/api/device-approve', express.json(), async (req, res) => {
   // 验证 Cloudflare Turnstile
   try {
     const cfResp = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      signal: AbortSignal.timeout(10000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ secret: process.env.TURNSTILE_SECRET, response: cfToken })
@@ -1676,7 +1560,7 @@ app.post('/api/device-approve', express.json(), async (req, res) => {
   } catch (e) {
     return res.json({ ok: false, error: '验证服务异常' });
   }
-  S.approveDeviceRequest.run(Date.now(), token);
+  if (!S.approveDeviceRequest.run(Date.now(), token).changes) return res.json({ok:false,error:'请求已结束，请刷新列表'});
   res.json({ ok: true });
 });
 
@@ -1730,25 +1614,16 @@ app.get('/api/device-request', (req, res) => {
 // ─── 服务器收录 API ───
 const COLLECTION_FILE = path.join(__dirname, 'data', 'collection.json');
 
-let collectionCache = null;
 let collectionLastProbe = 0;
 let collectionStatusCache = {};
 
 function loadCollection() {
-  try {
-    const raw = fs.readFileSync(COLLECTION_FILE, 'utf-8');
-    collectionCache = JSON.parse(raw);
-  } catch {
-    collectionCache = { servers: [] };
-  }
-  return collectionCache;
+  return runtime.readList(COLLECTION_FILE,'servers');
 }
-
 function saveCollection(data) {
-  collectionCache = data;
-  fs.writeFileSync(COLLECTION_FILE, JSON.stringify(data, null, 2));
+  runtime.atomicJSON(COLLECTION_FILE,data);
+  collectionLastProbe=0;
 }
-
 // 探测单个服务器
 async function probeServer(srv) {
   const result = await doPing(srv.host, srv.port);
@@ -1770,7 +1645,8 @@ async function probeAll() {
 }
 
 // GET /api/collection/servers
-app.get('/api/collection/servers', async (req, res) => {
+app.get('/api/collection/servers', async (req, res, next) => {
+  try {
   const data = loadCollection();
   // Re-probe if cache is stale (>30s)
   if (Date.now() - collectionLastProbe > 30000) {
@@ -1781,12 +1657,15 @@ app.get('/api/collection/servers', async (req, res) => {
     status: collectionStatusCache[s.id] || null
   }));
   res.json(data);
+  } catch(e){next(e)}
 });
 
 // POST /api/collection/probe
-app.post('/api/collection/probe', async (req, res) => {
+app.post('/api/collection/probe', async (req, res, next) => {
+  try {
   const { statusMap } = await probeAll();
   res.json({ ok: true, statusMap, time: collectionLastProbe });
+  } catch(e){next(e)}
 });
 
 // POST /api/collection/servers (admin: add)
@@ -1833,7 +1712,12 @@ wss.on('connection', (clientWs, req) => {
     console.error('[ChatBridge] Session parse error:', e.message);
   }
 
+  let retryTimer;
+  function retryChat(){
+    if (clientWs.readyState === 1) retryTimer = setTimeout(connectToWin,3000);
+  }
   function connectToWin() {
+    if (clientWs.readyState !== 1) return;
     try {
       const cbHost = (config.integration && config.integration.chatBridgeHost) || '127.0.0.1';
       const cbPort = (config.integration && config.integration.chatBridgePort) || 3001;
@@ -1850,7 +1734,7 @@ wss.on('connection', (clientWs, req) => {
         connected = false; winWs = null;
         if (clientWs.readyState === 1)
           clientWs.send(JSON.stringify({ type: 'info', message: '聊天服务器断开，正在重连...' }));
-        setTimeout(connectToWin, 3000);
+        retryChat();
       });
       winWs.on('error', (err) => {
         console.error('[ChatBridge] Windows WS error:', err.message);
@@ -1858,14 +1742,15 @@ wss.on('connection', (clientWs, req) => {
       });
     } catch (e) {
       console.error('[ChatBridge] Connection error:', e.message);
-      setTimeout(connectToWin, 3000);
+      retryChat();
     }
   }
   connectToWin();
 
   clientWs.on('message', (data) => {
+    let parsed;
     try {
-      const parsed = JSON.parse(data.toString());
+      parsed = JSON.parse(data.toString());
       // Block commands from web chat
       if (parsed.type === 'send' && parsed.message && parsed.message.startsWith('/')) {
         clientWs.send(JSON.stringify({ type: 'system', message: '\u26a0\ufe0f \u4e0d\u5141\u8bb8\u5728\u7f51\u9875\u804a\u5929\u4e2d\u4f7f\u7528\u547d\u4ee4' }));
@@ -1875,13 +1760,22 @@ wss.on('connection', (clientWs, req) => {
       if (parsed.type === 'send' && wsUsername) {
         parsed.user = wsUsername;
       }
-    } catch(e) {}
+    } catch(e) { return; }
     if (winWs && connected && winWs.readyState === 1) winWs.send(JSON.stringify(parsed));
   });
+  clientWs.on('error', () => clientWs.terminate());
   clientWs.on('close', () => {
+    clearTimeout(retryTimer);
     console.log('[ChatBridge] Browser disconnected');
     if (winWs) winWs.close();
   });
+});
+
+app.use((err,req,res,next)=>{
+  if(!req.path.startsWith('/api/') || res.headersSent) return next(err);
+  const status=err.status>=400&&err.status<600?err.status:500;
+  console.error('API error',req.method,err.code||err.name);
+  res.status(status).json({ok:false,error:status===500?'操作暂时无法完成，请稍后重试':'请求格式或大小不符合要求'});
 });
 
 // Browser page requests get the shared error page. API and asset responses keep their existing behavior.
@@ -1891,8 +1785,7 @@ app.use((req, res, next) => {
   res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
 });
 
-const listenPort = parseInt(process.env.PORT, 10) || config.server.port;
-server.listen(listenPort, "0.0.0.0", () => {
-  console.log(`🌤 云栖小站后端已启动 → http://localhost:${listenPort}`);
-  console.log(`💬 聊天桥 WebSocket → ws://localhost:${listenPort}/ws/chat`);
+server.listen(config.server.port, "0.0.0.0", () => {
+  console.log(`🌤 云栖小站后端已启动 → http://localhost:${config.server.port}`);
+  console.log(`💬 聊天桥 WebSocket → ws://localhost:${config.server.port}/ws/chat`);
 });

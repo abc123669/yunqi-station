@@ -111,7 +111,7 @@ function initWidget(){
   setStep(1,'active');
 
   turnstile.render('#turnstile-container', {
-    sitekey: 'YOUR_TURNSTILE_SITEKEY',
+    sitekey: '0x4AAAAAADqP0GaIgcq-yIEU',
     callback: function(cfToken){
       setStep(1,'done'); setStep(2,'active');
       document.getElementById('status').innerHTML = '<div class="spinner"></div><div class="msg">验证中，请稍候...</div>';
