@@ -1,0 +1,409 @@
+[
+ {
+  "path": "/",
+  "mobile": true,
+  "reduced": false,
+  "idle": {
+   "taskMsPerSec": 397.4,
+   "scriptMsPerSec": 4.2,
+   "layoutCount5s": 0,
+   "recalcStyleCount5s": 300,
+   "nodes": 1625,
+   "jsHeapMB": 4.5
+  },
+  "css": {
+   "/css/home.css?v=20261201s": {
+    "bytes": 19679,
+    "usedBytes": 13557,
+    "usedPct": 68.9
+   },
+   "/css/site.css?v=20261201s": {
+    "bytes": 14979,
+    "usedBytes": 7341,
+    "usedPct": 49
+   },
+   "/css/qiguang.css?v=20261201s": {
+    "bytes": 53698,
+    "usedBytes": 27359,
+    "usedPct": 50.9
+   },
+   "/css/style.css?v=20261201s": {
+    "bytes": 55226,
+    "usedBytes": 14697,
+    "usedPct": 26.6
+   }
+  },
+  "js": {
+   "/js/theme.js?v=20261201s": {
+    "bytes": 2129,
+    "usedPct": 63
+   },
+   "/": {
+    "bytes": 11489,
+    "usedPct": 38.6
+   },
+   "/js/app.js?v=20261201s": {
+    "bytes": 7328,
+    "usedPct": 55.4
+   },
+   "/js/site-shell.js?v=20261201s": {
+    "bytes": 14481,
+    "usedPct": 73.7
+   },
+   "/js/qiguang.js?v=20261201s": {
+    "bytes": 32443,
+    "usedPct": 73.3
+   },
+   "/js/home.js?v=20261201s": {
+    "bytes": 4129,
+    "usedPct": 78.8
+   }
+  },
+  "page": {
+   "gl": true,
+   "stats": {
+    "scale": 0.461,
+    "quality": 3,
+    "ema": 16.7,
+    "w": 180,
+    "h": 389,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh",
+    "soft": true,
+    "adapt": 1
+   },
+   "heroVisible": "none",
+   "heroImgComplete": {
+    "src": "http://127.0.0.1:4999/images/hero-ink-portrait.webp",
+    "complete": true,
+    "w": 800
+   },
+   "fontsLoaded": [
+    "Yunqi Serif normal",
+    "Yunqi Latin normal",
+    "Yunqi Latin italic"
+   ]
+  }
+ },
+ {
+  "path": "/",
+  "mobile": true,
+  "reduced": true,
+  "idle": {
+   "taskMsPerSec": 0.6,
+   "scriptMsPerSec": 0.4,
+   "layoutCount5s": 0,
+   "recalcStyleCount5s": 0,
+   "nodes": 1488,
+   "jsHeapMB": 4.1
+  },
+  "css": {
+   "/css/style.css?v=20261201s": {
+    "bytes": 55226,
+    "usedBytes": 15207,
+    "usedPct": 27.5
+   },
+   "/css/home.css?v=20261201s": {
+    "bytes": 19679,
+    "usedBytes": 12738,
+    "usedPct": 64.7
+   },
+   "/css/qiguang.css?v=20261201s": {
+    "bytes": 53698,
+    "usedBytes": 27987,
+    "usedPct": 52.1
+   },
+   "/css/site.css?v=20261201s": {
+    "bytes": 14979,
+    "usedBytes": 7438,
+    "usedPct": 49.7
+   }
+  },
+  "js": {
+   "/js/theme.js?v=20261201s": {
+    "bytes": 2129,
+    "usedPct": 63
+   },
+   "/": {
+    "bytes": 11489,
+    "usedPct": 38.6
+   },
+   "/js/app.js?v=20261201s": {
+    "bytes": 7328,
+    "usedPct": 52.1
+   },
+   "/js/site-shell.js?v=20261201s": {
+    "bytes": 14481,
+    "usedPct": 63.7
+   },
+   "/js/qiguang.js?v=20261201s": {
+    "bytes": 32443,
+    "usedPct": 61.3
+   },
+   "/js/home.js?v=20261201s": {
+    "bytes": 4129,
+    "usedPct": 55.8
+   }
+  },
+  "page": {
+   "gl": true,
+   "stats": {
+    "scale": 0.461,
+    "quality": 2,
+    "ema": 16,
+    "w": 180,
+    "h": 389,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh",
+    "soft": true
+   },
+   "heroVisible": "none",
+   "heroImgComplete": {
+    "src": "http://127.0.0.1:4999/images/hero-ink-portrait.webp",
+    "complete": true,
+    "w": 800
+   },
+   "fontsLoaded": [
+    "Yunqi Serif normal",
+    "Yunqi Latin normal",
+    "Yunqi Latin italic"
+   ]
+  }
+ },
+ {
+  "path": "/community.html",
+  "mobile": true,
+  "reduced": false,
+  "idle": {
+   "taskMsPerSec": 412.7,
+   "scriptMsPerSec": 3.8,
+   "layoutCount5s": 0,
+   "recalcStyleCount5s": 0,
+   "nodes": 762,
+   "jsHeapMB": 4
+  },
+  "css": {
+   "/css/style.css?v=20261201s": {
+    "bytes": 55226,
+    "usedBytes": 13724,
+    "usedPct": 24.9
+   },
+   "/css/community.css?v=20261201s": {
+    "bytes": 6237,
+    "usedBytes": 2345,
+    "usedPct": 37.6
+   },
+   "/css/site.css?v=20261201s": {
+    "bytes": 14979,
+    "usedBytes": 8335,
+    "usedPct": 55.6
+   },
+   "/css/qiguang.css?v=20261201s": {
+    "bytes": 53698,
+    "usedBytes": 25155,
+    "usedPct": 46.8
+   }
+  },
+  "js": {
+   "/js/theme.js?v=20261201s": {
+    "bytes": 2129,
+    "usedPct": 63
+   },
+   "/js/app.js?v=20261201s": {
+    "bytes": 7328,
+    "usedPct": 40.1
+   },
+   "/js/community.js?v=20261201s": {
+    "bytes": 11461,
+    "usedPct": 26.9
+   },
+   "/js/site-shell.js?v=20261201s": {
+    "bytes": 14481,
+    "usedPct": 64.3
+   },
+   "/js/qiguang.js?v=20261201s": {
+    "bytes": 32443,
+    "usedPct": 66.9
+   }
+  },
+  "page": {
+   "gl": true,
+   "stats": {
+    "scale": 0.461,
+    "quality": 3,
+    "ema": 16.7,
+    "w": 180,
+    "h": 389,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh",
+    "soft": true,
+    "adapt": 1
+   },
+   "heroVisible": null,
+   "heroImgComplete": null,
+   "fontsLoaded": [
+    "Yunqi Serif normal",
+    "Yunqi Latin normal",
+    "Yunqi Latin italic"
+   ]
+  }
+ },
+ {
+  "path": "/community.html",
+  "mobile": true,
+  "reduced": true,
+  "idle": {
+   "taskMsPerSec": 0.5,
+   "scriptMsPerSec": 0.4,
+   "layoutCount5s": 0,
+   "recalcStyleCount5s": 0,
+   "nodes": 760,
+   "jsHeapMB": 3.8
+  },
+  "css": {
+   "/css/community.css?v=20261201s": {
+    "bytes": 6237,
+    "usedBytes": 2345,
+    "usedPct": 37.6
+   },
+   "/css/style.css?v=20261201s": {
+    "bytes": 55226,
+    "usedBytes": 14156,
+    "usedPct": 25.6
+   },
+   "/css/site.css?v=20261201s": {
+    "bytes": 14979,
+    "usedBytes": 8490,
+    "usedPct": 56.7
+   },
+   "/css/qiguang.css?v=20261201s": {
+    "bytes": 53698,
+    "usedBytes": 25765,
+    "usedPct": 48
+   }
+  },
+  "js": {
+   "/js/theme.js?v=20261201s": {
+    "bytes": 2129,
+    "usedPct": 63
+   },
+   "/js/app.js?v=20261201s": {
+    "bytes": 7328,
+    "usedPct": 40.1
+   },
+   "/js/community.js?v=20261201s": {
+    "bytes": 11461,
+    "usedPct": 26.9
+   },
+   "/js/site-shell.js?v=20261201s": {
+    "bytes": 14481,
+    "usedPct": 64.3
+   },
+   "/js/qiguang.js?v=20261201s": {
+    "bytes": 32443,
+    "usedPct": 56.6
+   }
+  },
+  "page": {
+   "gl": true,
+   "stats": {
+    "scale": 0.461,
+    "quality": 2,
+    "ema": 16,
+    "w": 180,
+    "h": 389,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh",
+    "soft": true
+   },
+   "heroVisible": null,
+   "heroImgComplete": null,
+   "fontsLoaded": [
+    "Yunqi Serif normal",
+    "Yunqi Latin normal",
+    "Yunqi Latin italic"
+   ]
+  }
+ },
+ {
+  "path": "/",
+  "mobile": false,
+  "reduced": false,
+  "idle": {
+   "taskMsPerSec": 447,
+   "scriptMsPerSec": 6.2,
+   "layoutCount5s": 0,
+   "recalcStyleCount5s": 301,
+   "nodes": 1628,
+   "jsHeapMB": 4.4
+  },
+  "css": {
+   "/css/style.css?v=20261201s": {
+    "bytes": 55226,
+    "usedBytes": 14697,
+    "usedPct": 26.6
+   },
+   "/css/site.css?v=20261201s": {
+    "bytes": 14979,
+    "usedBytes": 7239,
+    "usedPct": 48.3
+   },
+   "/css/home.css?v=20261201s": {
+    "bytes": 19679,
+    "usedBytes": 13557,
+    "usedPct": 68.9
+   },
+   "/css/qiguang.css?v=20261201s": {
+    "bytes": 53698,
+    "usedBytes": 27240,
+    "usedPct": 50.7
+   }
+  },
+  "js": {
+   "/js/theme.js?v=20261201s": {
+    "bytes": 2129,
+    "usedPct": 71.5
+   },
+   "/": {
+    "bytes": 11489,
+    "usedPct": 38.6
+   },
+   "/js/app.js?v=20261201s": {
+    "bytes": 7328,
+    "usedPct": 61.2
+   },
+   "/js/site-shell.js?v=20261201s": {
+    "bytes": 14481,
+    "usedPct": 75.4
+   },
+   "/js/qiguang.js?v=20261201s": {
+    "bytes": 32443,
+    "usedPct": 85.3
+   },
+   "/js/home.js?v=20261201s": {
+    "bytes": 4129,
+    "usedPct": 78.8
+   }
+  },
+  "page": {
+   "gl": true,
+   "stats": {
+    "scale": 0.427,
+    "quality": 3,
+    "ema": 16.7,
+    "w": 333,
+    "h": 210,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh",
+    "soft": true,
+    "adapt": 1
+   },
+   "heroVisible": "none",
+   "heroImgComplete": {
+    "src": "http://127.0.0.1:4999/images/hero-ink-portrait.webp",
+    "complete": true,
+    "w": 800
+   },
+   "fontsLoaded": [
+    "Yunqi Serif normal",
+    "Yunqi Latin normal",
+    "Yunqi Latin italic"
+   ]
+  }
+ }
+]

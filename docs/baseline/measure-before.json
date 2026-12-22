@@ -1,0 +1,5401 @@
+{
+ "label": "before",
+ "siteDir": "../baseline",
+ "pages": {
+  "/": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 25,
+     "transferBytesDecoded": 743273,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 28717
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 152532
+      },
+      "image": {
+       "n": 1,
+       "bytes": 93486
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "script": {
+       "n": 5,
+       "bytes": 66122
+      },
+      "fetch": {
+       "n": 10,
+       "bytes": 6028
+      },
+      "other": {
+       "n": 1,
+       "bytes": 1328
+      }
+     },
+     "failed": [],
+     "bad": [
+      "500 /api/announcements"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 8696,
+     "htmlChars": 41400,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 12208,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 — Minecraft 服务器",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/",
+       "status": 200,
+       "type": "document",
+       "bytes": 28717,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/home.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 21360,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/images/hero-ink-wide.webp",
+       "status": 200,
+       "type": "image",
+       "bytes": 93486,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/home.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 4602,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/community/posts?page=1&limit=20",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 56,
+       "enc": ""
+      },
+      {
+       "url": "/api/showcase/featured",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 13,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/api/leaderboard",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 58,
+       "enc": ""
+      },
+      {
+       "url": "/config/hero.json",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 271,
+       "enc": ""
+      },
+      {
+       "url": "/api/announcements",
+       "status": 500,
+       "type": "fetch",
+       "bytes": 40,
+       "enc": ""
+      },
+      {
+       "url": "/cloud-icon.png",
+       "status": 200,
+       "type": "other",
+       "bytes": 1328,
+       "enc": ""
+      },
+      {
+       "url": "/api/showcase/all?page=1&limit=3",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 48,
+       "enc": ""
+      },
+      {
+       "url": "/api/status",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 1820,
+       "enc": ""
+      },
+      {
+       "url": "/api/status",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 1820,
+       "enc": ""
+      },
+      {
+       "url": "/api/status",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 1820,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 24,
+     "transferBytesDecoded": 741945,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 28717
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 152532
+      },
+      "script": {
+       "n": 5,
+       "bytes": 66122
+      },
+      "image": {
+       "n": 1,
+       "bytes": 93486
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 10,
+       "bytes": 6028
+      }
+     },
+     "failed": [],
+     "bad": [
+      "500 /api/announcements"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 8696,
+     "htmlChars": 41404,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 12208,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 — Minecraft 服务器",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 24,
+     "transferBytesDecoded": 714015,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 28717
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 152532
+      },
+      "image": {
+       "n": 1,
+       "bytes": 65556
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "script": {
+       "n": 5,
+       "bytes": 66122
+      },
+      "fetch": {
+       "n": 10,
+       "bytes": 6028
+      }
+     },
+     "failed": [],
+     "bad": [
+      "500 /api/announcements"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 7847,
+     "htmlChars": 41399,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 12208,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 — Minecraft 服务器",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 24,
+     "transferBytesDecoded": 714015,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 28717
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 152532
+      },
+      "image": {
+       "n": 1,
+       "bytes": 65556
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "script": {
+       "n": 5,
+       "bytes": 66122
+      },
+      "fetch": {
+       "n": 10,
+       "bytes": 6028
+      }
+     },
+     "failed": [],
+     "bad": [
+      "500 /api/announcements"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 7847,
+     "htmlChars": 41403,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 12208,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 — Minecraft 服务器",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/community.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 17,
+     "transferBytesDecoded": 613389,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 7291
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 137594
+      },
+      "script": {
+       "n": 5,
+       "bytes": 73257
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 4,
+       "bytes": 187
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2260,
+     "htmlChars": 17213,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "圈子 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/community.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 7291,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/community.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 6422,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/community.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 11737,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 28,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/api/community/posts?page=1",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 56,
+       "enc": ""
+      },
+      {
+       "url": "/api/community/top",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 21,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 17,
+     "transferBytesDecoded": 613389,
+     "byType": {
+      "stylesheet": {
+       "n": 4,
+       "bytes": 137594
+      },
+      "document": {
+       "n": 1,
+       "bytes": 7291
+      },
+      "script": {
+       "n": 5,
+       "bytes": 73257
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 4,
+       "bytes": 187
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2260,
+     "htmlChars": 17217,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "圈子 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 17,
+     "transferBytesDecoded": 613389,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 7291
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 137594
+      },
+      "script": {
+       "n": 5,
+       "bytes": 73257
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 4,
+       "bytes": 187
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2612,
+     "htmlChars": 17210,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "圈子 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 17,
+     "transferBytesDecoded": 613389,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 7291
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 137594
+      },
+      "script": {
+       "n": 5,
+       "bytes": 73257
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 4,
+       "bytes": 187
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2612,
+     "htmlChars": 17214,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "圈子 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/gallery.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 598162,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 10232
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 3,
+       "bytes": 178
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1914,
+     "htmlChars": 20359,
+     "inlineStyleChars": 3429,
+     "inlineScriptChars": 3826,
+     "imgsNoAlt": 0,
+     "title": "图片库 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/gallery.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 10232,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/api/showcase/all?page=1&limit=12",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 48,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/api/showcase/all?page=1&limit=12",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 48,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 598162,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 10232
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "fetch": {
+       "n": 3,
+       "bytes": 178
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1914,
+     "htmlChars": 20363,
+     "inlineStyleChars": 3429,
+     "inlineScriptChars": 3826,
+     "imgsNoAlt": 0,
+     "title": "图片库 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 598162,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 10232
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "fetch": {
+       "n": 3,
+       "bytes": 178
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2191,
+     "htmlChars": 20359,
+     "inlineStyleChars": 3429,
+     "inlineScriptChars": 3826,
+     "imgsNoAlt": 0,
+     "title": "图片库 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 598162,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 10232
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "fetch": {
+       "n": 3,
+       "bytes": 178
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2191,
+     "htmlChars": 20363,
+     "inlineStyleChars": 3429,
+     "inlineScriptChars": 3826,
+     "imgsNoAlt": 0,
+     "title": "图片库 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/shop.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 602081,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9263
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2652,
+     "htmlChars": 18892,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "会员商店 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/shop.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 9263,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/commerce.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 4831,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/sponsor-qr.jpg",
+       "status": 404,
+       "type": "image",
+       "bytes": 153,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 602081,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9263
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2652,
+     "htmlChars": 18896,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "会员商店 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 602081,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9263
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 3990,
+     "htmlChars": 18892,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "会员商店 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 602081,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9263
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 3990,
+     "htmlChars": 18896,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "会员商店 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/leaderboard.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 590965,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3131
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1707,
+     "htmlChars": 13212,
+     "inlineStyleChars": 793,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "排行榜 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/leaderboard.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 3131,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 590965,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3131
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1707,
+     "htmlChars": 13216,
+     "inlineStyleChars": 793,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "排行榜 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 590965,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3131
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 1868,
+     "htmlChars": 13212,
+     "inlineStyleChars": 793,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "排行榜 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 590965,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3131
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 1868,
+     "htmlChars": 13216,
+     "inlineStyleChars": 793,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "排行榜 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/rules.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602619,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14785
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 4201,
+     "htmlChars": 24479,
+     "inlineStyleChars": 4878,
+     "inlineScriptChars": 783,
+     "imgsNoAlt": 0,
+     "title": "服务器规则 · 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/rules.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 14785,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602619,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14785
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 4201,
+     "htmlChars": 24483,
+     "inlineStyleChars": 4878,
+     "inlineScriptChars": 783,
+     "imgsNoAlt": 0,
+     "title": "服务器规则 · 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602619,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14785
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 4765,
+     "htmlChars": 24471,
+     "inlineStyleChars": 4878,
+     "inlineScriptChars": 783,
+     "imgsNoAlt": 0,
+     "title": "服务器规则 · 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602619,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14785
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 4765,
+     "htmlChars": 24475,
+     "inlineStyleChars": 4878,
+     "inlineScriptChars": 783,
+     "imgsNoAlt": 0,
+     "title": "服务器规则 · 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/download.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 593909,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 6075
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2051,
+     "htmlChars": 15925,
+     "inlineStyleChars": 1801,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 源码下载",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/download.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 6075,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 593909,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 6075
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2051,
+     "htmlChars": 15929,
+     "inlineStyleChars": 1801,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 源码下载",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 593909,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 6075
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2749,
+     "htmlChars": 15922,
+     "inlineStyleChars": 1801,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 源码下载",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 593909,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 6075
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2749,
+     "htmlChars": 15926,
+     "inlineStyleChars": 1801,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 源码下载",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/login.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 693349,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3247
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "script": {
+       "n": 4,
+       "bytes": 57481
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "image": {
+       "n": 1,
+       "bytes": 93486
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1721,
+     "htmlChars": 13131,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/login.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 3247,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/css/chronicle.css?v=3",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 12875,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/images/hero-ink-wide.webp",
+       "status": 200,
+       "type": "image",
+       "bytes": 93486,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/login.js?v=1",
+       "status": 200,
+       "type": "script",
+       "bytes": 3745,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 28,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 693349,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3247
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "script": {
+       "n": 4,
+       "bytes": 57481
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "image": {
+       "n": 1,
+       "bytes": 93486
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1721,
+     "htmlChars": 13135,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 665419,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3247
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "script": {
+       "n": 4,
+       "bytes": 57481
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "image": {
+       "n": 1,
+       "bytes": 65556
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2030,
+     "htmlChars": 13131,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 665419,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 3247
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "script": {
+       "n": 4,
+       "bytes": 57481
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "image": {
+       "n": 1,
+       "bytes": 65556
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2030,
+     "htmlChars": 13135,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/stats.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 593690,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 4020
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 5,
+       "bytes": 63191
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 247
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1956,
+     "htmlChars": 14151,
+     "inlineStyleChars": 627,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "服务器统计 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/stats.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 4020,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/js/stats.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 1671,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/api/stats/history",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 165,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 593690,
+     "byType": {
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "document": {
+       "n": 1,
+       "bytes": 4020
+      },
+      "script": {
+       "n": 5,
+       "bytes": 63191
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 247
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1956,
+     "htmlChars": 14155,
+     "inlineStyleChars": 627,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "服务器统计 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 593690,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 4020
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 5,
+       "bytes": 63191
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 247
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2397,
+     "htmlChars": 14148,
+     "inlineStyleChars": 627,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "服务器统计 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 593690,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 4020
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 5,
+       "bytes": 63191
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 247
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2397,
+     "htmlChars": 14152,
+     "inlineStyleChars": 627,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "服务器统计 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/surveys": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 641992,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 4151
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 149645
+      },
+      "script": {
+       "n": 6,
+       "bytes": 92337
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 799
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1982,
+     "htmlChars": 14922,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "问卷与投票 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/surveys",
+       "status": 200,
+       "type": "document",
+       "bytes": 4151,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/css/survey.css?v=20261213s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 18473,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/surveys-list.js?v=20261213s",
+       "status": 200,
+       "type": "script",
+       "bytes": 5104,
+       "enc": ""
+      },
+      {
+       "url": "/js/survey-renderer.js?v=20261213s",
+       "status": 200,
+       "type": "script",
+       "bytes": 25713,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/api/surveys",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 717,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 641992,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 4151
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 149645
+      },
+      "script": {
+       "n": 6,
+       "bytes": 92337
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 799
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1982,
+     "htmlChars": 14926,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "问卷与投票 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 641992,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 4151
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 149645
+      },
+      "script": {
+       "n": 6,
+       "bytes": 92337
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 799
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2423,
+     "htmlChars": 14922,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "问卷与投票 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 641992,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 4151
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 149645
+      },
+      "script": {
+       "n": 6,
+       "bytes": 92337
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 799
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2423,
+     "htmlChars": 14926,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "问卷与投票 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/chat.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 598943,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 11163
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 900,
+     "htmlChars": 19742,
+     "inlineStyleChars": 4095,
+     "inlineScriptChars": 4347,
+     "imgsNoAlt": 0,
+     "title": "游戏聊天 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/chat.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 11163,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 28,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 598943,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 11163
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 900,
+     "htmlChars": 19746,
+     "inlineStyleChars": 4095,
+     "inlineScriptChars": 4347,
+     "imgsNoAlt": 0,
+     "title": "游戏聊天 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 598943,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 11163
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 844,
+     "htmlChars": 19742,
+     "inlineStyleChars": 4095,
+     "inlineScriptChars": 4347,
+     "imgsNoAlt": 0,
+     "title": "游戏聊天 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 598943,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 11163
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 28
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 844,
+     "htmlChars": 19701,
+     "inlineStyleChars": 4095,
+     "inlineScriptChars": 4347,
+     "imgsNoAlt": 0,
+     "title": "游戏聊天 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/sponsor.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 601825,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9007
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2629,
+     "htmlChars": 18639,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "赞助 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/sponsor.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 9007,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/commerce.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 4831,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/sponsor-qr.jpg",
+       "status": 404,
+       "type": "image",
+       "bytes": 153,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 601825,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9007
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2629,
+     "htmlChars": 18643,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "赞助 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 601825,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9007
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 3919,
+     "htmlChars": 18639,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "赞助 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 14,
+     "transferBytesDecoded": 601825,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 9007
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 136003
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "image": {
+       "n": 1,
+       "bytes": 153
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [
+      "404 /sponsor-qr.jpg"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 3919,
+     "htmlChars": 18643,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 541,
+     "imgsNoAlt": 0,
+     "title": "赞助 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/profile.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 31,
+     "transferBytesDecoded": 1412181,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 25927
+      },
+      "stylesheet": {
+       "n": 8,
+       "bytes": 288094
+      },
+      "script": {
+       "n": 11,
+       "bytes": 214416
+      },
+      "font": {
+       "n": 6,
+       "bytes": 790120
+      },
+      "fetch": {
+       "n": 3,
+       "bytes": 138
+      },
+      "image": {
+       "n": 1,
+       "bytes": 93486
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1721,
+     "htmlChars": 13131,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/profile.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 22680,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/chronicle.css?v=1",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 12875,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/js/calendar.js?v=1",
+       "status": 200,
+       "type": "script",
+       "bytes": 4737,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileReady",
+       "status": 302,
+       "type": "script",
+       "bytes": 0,
+       "enc": ""
+      },
+      {
+       "url": "https://challenges.cloudflare.com/turnstile/v0/g/17ee31ac63b7/api.js",
+       "status": 200,
+       "type": "script",
+       "bytes": 90678,
+       "enc": "br"
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 28,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/login?next=/profile",
+       "status": 200,
+       "type": "document",
+       "bytes": 3247,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/css/chronicle.css?v=3",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 12875,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/images/hero-ink-wide.webp",
+       "status": 200,
+       "type": "image",
+       "bytes": 93486,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/login.js?v=1",
+       "status": 200,
+       "type": "script",
+       "bytes": 3745,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/auth/me",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 28,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 24,
+     "transferBytesDecoded": 888874,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 25927
+      },
+      "stylesheet": {
+       "n": 8,
+       "bytes": 288094
+      },
+      "script": {
+       "n": 7,
+       "bytes": 72491
+      },
+      "font": {
+       "n": 4,
+       "bytes": 408820
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 56
+      },
+      "image": {
+       "n": 1,
+       "bytes": 93486
+      }
+     },
+     "failed": [
+      "/js/site-shell.js?v=20261201s net::ERR_ABORTED",
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileReady net::ERR_ABORTED",
+      "/js/qiguang.js?v=20261201s net::ERR_ABORTED"
+     ],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1721,
+     "htmlChars": 13135,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 31,
+     "transferBytesDecoded": 1384251,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 25927
+      },
+      "script": {
+       "n": 11,
+       "bytes": 214416
+      },
+      "stylesheet": {
+       "n": 8,
+       "bytes": 288094
+      },
+      "font": {
+       "n": 6,
+       "bytes": 790120
+      },
+      "fetch": {
+       "n": 3,
+       "bytes": 138
+      },
+      "image": {
+       "n": 1,
+       "bytes": 65556
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2030,
+     "htmlChars": 13131,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 31,
+     "transferBytesDecoded": 1384169,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 25927
+      },
+      "stylesheet": {
+       "n": 8,
+       "bytes": 288094
+      },
+      "script": {
+       "n": 11,
+       "bytes": 214416
+      },
+      "font": {
+       "n": 6,
+       "bytes": 790120
+      },
+      "fetch": {
+       "n": 3,
+       "bytes": 56
+      },
+      "image": {
+       "n": 1,
+       "bytes": 65556
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2030,
+     "htmlChars": 13135,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "登录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/collection.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 596554,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 8706
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 96
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1765,
+     "htmlChars": 18547,
+     "inlineStyleChars": 3382,
+     "inlineScriptChars": 2654,
+     "imgsNoAlt": 0,
+     "title": "收录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/collection.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 8706,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/api/collection/servers",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 14,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 596554,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 8706
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 96
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1765,
+     "htmlChars": 18551,
+     "inlineStyleChars": 3382,
+     "inlineScriptChars": 2654,
+     "imgsNoAlt": 0,
+     "title": "收录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 596554,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 8706
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 96
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2041,
+     "htmlChars": 18547,
+     "inlineStyleChars": 3382,
+     "inlineScriptChars": 2654,
+     "imgsNoAlt": 0,
+     "title": "收录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 596554,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 8706
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 2,
+       "bytes": 96
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2041,
+     "htmlChars": 18551,
+     "inlineStyleChars": 3382,
+     "inlineScriptChars": 2654,
+     "imgsNoAlt": 0,
+     "title": "收录 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/monitor.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602530,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14696
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2184,
+     "htmlChars": 24280,
+     "inlineStyleChars": 4743,
+     "inlineScriptChars": 5676,
+     "imgsNoAlt": 0,
+     "title": "服务器监控 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/monitor.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 14696,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602530,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14696
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2184,
+     "htmlChars": 24284,
+     "inlineStyleChars": 4743,
+     "inlineScriptChars": 5676,
+     "imgsNoAlt": 0,
+     "title": "服务器监控 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602530,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14696
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2718,
+     "htmlChars": 24277,
+     "inlineStyleChars": 4743,
+     "inlineScriptChars": 5676,
+     "imgsNoAlt": 0,
+     "title": "服务器监控 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 602530,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 14696
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2718,
+     "htmlChars": 24281,
+     "inlineStyleChars": 4743,
+     "inlineScriptChars": 5676,
+     "imgsNoAlt": 0,
+     "title": "服务器监控 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/annual": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 678052,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 1555
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "script": {
+       "n": 6,
+       "bytes": 137325
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 65
+      }
+     },
+     "failed": [],
+     "bad": [
+      "503 /api/annual/mine"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1422,
+     "htmlChars": 11476,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "新春纪念册 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/annual",
+       "status": 301,
+       "type": "document",
+       "bytes": 0,
+       "enc": ""
+      },
+      {
+       "url": "/annual/",
+       "status": 200,
+       "type": "document",
+       "bytes": 1555,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/chronicle.css?v=3",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 12875,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/annual/js/qr.js?v=1",
+       "status": 200,
+       "type": "script",
+       "bytes": 56694,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/js/calendar.js?v=1",
+       "status": 200,
+       "type": "script",
+       "bytes": 4737,
+       "enc": ""
+      },
+      {
+       "url": "/annual/js/scroll.js?v=1",
+       "status": 200,
+       "type": "script",
+       "bytes": 22158,
+       "enc": ""
+      },
+      {
+       "url": "/api/annual/mine",
+       "status": 503,
+       "type": "fetch",
+       "bytes": 65,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 678052,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 1555
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "script": {
+       "n": 6,
+       "bytes": 137325
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 65
+      }
+     },
+     "failed": [],
+     "bad": [
+      "503 /api/annual/mine"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1422,
+     "htmlChars": 11480,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "新春纪念册 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 678052,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 1555
+      },
+      "script": {
+       "n": 6,
+       "bytes": 137325
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 65
+      }
+     },
+     "failed": [],
+     "bad": [
+      "503 /api/annual/mine"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     ],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 1646,
+     "htmlChars": 11476,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "新春纪念册 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 16,
+     "transferBytesDecoded": 678052,
+     "byType": {
+      "document": {
+       "n": 2,
+       "bytes": 1555
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 144047
+      },
+      "script": {
+       "n": 6,
+       "bytes": 137325
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 65
+      }
+     },
+     "failed": [],
+     "bad": [
+      "503 /api/annual/mine"
+     ],
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     ],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 1646,
+     "htmlChars": 11480,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 0,
+     "imgsNoAlt": 0,
+     "title": "新春纪念册 — 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/admin.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 606841,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 19007
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1546,
+     "htmlChars": 28149,
+     "inlineStyleChars": 5530,
+     "inlineScriptChars": 9223,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 节点管理",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/admin.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 19007,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 606841,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 19007
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 1546,
+     "htmlChars": 28153,
+     "inlineStyleChars": 5530,
+     "inlineScriptChars": 9223,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 节点管理",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 606841,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 19007
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 1709,
+     "htmlChars": 28149,
+     "inlineStyleChars": 5530,
+     "inlineScriptChars": 9223,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 节点管理",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 12,
+     "transferBytesDecoded": 606841,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 19007
+      },
+      "stylesheet": {
+       "n": 3,
+       "bytes": 131172
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 1709,
+     "htmlChars": 28153,
+     "inlineStyleChars": 5530,
+     "inlineScriptChars": 9223,
+     "imgsNoAlt": 0,
+     "title": "云栖小站 - 节点管理",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  },
+  "/commands-player.html": {
+   "views": {
+    "desktop-light": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 625717,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 30037
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 139018
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2439,
+     "htmlChars": 42393,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 1762,
+     "imgsNoAlt": 0,
+     "title": "游戏命令 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif",
+     "resources": [
+      {
+       "url": "/commands-player.html",
+       "status": 200,
+       "type": "document",
+       "bytes": 30037,
+       "enc": ""
+      },
+      {
+       "url": "/css/style.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 58923,
+       "enc": ""
+      },
+      {
+       "url": "/css/site.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 14979,
+       "enc": ""
+      },
+      {
+       "url": "/css/commands.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 7846,
+       "enc": ""
+      },
+      {
+       "url": "/js/theme.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 2489,
+       "enc": ""
+      },
+      {
+       "url": "/css/qiguang.css?v=20261201s",
+       "status": 200,
+       "type": "stylesheet",
+       "bytes": 57270,
+       "enc": ""
+      },
+      {
+       "url": "/js/app.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 7784,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 12068,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-latin-it.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 13760,
+       "enc": ""
+      },
+      {
+       "url": "/js/site-shell.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 15282,
+       "enc": ""
+      },
+      {
+       "url": "/js/qiguang.js?v=20261201s",
+       "status": 200,
+       "type": "script",
+       "bytes": 35965,
+       "enc": ""
+      },
+      {
+       "url": "/api/config",
+       "status": 200,
+       "type": "fetch",
+       "bytes": 82,
+       "enc": ""
+      },
+      {
+       "url": "/fonts/yunqi-serif.woff2",
+       "status": 200,
+       "type": "font",
+       "bytes": 369232,
+       "enc": ""
+      }
+     ]
+    },
+    "desktop-dark": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 625717,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 30037
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 139018
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 1440,
+     "clientWidth": 1440,
+     "horizontalOverflow": false,
+     "docHeight": 2439,
+     "htmlChars": 42397,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 1762,
+     "imgsNoAlt": 0,
+     "title": "游戏命令 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-light": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 625717,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 30037
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 139018
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "light",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(27, 30, 34)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2968,
+     "htmlChars": 42385,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 1762,
+     "imgsNoAlt": 0,
+     "title": "游戏命令 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    },
+    "mobile-dark": {
+     "status": 200,
+     "requests": 13,
+     "transferBytesDecoded": 625717,
+     "byType": {
+      "document": {
+       "n": 1,
+       "bytes": 30037
+      },
+      "stylesheet": {
+       "n": 4,
+       "bytes": 139018
+      },
+      "script": {
+       "n": 4,
+       "bytes": 61520
+      },
+      "font": {
+       "n": 3,
+       "bytes": 395060
+      },
+      "fetch": {
+       "n": 1,
+       "bytes": 82
+      }
+     },
+     "failed": [],
+     "bad": [],
+     "errors": [],
+     "themeAttr": "dark",
+     "bodyBg": "rgba(0, 0, 0, 0)",
+     "bodyColor": "rgb(232, 228, 218)",
+     "scrollWidth": 390,
+     "clientWidth": 390,
+     "horizontalOverflow": false,
+     "docHeight": 2968,
+     "htmlChars": 42389,
+     "inlineStyleChars": 0,
+     "inlineScriptChars": 1762,
+     "imgsNoAlt": 0,
+     "title": "游戏命令 - 云栖小站",
+     "fontFamily": "\"Yunqi Latin\", \"Yunqi Serif\", \"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", STSong, SimSun, serif"
+    }
+   }
+  }
+ },
+ "lighthouse": {
+  "/": [
+   {
+    "perf": 58,
+    "a11y": 93,
+    "bp": 96,
+    "seo": 100,
+    "fcp": 1961.9896,
+    "lcp": 5261.989599999999,
+    "tbt": 521.0181999999995,
+    "cls": 0,
+    "si": 7964.458831356992,
+    "totalByteWeight": 736259,
+    "requests": 26
+   },
+   {
+    "perf": 63,
+    "a11y": 93,
+    "bp": 96,
+    "seo": 100,
+    "fcp": 1964.8481,
+    "lcp": 5264.848100000001,
+    "tbt": 317.5,
+    "cls": 0,
+    "si": 11125.448301351651,
+    "totalByteWeight": 731219,
+    "requests": 26
+   }
+  ],
+  "/community.html": [
+   {
+    "perf": 66,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 2019.3060999999998,
+    "lcp": 4569.3061,
+    "tbt": 294,
+    "cls": 0,
+    "si": 14609.784366851076,
+    "totalByteWeight": 630893,
+    "requests": 19
+   },
+   {
+    "perf": 90,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 2280.85765,
+    "lcp": 2280.85765,
+    "tbt": 276.5,
+    "cls": 0,
+    "si": 2280.85765,
+    "totalByteWeight": 630893,
+    "requests": 19
+   }
+  ],
+  "/gallery.html": [
+   {
+    "perf": 78,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 2129.54665,
+    "lcp": 4367.031099999999,
+    "tbt": 263,
+    "cls": 0,
+    "si": 2129.54665,
+    "totalByteWeight": 613037,
+    "requests": 16
+   },
+   {
+    "perf": 93,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 2120.7982,
+    "lcp": 2120.7982,
+    "tbt": 230.5,
+    "cls": 0,
+    "si": 2120.7982,
+    "totalByteWeight": 613037,
+    "requests": 16
+   }
+  ],
+  "/shop.html": [
+   {
+    "perf": 0,
+    "a11y": 0,
+    "bp": 0,
+    "seo": 0
+   },
+   {
+    "perf": 0,
+    "a11y": 0,
+    "bp": 0,
+    "seo": 0
+   }
+  ],
+  "/login.html": [
+   {
+    "perf": 73,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 91,
+    "fcp": 2171.567,
+    "lcp": 4814.378,
+    "tbt": 339.99999999999955,
+    "cls": 0,
+    "si": 2238.988916976975,
+    "totalByteWeight": 682234,
+    "requests": 16
+   },
+   {
+    "perf": 66,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 91,
+    "fcp": 2241.4964,
+    "lcp": 4860.9976,
+    "tbt": 538.5012000000002,
+    "cls": 0,
+    "si": 3101.5428219660125,
+    "totalByteWeight": 680554,
+    "requests": 16
+   }
+  ]
+ }
+}
