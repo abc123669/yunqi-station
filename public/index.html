@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/js/theme.js?v=20261201s"></script>
 <script>
-/* 云开见栖 · 开场决策：必须在首次绘制前同步完成，否则主页会先于遮罩渲染 */
+/* 云开见栖 · 开场决策（首帧前同步完成）：每个会话一次；从站内其他页面回到首页、减少动态、轻量玻璃时不播 */
 (function () {
   var root = document.documentElement;
   var path = location.pathname.replace(/\/+$/, '') || '/';
@@ -12,7 +12,7 @@
   var skip = !onHome || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { if (sessionStorage.getItem('yunqi-opening-seen')) skip = true; } catch (e) {}
   try { if (!skip && localStorage.getItem('yunqi-glass') === 'light') skip = true; } catch (e) {}
-  if (root.classList.contains('qg-from-nav')) skip = true;
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin) skip = true; } catch (e) {}
   root.dataset.opening = skip ? 'skip' : 'play';
   if (!skip) { try { sessionStorage.setItem('yunqi-opening-seen', '1'); } catch (e) {} }
 })();
@@ -34,16 +34,12 @@
 </head>
 <body class="site-page" data-page="index">
 
-<!-- ═══ 开场：云开见栖（每个会话仅一次，可跳过） ═══ -->
-<aside class="home-opening" aria-label="云开见栖">
+<!-- ═══ 开场：云开见栖（每个会话一次，约 0.85 秒；纯装饰，不拦截点击与滚动） ═══ -->
+<aside class="home-opening" aria-hidden="true">
   <div class="ld-row q-mono"><span>云栖小站 — Yunqi MC</span><span>Minecraft Java · Paper 1.21</span></div>
-  <div class="ld-center" aria-hidden="true">
-    <div class="ld-zh">云开见栖</div>
-    <div class="ld-count"><span data-ld-num>000</span><sup>%</sup></div>
-  </div>
-  <div class="ld-bar" aria-hidden="true"><i data-ld-bar></i></div>
+  <div class="ld-center"><div class="ld-zh">云开见栖</div></div>
+  <div class="ld-bar"><i></i></div>
   <div class="ld-row q-mono"><span>从云海里显影 · 一座云上的家</span><span>mc.yunqimc.cn</span></div>
-  <button class="button button-outline button-sm ld-skip" type="button">跳过开场</button>
 </aside>
 
 <header class="site-header" data-site-header>
@@ -53,13 +49,15 @@
 <main class="site-main home" id="main-content" tabindex="-1">
 
   <!-- ═══ 00 序 ═══ -->
-  <section class="hm-hero" data-hero-bg data-q-sec="序" data-q-no="00" data-q-tint="1.0,0.30,0.16" data-q-focus="1" aria-labelledby="home-title">
+  <!-- hero:start（由 tools/build.mjs 按 public/config/hero.json 生成；运行时 app.js 仍会复核 hero.json，不同才替换） -->
+  <section class="hm-hero" data-hero-bg data-q-sec="序" data-q-no="00" data-q-tint="1.0,0.30,0.16" data-q-focus="1" aria-labelledby="home-title" style="--hero-position:74% 45%;--hero-mobile-position:50% 64%">
     <div class="hero-artwork" aria-hidden="true">
       <picture>
         <source media="(max-width: 52rem)" srcset="/images/hero-ink-portrait.webp">
-        <img src="/images/hero-ink-wide.webp" width="1740" height="590" fetchpriority="high" alt="">
+        <img src="/images/hero-ink-wide.webp" width="1740" height="590" decoding="async" alt="">
       </picture>
     </div>
+  <!-- hero:end -->
 
     <div class="hm-meta q-mono" aria-hidden="true">
       <span>( Minecraft Java 版 )</span>
@@ -391,12 +389,17 @@ function renderStatus(d){
   applyStatus(d.online?'online':'offline', d);
 }
 
-var firstLoad=true;
+/* 状态：与导航共用 site-shell.js 的单例轮询（window.yqStatus：30 秒一次、页面隐藏即暂停），
+   一次加载只请求一次 /api/status；单例不可用时退回自取 */
+applyStatus('pending');
 function loadStatus(){
-  if(firstLoad)applyStatus('pending');
-  firstLoad=false;
   fetch('/api/status',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
     .then(renderStatus).catch(function(){applyStatus('offline')});
+}
+function startStatus(){
+  if(window.yqStatus){ window.yqStatus.subscribe(function(d){ renderStatus(d); }); return; }
+  loadStatus();
+  setInterval(function(){ if(!document.hidden)loadStatus(); },ST);
 }
 
 /* ── 公告：可展开的行列表 ─────────────────────────────────────────── */
@@ -493,9 +496,10 @@ function loadRank(){
 }
 
 /* ── 启动 ─────────────────────────────────────────────────────────── */
-loadStatus();loadAnn();loadFeed();loadWorks();loadRank();
-setInterval(function(){ if(!document.hidden)loadStatus(); },ST);
-if(window.yqLoadConfig)window.yqLoadConfig(function(){renderAddress();loadStatus()});
+loadAnn();loadFeed();loadWorks();loadRank();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startStatus);
+else startStatus();
+if(window.yqLoadConfig)window.yqLoadConfig(renderAddress);
 })();
 </script>
 </body>

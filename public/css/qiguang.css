@@ -189,7 +189,8 @@ html.qg-no-tr *, html.qg-no-tr *::before, html.qg-no-tr *::after { transition: n
    :not(#qg-none) 只用来抬高优先级，压过旧样式里带 !important 的玻璃规则。 */
 body *:not(.site-nav):not(#qg-none) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* 主题切换的整页交叉淡化（theme.js 发起）；减少动态时不启用 */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+html.qg-theme-x::view-transition-old(root), html.qg-theme-x::view-transition-new(root) { animation-duration: .6s; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 html {
@@ -244,25 +245,9 @@ html:not(.qg-gl) body {
 .site-page > :is(.site-main, main, .site-footer) { position: relative; z-index: 2; }
 .site-page > .site-header { z-index: var(--yq-z-nav); }
 
-/* 跨页幕布：离开时云雾自下而上合拢（上缘是羽化的雾气，不是硬边）；到达时向上散开。
-   只动 transform —— 合成器线程完成，主线程忙也不会卡。 */
-body::before, body::after {
-  content: ''; position: fixed; left: 0; right: 0; height: 150vh; z-index: 9000; pointer-events: none;
-  will-change: transform; visibility: hidden;
-}
-body::after {
-  top: 0;
-  background: linear-gradient(180deg, rgb(var(--q-bg-rgb) / 0) 0, rgb(var(--q-bg-rgb) / .86) 22vh, var(--q-bg) 42vh);
-  transform: translate3d(0, 100vh, 0);
-}
-html.qg-leaving body::after { visibility: visible; transform: translate3d(0, -45vh, 0); transition: transform .62s cubic-bezier(.55, 0, .3, 1) !important; pointer-events: auto; }
-body::before {
-  bottom: 0;
-  background: linear-gradient(0deg, rgb(var(--q-bg-rgb) / 0) 0, rgb(var(--q-bg-rgb) / .86) 22vh, var(--q-bg) 42vh);
-  transform: translate3d(0, 0, 0);
-}
-html.qg-from-nav body::before { visibility: visible; animation: qg-curtain-out 1.05s cubic-bezier(.6, 0, .2, 1) .05s both; }
-@keyframes qg-curtain-out { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -150vh, 0); } }
+/* 跨页过渡：浏览器原生的跨文档 View Transitions——点击即跳转，新旧两页做一次短暂的交叉淡化
+   （不支持的浏览器直接跳转，零人为等待）。主题切换沿用同一机制，时长稍长。 */
+@view-transition { navigation: auto; }
 
 /* ─── 4. 光标：一点朱砂 + 一圈淡墨 ─────────────────────────────────────── */
 .qg-cursor { position: fixed; left: 0; top: 0; z-index: 9500; pointer-events: none; display: none; transition: opacity .35s; }
@@ -554,7 +539,10 @@ a.q-chip:hover, button.q-chip:hover, .q-chip.is-hover:hover { background: var(--
 /* 跑马灯 */
 .q-marquee { white-space: nowrap; overflow: hidden; padding: 2.4vh 0; border-top: 1px solid var(--q-line); }
 .q-marquee:last-of-type { border-bottom: 1px solid var(--q-line); }
-.q-mq-track { display: inline-flex; will-change: transform; backface-visibility: hidden; }
+.q-mq-track { display: inline-flex; will-change: transform; backface-visibility: hidden; animation: q-mq var(--mq-dur, 40s) linear infinite; }
+.q-marquee.is-rev .q-mq-track { animation-direction: reverse; }
+.q-marquee.is-paused .q-mq-track { animation-play-state: paused; }
+@keyframes q-mq { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-33.3333%, 0, 0); } }
 .q-mq-item { font: 400 clamp(2.4rem, 6.4vw, 7.2rem)/1.15 var(--q-zh); letter-spacing: .04em; padding: 0 2vw; display: inline-flex; align-items: center; gap: 2.4vw; }
 .q-mq-item small { font-family: var(--q-mono); font-size: 12px; letter-spacing: .1em; opacity: .5; align-self: flex-start; margin-top: 1.4em; }
 .q-mq-item .star { color: var(--q-accent); font-size: .4em; }
@@ -726,7 +714,7 @@ html[data-theme="light"] .yq-dialog::backdrop { background: rgb(40 32 24 / .35) 
 
 /* 页面入场：标题之外的主要内容依次升起 */
 @media (prefers-reduced-motion: no-preference) {
-  .site-main { animation: qg-main-in 1.2s var(--q-ease) .05s both; }
+  .site-main { animation: qg-main-in .8s var(--q-ease) both; }
   @keyframes qg-main-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 }
 
@@ -824,5 +812,5 @@ html.qg-reveal .rv:not(.in) { opacity: 0; transform: translateY(44px); }
   html.qg-reveal .rv:not(.in) { opacity: 1; transform: none; }
   .q-title .ch { opacity: 1; transform: none; filter: none; }
   .q-sec .rule { transform: scaleX(1); }
-  html.qg-from-nav body::before { animation: none !important; clip-path: inset(0 0 100% 0); }
+  .q-mq-track { animation: none !important; }
 }

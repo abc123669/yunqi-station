@@ -98,6 +98,8 @@
     heroBackgroundImageMobile: '/images/hero-ink-portrait.webp'
   };
 
+  /* 首页背景：index.html 里的 <picture> 已按构建时的 hero.json 写好（首屏不等脚本、只下载一次）。
+     运行时再以 no-cache 复核一次 hero.json：只有和页面里的值不同时才替换（站长只改 JSON、未重新构建也能生效）。 */
   function applyHeroBg(config) {
     const scene = document.querySelector('[data-hero-bg]');
     const artwork = scene?.querySelector('picture img');
@@ -105,30 +107,36 @@
     const source = artwork.previousElementSibling;
     const { heroBackgroundImage: wide, heroBackgroundImageMobile: portrait } = heroDefaults;
     scene.classList.toggle('hero-art-off', config.heroBackgroundEnabled === false);
+    if (config.heroBackgroundEnabled === false) return;
     const desktopImage = config.heroBackgroundImage || wide;
     const mobileImage = config.heroBackgroundImageMobile || config.heroBackgroundImage || portrait;
-    artwork.src = desktopImage;
-    source.srcset = mobileImage;
-    const mobile = matchMedia(source.media);
-    artwork.addEventListener('error', () => {
-      if (mobile.matches && source.getAttribute('srcset') !== portrait) source.srcset = portrait;
-      else if (!mobile.matches && artwork.getAttribute('src') !== wide) artwork.src = wide;
-    });
-    if (config.heroBackgroundPosition) scene.style.setProperty('--hero-position', config.heroBackgroundPosition);
-    if (config.heroBackgroundPositionMobile) scene.style.setProperty('--hero-mobile-position', config.heroBackgroundPositionMobile);
-    if (config.heroBackgroundOverlay) scene.style.setProperty('--hero-custom-overlay', config.heroBackgroundOverlay);
+    if (source && source.getAttribute('srcset') !== mobileImage) source.srcset = mobileImage;
+    if (artwork.getAttribute('src') !== desktopImage) artwork.src = desktopImage;
+    if (!artwork.dataset.fallback) {
+      artwork.dataset.fallback = '1';
+      const mobile = source ? matchMedia(source.media) : { matches: false };
+      artwork.addEventListener('error', () => {
+        if (mobile.matches && source.getAttribute('srcset') !== portrait) source.srcset = portrait;
+        else if (!mobile.matches && artwork.getAttribute('src') !== wide) artwork.src = wide;
+      });
+    }
+    const setVar = (name, value) => { if (value && scene.style.getPropertyValue(name).trim() !== value) scene.style.setProperty(name, value); };
+    setVar('--hero-position', config.heroBackgroundPosition);
+    setVar('--hero-mobile-position', config.heroBackgroundPositionMobile);
+    if (config.heroBackgroundOverlay) setVar('--hero-custom-overlay', config.heroBackgroundOverlay);
+    else scene.style.removeProperty('--hero-custom-overlay');
   }
   window.yqApplyHeroBg = applyHeroBg;
 
   async function initHeroBg() {
     if (!document.querySelector('[data-hero-bg]')) return;
     try {
-      const response = await fetch('/config/hero.json', { headers: { Accept: 'application/json' } });
+      const response = await fetch('/config/hero.json', { cache: 'no-cache', headers: { Accept: 'application/json' } });
       if (!response.ok) return;
       const config = await response.json();
       if (config && typeof config === 'object') applyHeroBg(config);
     } catch {
-      // The initial responsive artwork is already in the document.
+      // 页面里已有按构建时配置写好的图片，失败时保持原样。
     }
   }
 
@@ -198,6 +206,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initGlass();
-    initHeroBg();
+    (window.requestIdleCallback || (fn => setTimeout(fn, 200)))(initHeroBg);
   });
 })();

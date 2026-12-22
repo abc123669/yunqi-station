@@ -7,6 +7,36 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrowScreen = matchMedia('(max-width: 52rem)');
 
+  /* ── 服务器状态单例：全页共用一次 /api/status 请求与一个 30 秒轮询；页面隐藏时暂停，
+        回到前台若已过期立即补取。订阅者收到解析后的 JSON（失败时为 null）。 ── */
+  const yqStatus = window.yqStatus || (() => {
+    const subs = new Set();
+    let last, has = false, at = 0, inflight = null, timer = 0;
+    const PERIOD = 30000;
+    const emit = () => subs.forEach(fn => { try { fn(last); } catch (e) { console.warn('[status]', e); } });
+    const pull = () => {
+      if (inflight) return inflight;
+      inflight = fetch('/api/status', { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(() => null)
+        .then(d => { last = d; has = true; at = Date.now(); inflight = null; emit(); return d; });
+      return inflight;
+    };
+    const schedule = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) pull(); }, PERIOD); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && has && Date.now() - at > PERIOD) { pull(); schedule(); } });
+    return {
+      subscribe(fn) {
+        subs.add(fn);
+        if (has) fn(last);
+        else if (!inflight) { pull(); schedule(); }
+        return () => subs.delete(fn);
+      },
+      refresh: pull,
+      get last() { return last; }
+    };
+  })();
+  window.yqStatus = yqStatus;
+
   /* 导航结构与原站一致；en 为排版用的拉丁副标 */
   const links = [
     { title: '首页', en: 'Home', href: '/', paths: ['/', '/index'] },
@@ -186,12 +216,7 @@
         live.setAttribute('aria-label', state === 'pending' ? '服务器状态：正在连接' : '服务器暂时离线，查看监控');
       }
     };
-    const pull = () => fetch('/api/status', { cache: 'no-store' })
-      .then(r => { if (!r.ok) throw 0; return r.json(); })
-      .then(d => setLive(d && d.online ? 'online' : 'offline', d || {}))
-      .catch(() => setLive('offline'));
-    pull();
-    setInterval(() => { if (!document.hidden) pull(); }, 30000);
+    yqStatus.subscribe(d => setLive(d && d.online ? 'online' : 'offline', d || {}));
   }
 
   if (footer) {
@@ -229,45 +254,21 @@
     }
   }
 
-  /* 云开见栖 · 开场显影（仅首页、每个会话一次；是否播放已在首帧前写入 data-opening） */
+  /* 云开见栖 · 开场（仅首页、每个会话一次；是否播放已在首帧前写入 data-opening）。
+     开场本身是纯 CSS 动画（约 0.85 秒，不拦截点击/滚动）；这里只负责在它淡出后移除，
+     并让首屏大标题在幕布散开时开始逐字显影。 */
   const opening = document.querySelector('.home-opening');
   const releaseHero = () => document.querySelectorAll('[data-q-hold]').forEach(el => el.classList.add('in'));
   if (opening && root.dataset.opening === 'play') {
-    const skip = opening.querySelector('button');
-    const numEl = opening.querySelector('[data-ld-num]');
-    const bar = opening.querySelector('[data-ld-bar]');
     let finished = false;
-    const t0 = performance.now();
-    const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3500))]) : Promise.resolve();
-    let fontsOk = false;
-    fontsReady.then(() => { fontsOk = true; });
-    const finish = restoreFocus => {
+    const finish = () => {
       if (finished) return;
       finished = true;
-      const focused = document.activeElement === skip;
-      opening.classList.add('done');
-      root.dataset.opening = 'done';
-      setTimeout(releaseHero, 260);
-      setTimeout(() => { opening.hidden = true; }, 1500);
-      if (restoreFocus && focused) document.getElementById('main-content')?.focus({ preventScroll: true });
-      document.removeEventListener('keydown', onEscape);
+      opening.hidden = true;
     };
-    const onEscape = event => { if (event.key === 'Escape') finish(true); };
-    (function tick(now) {
-      if (finished) return;
-      const k = Math.min(1, (now - t0) / 2300);
-      let e = 1 - Math.pow(1 - k, 3);
-      if (!fontsOk) e = Math.min(e, .93);
-      if (numEl) numEl.textContent = String(Math.round(e * 100)).padStart(3, '0');
-      if (bar) bar.style.transform = 'scaleX(' + e.toFixed(4) + ')';
-      if (e >= 1) { setTimeout(() => finish(false), 260); return; }
-      requestAnimationFrame(tick);
-    })(t0);
-    skip.addEventListener('click', () => finish(true), { once: true });
-    document.addEventListener('keydown', onEscape);
-    reducedMotion.addEventListener('change', event => { if (event.matches) finish(false); });
-    window.addEventListener('pagehide', () => finish(false));
-    setTimeout(() => finish(false), 7000); /* 兜底：任何情况下都不会把人锁在开场里 */
+    opening.addEventListener('animationend', e => { if (e.target === opening) finish(); });
+    setTimeout(releaseHero, 380);
+    setTimeout(finish, 1400); /* 兜底：动画事件丢失时也会移除 */
   } else {
     if (opening) opening.hidden = true;
     requestAnimationFrame(() => requestAnimationFrame(releaseHero));

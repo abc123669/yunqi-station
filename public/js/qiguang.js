@@ -1,11 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════════════
    云栖小站 · 云栖山水 —— 全站交互层
-   · 实时水墨山水：天光 / 月（夜）或朱日（昼）· 四重远山（空气透视、墨分五色）
-     · 层间云海缓缓流动；光标经过处云气被轻轻拨开（拨云见栖）
-   · 性能：1D 山脊噪声 + 低阶云噪声；按像素预算渲染、双线性放大（内容本身柔和，
-     不会出现块状像素）；帧耗时过高时只降分辨率 / 云的细节，永远逐帧渲染、不跳帧
+   · 水墨山水：天光 / 月（夜）或朱日（昼）· 四重远山（空气透视、墨分五色）· 层间云海
+     · 光标经过处云气被轻轻拨开（拨云见栖）
+   · 性能：按需渲染——首帧、主题、尺寸变化时各画一帧；桌面上只在鼠标 / 滚动 / 章节氛围
+     变化时缓动重画（≤30fps），收敛即停。手机与触屏只画一帧静态画面。页面静置时零开销。
    · 光标、角落 HUD（XYZ / 北京时间 / 进度）、章节索引、滚动显现、标题逐字显影、
-     磁吸、跑马灯、导航隐现、跨页幕布、复制 —— 每个模块各自 try/catch
+     磁吸、跑马灯（CSS）、导航隐现、复制 —— 每个模块各自 try/catch
    ═══════════════════════════════════════════════════════════════════════ */
 (() => {
   'use strict';
@@ -229,13 +229,14 @@ void main(){
     const lite = glassLevel() === 'light';
     const budget = softGL ? (narrow.matches ? 70000 : 120000) : (narrow.matches ? 260000 : 520000) * (lite ? .6 : 1);
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    const s = Math.min(dpr, Math.sqrt(budget / Math.max(1, w * h))) * adapt;
+    const s = Math.min(dpr, Math.sqrt(budget / Math.max(1, w * h)));
     const nw = Math.max(2, Math.round(w * s)), nh = Math.max(2, Math.round(h * s));
-    if (!force && Math.abs(nw - bufW) < 2 && Math.abs(nh - bufH) / Math.max(1, bufH) < .18) return;
+    if (!force && Math.abs(nw - bufW) < 2 && Math.abs(nh - bufH) / Math.max(1, bufH) < .18) return false;
     bufW = nw; bufH = nh;
     glc.width = nw; glc.height = nh;
     gl.viewport(0, 0, nw, nh);
     S.stats.scale = +s.toFixed(3); S.stats.w = nw; S.stats.h = nh;
+    return true;
   }
   let calm = 0;
   function renderGL(t, sp) {
@@ -251,6 +252,7 @@ void main(){
     gl.uniform1f(U.uLight, S.light);
     gl.uniform1f(U.uQ, quality);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    S.stats.draws = (S.stats.draws || 0) + 1;
   }
   const focusToCalm = f => clamp((1 - f) / .62, 0, 1);
   calm = focusToCalm(S.focus);
@@ -258,14 +260,42 @@ void main(){
   S.stats.quality = quality;
   S.stats.soft = softGL;
   sizeGL(true);
-  const t0 = performance.now();
-  /* 减少动态：时间停在一个耐看的时刻，云不再流动；主题 / 尺寸变化仍会重绘 */
-  const T_STILL = 37;
-  const nowT = () => reduced.matches ? T_STILL : (performance.now() - t0) / 1000 + 12;
+
+  /* ── 按需渲染 ──────────────────────────────────────────────────────
+     画面只在「有事发生」时重画：首帧、主题切换、尺寸变化、上下文恢复；
+     桌面（精确指针 + 硬件 GPU + 未开减少动态）上，鼠标移动 / 滚动 / 章节氛围变化时
+     才逐帧缓动，缓动收敛后立即停下。手机、触屏、软件光栅、减少动态：只画一帧静态画面。
+     时间只在重画时前进——云只在你「拨动」它的时候流动，页面静置时主线程完全空闲。 */
+  let simT = 37; /* 一个耐看的时刻（与旧版「减少动态」静帧相同） */
   let vw = innerWidth, vh = innerHeight, docH = Math.max(1, document.documentElement.scrollHeight - vh);
   const progress = () => clamp(scrollY / docH, 0, 1);
-  function renderNow() { renderGL(nowT(), reduced.matches ? 0 : progress()); }
-  renderNow();
+  const live = () => glOk && !softGL && !reduced.matches && finePointer.matches && !narrow.matches;
+  const heroBoostAt = sy => page === 'index' ? 1 - clamp(sy / Math.max(1, vh * .9), 0, 1) : 0;
+  let drawnSp = 0;
+  /* 静态帧：直接取目标值（页面氛围 + 首屏聚焦），滚动位置记为 0 */
+  function renderStill() {
+    if (!glOk) return;
+    S.tint = mood[0].slice();
+    S.focus = page === 'index' ? 1 : mood[1];
+    calm = focusToCalm(S.focus);
+    S.light = root.dataset.theme === 'light' ? 1 : 0;
+    renderGL(simT, 0); drawnSp = 0;
+  }
+  function renderNow() {
+    if (!glOk) return;
+    S.light = root.dataset.theme === 'light' ? 1 : 0;
+    if (live()) { renderGL(simT, drawnSp); } else renderStill();
+  }
+  /* 首帧：桌面可交互模式下从当前滚动位置起画，其余为静态帧 */
+  if (live()) {
+    const sy0 = scrollY;
+    S.focus = Math.max(S.secFocus, heroBoostAt(sy0)); calm = focusToCalm(S.focus);
+    drawnSp = progress(); renderGL(simT, drawnSp);
+  } else renderStill();
+
+  let raf = 0;
+  const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
+  S.kick = kick;
 
   /* ── 光标 ───────────────────────────────────────────────────────── */
   let cursor = null, cDot = null, cRing = null, cLabel = null, ringX = S.mx, ringY = S.my;
@@ -294,9 +324,9 @@ void main(){
   });
   addEventListener('mousemove', e => {
     S.mx = e.clientX; S.my = e.clientY;
-    if (!S.moved) { S.moved = true; S.rx = S.mx; S.ry = S.my; ringX = S.mx; ringY = S.my; if (cursor) cursor.classList.remove('is-hidden'); }
+    if (!S.moved) { S.moved = true; S.rx = S.mx; S.ry = S.my; S.pmx = S.mx; S.pmy = S.my; ringX = S.mx; ringY = S.my; if (cursor) cursor.classList.remove('is-hidden'); }
+    kick();
   }, { passive: true });
-  addEventListener('touchmove', e => { const t = e.touches[0]; if (t) { S.mx = t.clientX; S.my = t.clientY; S.moved = true; } }, { passive: true });
 
   /* ── HUD：XYZ / 北京时间 / 进度 / 当前章节（只在数值变化时写 DOM） ── */
   let hudXYZ, hudClock, hudProg, hudSec, lastXYZ = '', lastProg = '';
@@ -308,6 +338,8 @@ void main(){
   };
   safe('hud', () => {
     if (/^admin/.test(page) || !document.querySelector('[data-site-header]')) return;
+    /* 窄屏上 HUD 本就隐藏（CSS），不再创建，也不跑时钟 */
+    if (narrow.matches) return;
     document.body.insertAdjacentHTML('beforeend', `
       <div class="qg-hud" aria-hidden="true">
         <div class="qg-hud-bl">XYZ <span class="num" data-hud="xyz">0000 · 064 · 0000</span><br><span class="dim">北京时间 <span class="num" data-hud="clock">00:00:00</span></span></div>
@@ -315,13 +347,25 @@ void main(){
       </div>`);
     hudXYZ = $('[data-hud="xyz"]'); hudClock = $('[data-hud="clock"]'); hudProg = $('[data-hud="prog"]'); hudSec = $('[data-hud="sec"]');
     hudSec.textContent = pageNames[page] || document.title.split(/[—\-·|]/)[0].trim();
-    const tick = () => {
-      try { hudClock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour12: false }); }
-      catch { hudClock.textContent = new Date().toTimeString().slice(0, 8); }
-    };
-    tick(); setInterval(tick, 1000);
+    let fmt = null;
+    try { fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch {}
+    const tick = () => { hudClock.textContent = fmt ? fmt.format(new Date()) : new Date().toTimeString().slice(0, 8); };
+    /* 每秒一次、只改一个文本节点；页面隐藏时停表 */
+    let timer = 0;
+    const start = () => { if (timer) return; tick(); timer = setInterval(tick, 1000); };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    start();
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    updateHud(scrollY);
   });
   const pad = (n, w) => (n < 0 ? '-' : '') + String(Math.abs(Math.round(n))).padStart(w, '0');
+  function updateHud(sy) {
+    if (!hudXYZ) return;
+    const xyz = pad((S.mx - vw / 2) * 1.6, 4) + ' · ' + pad(64 + (vh / 2 - S.my) * .1, 3) + ' · ' + pad(sy * .5 + (S.my - vh / 2), 4);
+    if (xyz !== lastXYZ) { hudXYZ.textContent = xyz; lastXYZ = xyz; }
+    const pg = String(Math.round(clamp(sy / docH, 0, 1) * 100)).padStart(3, '0');
+    if (pg !== lastProg) { hudProg.textContent = pg; lastProg = pg; }
+  }
 
   /* ── 章节索引（页面内 [data-q-sec] ≥ 3 个时出现） ──────────────────── */
   let secEls = [], navLinks = [];
@@ -351,6 +395,7 @@ void main(){
       if (el.dataset.qFocus) S.secFocus = parseFloat(el.dataset.qFocus);
       if (hudSec && el.dataset.qSec) hudSec.textContent = (el.dataset.qNo ? el.dataset.qNo + ' · ' : '') + el.dataset.qSec;
       navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + el.id));
+      kick();
     }), { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
     els.forEach(el => io.observe(el));
   });
@@ -428,11 +473,13 @@ void main(){
     const vh0 = innerHeight;
     const els = $$('.rv, .q-sec, .q-title').filter(el => !el.hasAttribute('data-q-hold'));
     const rects = els.map(el => el.getBoundingClientRect()); // 一次性批量读取，避免读写交错导致反复回流
+    const now = [];
     els.forEach((el, i) => {
       const r = rects[i];
-      if (r.top < vh0 * .98 && r.bottom > 0) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+      if (r.top < vh0 * .98 && r.bottom > 0) now.push(el);
       else revealIO.observe(el);
     });
+    if (now.length) requestAnimationFrame(() => requestAnimationFrame(() => now.forEach(el => el.classList.add('in'))));
   });
   window.qgReveal = els => {
     if (!revealIO) return;
@@ -441,8 +488,9 @@ void main(){
 
   /* ── 计数器 ────────────────────────────────────────────────────── */
   window.qgCount = (el, to, dec = 0, dur = 2000) => {
-    if (reduced.matches || !isFinite(to)) { el.textContent = isFinite(to) ? Number(to).toFixed(dec) : to; return; }
+    if (reduced.matches || !isFinite(to) || document.hidden) { el.textContent = isFinite(to) ? Number(to).toFixed(dec) : to; return; }
     const from = parseFloat(el.textContent) || 0, start = performance.now();
+    if (from === to) { el.textContent = Number(to).toFixed(dec); return; }
     (function tick(now) {
       const k = clamp((now - start) / dur, 0, 1), e = 1 - Math.pow(1 - k, 4);
       el.textContent = (from + (to - from) * e).toFixed(dec);
@@ -465,12 +513,15 @@ void main(){
     }, { passive: true });
   });
 
-  /* ── 跑马灯 + 视口尺寸缓存（避免在 rAF 内触发布局回流） ──────── */
+  /* ── 跑马灯：纯 CSS 合成器动画（transform），离开视口即暂停；JS 只在尺寸变化时量一次宽度 ── */
   const mqs = [];
   function measureLayout() {
     vw = innerWidth; vh = innerHeight;
     docH = Math.max(1, document.documentElement.scrollHeight - vh);
-    mqs.forEach(m => { m.third = m.tr.scrollWidth / 3; });
+    mqs.forEach(m => {
+      const third = m.tr.scrollWidth / 3;
+      if (third > 0) m.tr.style.setProperty('--mq-dur', (third / 36).toFixed(2) + 's'); /* ≈ 36 px/s，与旧版逐帧速度一致 */
+    });
   }
   safe('marquee', () => {
     $$('.q-marquee').forEach(el => {
@@ -478,30 +529,20 @@ void main(){
       if (!tr) return;
       tr.innerHTML = tr.innerHTML + tr.innerHTML + tr.innerHTML;
       $$('.q-mq-item', tr).forEach((it, i) => { if (i >= tr.children.length / 3) it.setAttribute('aria-hidden', 'true'); });
-      const m = { el, tr, x: 0, third: 0, dir: +el.dataset.dir || 1, vis: true };
-      mqs.push(m);
-      if (window.IntersectionObserver) new IntersectionObserver(es => { m.vis = es[es.length - 1].isIntersecting; }, { rootMargin: '160px 0px' }).observe(el);
+      if ((+el.dataset.dir || 1) < 0) el.classList.add('is-rev');
+      mqs.push({ el, tr });
+      el.classList.add('is-paused');
+      if (window.IntersectionObserver) new IntersectionObserver(es => { el.classList.toggle('is-paused', !es[es.length - 1].isIntersecting); }, { rootMargin: '80px 0px' }).observe(el);
+      else el.classList.remove('is-paused');
     });
   });
   measureLayout();
   if (window.ResizeObserver) {
-    const ro = new ResizeObserver(measureLayout);
+    let roT = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(roT); roT = requestAnimationFrame(measureLayout); });
     ro.observe(document.body);
-    mqs.forEach(m => ro.observe(m.tr));
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureLayout, () => {});
-  function marqueeFrame(dt) {
-    if (reduced.matches || !mqs.length) return;
-    const boost = clamp(S.scrollV * .35, -30, 30), skew = clamp(-S.scrollV * .2, -8, 8);
-    const k = clamp(dt / 16.67, .25, 3);
-    mqs.forEach(m => {
-      if (!m.vis || !m.third) return;
-      m.x -= (.6 + Math.abs(boost)) * k * m.dir * (boost < -.5 ? -1 : 1);
-      if (m.x <= -m.third) m.x += m.third;
-      if (m.x > 0) m.x -= m.third;
-      m.tr.style.transform = `translate3d(${m.x.toFixed(2)}px,0,0) skewX(${(skew * m.dir).toFixed(2)}deg)`;
-    });
-  }
 
   /* ── 主题切换：theme.js 用 View Transitions 整页交叉淡化；
         这里在属性变化的同一微任务里把画布切到新主题并立即重绘，新快照里不会残留旧主题的颜色 ── */
@@ -509,7 +550,6 @@ void main(){
     new MutationObserver(() => {
       root.classList.add('qg-no-tr');
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('qg-no-tr')));
-      S.light = root.dataset.theme === 'light' ? 1 : 0;
       renderNow();
     }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   });
@@ -528,26 +568,10 @@ void main(){
     if (hide && !navHidden) { navHidden = true; root.classList.add('qg-nav-hidden'); }
     else if (show && navHidden) { navHidden = false; root.classList.remove('qg-nav-hidden'); }
   }
+  addEventListener('scroll', kick, { passive: true });
 
-  /* ── 跨页幕布：云雾自下而上合拢 / 到达时向上散开 ─────────────────── */
-  safe('transitions', () => {
-    if (reduced.matches) return;
-    document.addEventListener('click', e => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = e.target.closest('a[href]');
-      if (!a || a.target && a.target !== '_self' || a.hasAttribute('download') || a.dataset.noTransition != null) return;
-      const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname && url.search === location.search) return; // 同页锚点
-      if (/\.(apk|zip|gz|tar|jpg|png|webp|pdf)$/i.test(url.pathname) || /^\/(api|downloads|uploads|app)\//.test(url.pathname)) return;
-      e.preventDefault();
-      try { sessionStorage.setItem('qg-nav', String(Date.now())); } catch {}
-      root.classList.add('qg-leaving');
-      setTimeout(() => { location.href = url.href; }, 560);
-    });
-    addEventListener('pageshow', e => { if (e.persisted) root.classList.remove('qg-leaving', 'qg-from-nav'); });
-    setTimeout(() => root.classList.remove('qg-from-nav'), 1500);
-  });
+  /* ── 跨页过渡：交给浏览器原生的跨文档 View Transitions（见 qiguang.css @view-transition），
+        点击链接立即跳转，不再人为等待；不支持的浏览器直接跳转。 ── */
 
   /* ── 公共复制：[data-copy] ────────────────────────────────────── */
   window.qgCopy = (text, okMsg) => {
@@ -569,77 +593,63 @@ void main(){
     window.qgCopy(el.dataset.copy || el.textContent.trim());
   });
 
-  /* ── 主循环 ────────────────────────────────────────────────────── */
-  let running = !reduced.matches, lastNow = performance.now();
-  /* 自适应画质：按 1 秒窗口统计平均帧间隔。连续两秒偏慢 → 先减云的细节，再按 0.82 倍降分辨率
-     （下限 0.42 倍预算，依然平滑放大，不会出现方块）；持续富余再缓慢回升。全程逐帧渲染。 */
-  let winT = 0, winN = 0, slowWins = 0, fastWins = 0, ups = 0;
-  const bornAt = performance.now();
-  function adaptFrame(now, dt) {
-    if (!glOk || now - bornAt < 1800) return;
-    winT += Math.min(dt, 250); winN++;
-    if (winT < 1000) return;
-    const avg = winT / winN; winT = 0; winN = 0;
-    S.stats.ema = +avg.toFixed(1);
-    if (avg > 21) { slowWins++; fastWins = 0; } else if (avg < 17.6) { fastWins++; slowWins = 0; } else { slowWins = 0; fastWins = 0; }
-    if (slowWins >= 2) {
-      slowWins = 0;
-      if (quality > 3) quality = 3;
-      else if (adapt > .43) { adapt = Math.max(.42, adapt * .82); sizeGL(true); }
-      else if (quality > 2) quality = 2;
-    } else if (fastWins >= 5 && ups < 3) {
-      fastWins = 0;
-      if (adapt < 1) { adapt = Math.min(1, adapt / .82); ups++; sizeGL(true); }
-      else if (quality < (softGL || narrow.matches ? 3 : 4)) { quality++; ups++; }
-    }
-    S.stats.quality = quality;
-    S.stats.adapt = +adapt.toFixed(3);
-  }
+  /* ── 帧：只在有输入（鼠标 / 滚动 / 氛围变化）时运行，全部收敛后自动停止 ── */
+  let lastNow = 0, lastDraw = 0, dirty = false;
+  const near = (a, b, e) => Math.abs(a - b) < e;
   function frame(now) {
-    if (!running) return;
-    const t = (now - t0) / 1000 + 12, dt = now - lastNow; lastNow = now;
+    raf = 0;
+    const dt = lastNow ? Math.min(now - lastNow, 100) : 16.67; lastNow = now;
     const k = clamp(dt / 16.67, .25, 4); // 帧率无关的平滑系数
-    const sy = scrollY, sp = clamp(sy / docH, 0, 1);
-    const dy = sy - S.lastSy;
-    S.scrollV = lerp(S.scrollV, dy, 1 - Math.pow(1 - .18, k)); S.lastSy = sy;
-    const mv = Math.hypot(S.mx - S.pmx, S.my - S.pmy); S.pmx = S.mx; S.pmy = S.my;
-    S.vel = lerp(S.vel, clamp(mv / 40, 0, 1.4), 1 - Math.pow(1 - .05, k));
-    const pk = 1 - Math.pow(1 - .06, k);
-    S.rx = lerp(S.rx, S.mx, pk); S.ry = lerp(S.ry, S.my, pk);
-    const tt = S.hoverTint || S.secTint, ck = 1 - Math.pow(1 - .035, k);
-    for (let i = 0; i < 3; i++) S.tint[i] = lerp(S.tint[i], tt[i], ck);
-    const heroBoost = page === 'index' ? 1 - clamp(sy / Math.max(1, vh * .9), 0, 1) : 0;
-    S.focus = lerp(S.focus, S.hoverFocus != null ? S.hoverFocus : Math.max(S.secFocus, heroBoost), ck);
-    calm = focusToCalm(S.focus);
-    S.light = root.dataset.theme === 'light' ? 1 : 0;
+    const sy = scrollY, dy = sy - S.lastSy; S.lastSy = sy;
+    let busy = false;
 
-    renderGL(t, sp);
-    if (cursor) {
+    navFrame(sy, dy);
+    updateHud(sy);
+
+    if (cursor && S.moved) {
       cDot.style.transform = `translate3d(${S.mx}px,${S.my}px,0)`;
       const rk = 1 - Math.pow(1 - .2, k);
       ringX = lerp(ringX, S.mx, rk); ringY = lerp(ringY, S.my, rk);
+      if (near(ringX, S.mx, .3) && near(ringY, S.my, .3)) { ringX = S.mx; ringY = S.my; } else busy = true;
       cRing.style.transform = `translate3d(${ringX.toFixed(1)}px,${ringY.toFixed(1)}px,0)`;
     }
-    if (hudXYZ) {
-      const xyz = pad((S.mx - vw / 2) * 1.6, 4) + ' · ' + pad(64 + (vh / 2 - S.my) * .1, 3) + ' · ' + pad(sy * .5 + (S.my - vh / 2), 4);
-      if (xyz !== lastXYZ) { hudXYZ.textContent = xyz; lastXYZ = xyz; }
-      const pg = String(Math.round(sp * 100)).padStart(3, '0');
-      if (pg !== lastProg) { hudProg.textContent = pg; lastProg = pg; }
+
+    if (live()) {
+      const sp = clamp(sy / docH, 0, 1);
+      const mv = Math.hypot(S.mx - S.pmx, S.my - S.pmy); S.pmx = S.mx; S.pmy = S.my;
+      S.vel = lerp(S.vel, clamp(mv / 40, 0, 1.4), 1 - Math.pow(1 - .05, k));
+      if (S.vel < .004) S.vel = 0;
+      const pk = 1 - Math.pow(1 - .06, k);
+      S.rx = lerp(S.rx, S.mx, pk); S.ry = lerp(S.ry, S.my, pk);
+      const tt = S.hoverTint || S.secTint, ck = 1 - Math.pow(1 - .035, k);
+      for (let i = 0; i < 3; i++) S.tint[i] = lerp(S.tint[i], tt[i], ck);
+      const ft = S.hoverFocus != null ? S.hoverFocus : Math.max(S.secFocus, heroBoostAt(sy));
+      S.focus = lerp(S.focus, ft, ck);
+      const settled = near(S.rx, S.mx, .5) && near(S.ry, S.my, .5) && S.vel === 0 &&
+        near(S.tint[0], tt[0], .002) && near(S.tint[1], tt[1], .002) && near(S.tint[2], tt[2], .002) &&
+        near(S.focus, ft, .002) && near(sp, drawnSp, .0005);
+      if (!settled) { busy = true; dirty = true; simT += dt / 1000; }
+      /* 缓动期间最多 30 fps 重画；收敛的那一帧一定补画，保证停在最终状态 */
+      if (dirty && (settled || now - lastDraw >= 32)) {
+        calm = focusToCalm(S.focus);
+        renderGL(simT, sp); drawnSp = sp; lastDraw = now; dirty = false;
+      }
+      if (dirty) busy = true;
     }
-    marqueeFrame(dt);
-    navFrame(sy, dy);
-    for (const fn of frameHooks) { try { fn(t, S, sp); } catch {} }
-    adaptFrame(now, dt);
-    requestAnimationFrame(frame);
+
+    for (const fn of frameHooks) { try { fn(simT, S, clamp(sy / docH, 0, 1)); } catch {} }
+    if (busy) kick(); else lastNow = 0;
   }
-  if (running) requestAnimationFrame(frame);
-  const resume = () => { if (!running && !reduced.matches && !document.hidden) { running = true; lastNow = performance.now(); winT = 0; winN = 0; requestAnimationFrame(frame); } };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else resume(); });
-  reduced.addEventListener('change', () => { if (reduced.matches) { running = false; renderNow(); } else resume(); });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastNow = 0; }
+    else renderNow(); /* 回到前台补画一帧（个别移动 GPU 会在后台丢弃画布内容） */
+  });
+  reduced.addEventListener('change', () => renderNow());
   let rz = 0;
   addEventListener('resize', () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { measureLayout(); sizeGL(false); renderNow(); }, 100);
+    rz = setTimeout(() => { measureLayout(); if (sizeGL(false) !== false) renderNow(); }, 120);
   });
 
   requestAnimationFrame(() => root.classList.add('qg-ready'));

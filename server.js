@@ -12,6 +12,7 @@ const { MinecraftServer } = require("mcping-js");
 
 // ─── 管理后台模块 ───
 const adminBackend = require("./admin-backend");
+const createStaticDelivery = require("./static-delivery");
 const mountSurveySystem = require("./surveys");
 
 // ─── Session（管理后台登录） ───
@@ -173,6 +174,10 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// ─── 静态资源交付：压缩 + 缓存头（只作用于 public/ 静态文件与 sendFile 发送的 HTML，不触及 /api） ───
+const staticDelivery = createStaticDelivery(path.join(__dirname, 'public'));
+app.use(staticDelivery.sendFileCompression);
 
 // 登录检查中间件
 function requireLogin(req, res, next) {
@@ -1106,12 +1111,9 @@ app.get('/gallery', (req, res) => {
 
 // ─── 静态托管：根路径返回 index.html ───
 const publicFiles = express.static(path.join(__dirname, 'public'), {
-  setHeaders(res, file) {
-    if (/(?:hero-ink-(?:wide|portrait)\.webp|profile-cloudsea\.webp|hero-mc-wide\.webp|yunqi-wenkai\.woff2)$/.test(file)) {
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-    }
-  }
+  setHeaders: staticDelivery.setHeaders
 });
+app.use(staticDelivery.middleware);
 app.use('/public', publicFiles);
 app.use(publicFiles);
 

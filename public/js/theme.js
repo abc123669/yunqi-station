@@ -46,10 +46,6 @@
   window.yqApplyTheme = apply;
   window.yqThemeKey = keys[0];
 
-  /* 跨页幕布：上一页点击站内链接时写入时间戳；首帧前决定是否播放「揭幕」 */
-  try {
-    const at = Number(sessionStorage.getItem('qg-nav') || 0);
-    sessionStorage.removeItem('qg-nav');
-    if (at && Date.now() - at < 4000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('qg-from-nav');
-  } catch {}
+  /* 旧版跨页幕布的时间戳已不再使用（改为原生跨文档 View Transitions），顺手清掉残留 */
+  try { sessionStorage.removeItem('qg-nav'); } catch {}
 })();
