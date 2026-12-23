@@ -4,7 +4,8 @@
   "description": "云栖小站 MC 服务器官网 + 后端",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node tools/build.mjs"
   },
   "dependencies": {
     "animejs": "^4.4.1",

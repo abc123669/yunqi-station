@@ -1,0 +1,119 @@
+/* ═══ 字体（自托管；CSP 仅允许 font-src 'self'） ═══ */
+@font-face {
+  font-family: 'Yunqi Serif';
+  src: url('/fonts/yunqi-serif.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Yunqi Latin';
+  src: url('/fonts/yunqi-latin.woff2') format('woff2');
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Yunqi Latin';
+  src: url('/fonts/yunqi-latin-it.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Yunqi WenKai';
+  src: url('/fonts/yunqi-wenkai.woff2') format('woff2');
+  font-display: swap;
+}
+
+@layer tokens {
+  :root {
+    /* ── 1. 原始色与语义色（默认：夜 · 黛蓝） ── */
+    --q-bg: #0b1016;
+    --q-bg-rgb: 11 16 22;
+    --q-fg: #e8e4da;
+    --q-fg-rgb: 232 228 218;
+    --q-accent: #e0583d;
+    --q-accent-rgb: 224 88 61;
+    --q-on-accent: #fbf3e8;
+
+    --q-panel: rgb(13 19 26 / .8);
+    --q-panel-solid: #111821;
+    --q-panel-hi: rgb(17 24 32 / .94);
+
+    --q-line: rgb(var(--q-fg-rgb) / .13);
+    --q-line-2: rgb(var(--q-fg-rgb) / .26);
+    --q-line-3: rgb(var(--q-fg-rgb) / .07);
+
+    --q-dim: rgb(var(--q-fg-rgb) / .7);
+    --q-faint: rgb(var(--q-fg-rgb) / .52);
+    --q-ink-2: rgb(var(--q-fg-rgb) / .46);
+
+    --q-mist: #93a7b4;
+    --q-mist-rgb: 147 167 180;
+    --q-jade: #8fc7ad;
+
+    --q-shadow-lg: 0 30px 80px -30px rgb(0 4 8 / .85);
+    --q-glass-heavy-bg: rgb(var(--q-bg-rgb) / .72);
+
+    /* ── 2. 字体栈与排版阶梯 ── */
+    --q-serif: 'Yunqi Latin', 'Yunqi Serif', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --q-zh: 'Yunqi Serif', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --q-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+    --q-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Noto Sans Mono', 'PingFang SC', 'Microsoft YaHei', monospace;
+
+    --q-heading: clamp(3rem, 8.4vw, 8.6rem);
+    --q-text-sm: .875rem;
+
+    /* ── 3. 动效、圆角、布局与层级 ── */
+    --q-ease: cubic-bezier(.16, 1, .3, 1);
+    --q-ease2: cubic-bezier(.77, 0, .18, 1);
+    --q-radius-xs: 2px;
+    --q-radius-sm: 3px;
+
+    --q-gutter: max(clamp(20px, 5.4vw, 96px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --q-hud: 26px;
+    --nav-h: 4.75rem;
+    --q-control-h: 44px;
+    --q-z-nav: 100;
+    --q-z-toast: 700;
+
+    color-scheme: dark;
+  }
+
+  /* ── 昼 · 宣纸主题（仅切换语义令牌） ── */
+  html[data-theme="light"] {
+    --q-bg: #efe9de;
+    --q-bg-rgb: 239 233 222;
+    --q-fg: #1b1e22;
+    --q-fg-rgb: 27 30 34;
+    --q-accent: #b5402a;
+    --q-accent-rgb: 181 64 42;
+    --q-on-accent: #fbf4ea;
+
+    --q-panel: rgb(246 242 234 / .84);
+    --q-panel-solid: #f5f0e7;
+    --q-panel-hi: rgb(248 245 238 / .96);
+
+    --q-line: rgb(var(--q-fg-rgb) / .15);
+    --q-line-2: rgb(var(--q-fg-rgb) / .3);
+    --q-line-3: rgb(var(--q-fg-rgb) / .075);
+
+    --q-dim: rgb(var(--q-fg-rgb) / .74);
+    --q-faint: rgb(var(--q-fg-rgb) / .58);
+    --q-ink-2: rgb(var(--q-fg-rgb) / .42);
+
+    --q-mist: #5f7684;
+    --q-mist-rgb: 95 118 132;
+    --q-jade: #2f7458;
+
+    --q-shadow-lg: 0 30px 80px -34px rgb(50 44 34 / .4);
+    --q-glass-heavy-bg: rgb(var(--q-bg-rgb) / .78);
+
+    color-scheme: light;
+  }
+
+  @media (max-width: 52rem) {
+    :root {
+      --nav-h: 4rem;
+      --q-hud: 18px;
+      --q-heading: clamp(2.7rem, 13vw, 4.6rem);
+    }
+  }
+}

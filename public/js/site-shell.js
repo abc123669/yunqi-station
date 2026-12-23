@@ -97,24 +97,26 @@
   }
 
   if (header) {
-    const desktop = links.map(desktopItem).join('');
-    counter = 0;
-    const mobileLinks = links.map(mobileItem).join('') + link(profile);
-    header.insertAdjacentHTML('afterbegin', `
-      <a class="skip-link" href="#main-content">跳至正文</a>
-      <div class="site-menu-backdrop" hidden></div>
-      <nav class="site-nav yq-liquid" aria-label="主导航">
-        ${brand}
-        <div class="site-nav-links">${desktop}</div>
-        <div class="site-nav-tools">
-          <a class="qg-live" href="/monitor" id="qgLive" aria-label="服务器状态：正在连接"><span class="qg-dot" aria-hidden="true"></span><span class="qg-live-text">连接中</span></a>
-          <a class="site-nav-link site-profile" href="/profile" aria-label="个人中心"${currentAttr(profile)}>${user}</a>
-          <button class="site-icon" id="themeToggle" type="button" aria-label="切换深浅主题">${moon}${sun}</button>
-          <button class="site-icon site-mobile-toggle" id="hamburger" type="button" aria-label="菜单" aria-controls="mobileMenu" aria-expanded="false">${hamburger}${close}</button>
-        </div>
-        <div class="site-mobile yq-liquid" id="mobileMenu" inert>${mobileLinks}</div>
-      </nav>
-    `);
+    if (!header.querySelector('.site-nav')) {
+      const desktop = links.map(desktopItem).join('');
+      counter = 0;
+      const mobileLinks = links.map(mobileItem).join('') + link(profile);
+      header.insertAdjacentHTML('afterbegin', `
+        <a class="skip-link" href="#main-content">跳至正文</a>
+        <div class="site-menu-backdrop" hidden></div>
+        <nav class="site-nav yq-liquid" aria-label="主导航">
+          ${brand}
+          <div class="site-nav-links">${desktop}</div>
+          <div class="site-nav-tools">
+            <a class="qg-live" href="/monitor" id="qgLive" aria-label="服务器状态：正在连接"><span class="qg-dot" aria-hidden="true"></span><span class="qg-live-text">连接中</span></a>
+            <a class="site-nav-link site-profile" href="/profile" aria-label="个人中心"${currentAttr(profile)}>${user}</a>
+            <button class="site-icon" id="themeToggle" type="button" aria-label="切换深浅主题">${moon}${sun}</button>
+            <button class="site-icon site-mobile-toggle" id="hamburger" type="button" aria-label="菜单" aria-controls="mobileMenu" aria-expanded="false">${hamburger}${close}</button>
+          </div>
+          <div class="site-mobile yq-liquid" id="mobileMenu" inert>${mobileLinks}</div>
+        </nav>
+      `);
+    }
     const nav = header.querySelector('.site-nav');
     const mobile = header.querySelector('.site-mobile-toggle');
     const backdrop = header.querySelector('.site-menu-backdrop');
@@ -220,28 +222,30 @@
   }
 
   if (footer) {
-    const col = (k, items) => '<div><span class="k">' + k + '</span>' + items.map(i =>
-      '<a href="' + i.href + '"' + (i.external ? ' target="_blank" rel="noopener"' : '') + '>' + i.title + (i.external ? ' ↗' : '') + '</a>').join('') + '</div>';
-    footer.innerHTML = `
-      <div class="qg-foot-cta">
-        <div>
-          <span class="q-mono">( 连接服务器 · Java 版直接连接，无需端口 )</span>
-          <button class="qg-foot-addr" type="button" id="footAddr" data-copy data-cursor="复制" aria-label="复制服务器地址">mc.yunqimc.cn</button>
+    if (!footer.querySelector('.qg-foot-cta')) {
+      const col = (k, items) => '<div><span class="k">' + k + '</span>' + items.map(i =>
+        '<a href="' + i.href + '"' + (i.external ? ' target="_blank" rel="noopener"' : '') + '>' + i.title + (i.external ? ' ↗' : '') + '</a>').join('') + '</div>';
+      footer.innerHTML = `
+        <div class="qg-foot-cta">
+          <div>
+            <span class="q-mono">( 连接服务器 · Java 版直接连接，无需端口 )</span>
+            <button class="qg-foot-addr" type="button" id="footAddr" data-copy data-cursor="复制" aria-label="复制服务器地址">mc.yunqimc.cn</button>
+          </div>
+          <p class="qg-foot-note">东方山野间的一处落脚地。<br>点击地址即可复制，打开 Minecraft 多人游戏添加服务器。</p>
         </div>
-        <p class="qg-foot-note">东方山野间的一处落脚地。<br>点击地址即可复制，打开 Minecraft 多人游戏添加服务器。</p>
-      </div>
-      <nav class="qg-foot-grid" aria-label="页脚导航">
-        ${col('社区 — Community', [{ title: '玩家圈子', href: '/community' }, { title: '问卷与投票', href: '/surveys' }, { title: '聊天', href: '/chat' }, { title: '作品展示', href: '/gallery' }])}
-        ${col('服务器 — Server', [{ title: '服务器监控', href: '/monitor' }, { title: '排行榜', href: '/leaderboard' }, { title: '收录', href: '/collection' }, { title: '商城', href: 'https://shop.yunqimc.cn/', external: true }])}
-        ${col('游戏指南 — Guide', [{ title: '服务器规则', href: '/rules' }, { title: '命令手册', href: '/commands' }, { title: '源码下载', href: '/download' }])}
-        ${col('云栖 — Yunqi', [{ title: '支持我们', href: '/sponsor' }, { title: '个人中心', href: '/profile' }])}
-      </nav>
-      <div class="qg-foot-base">
-        <small>© ${new Date().getFullYear()} 云栖小站 YunqiMC · 保留所有权利</small>
-        <span class="big">一座云上的家</span>
-        <a href="#main-content" data-cursor="↑" id="qgToTop">回到顶部 ↑</a>
-      </div>
-    `;
+        <nav class="qg-foot-grid" aria-label="页脚导航">
+          ${col('社区 — Community', [{ title: '玩家圈子', href: '/community' }, { title: '问卷与投票', href: '/surveys' }, { title: '聊天', href: '/chat' }, { title: '作品展示', href: '/gallery' }])}
+          ${col('服务器 — Server', [{ title: '服务器监控', href: '/monitor' }, { title: '排行榜', href: '/leaderboard' }, { title: '收录', href: '/collection' }, { title: '商城', href: 'https://shop.yunqimc.cn/', external: true }])}
+          ${col('游戏指南 — Guide', [{ title: '服务器规则', href: '/rules' }, { title: '命令手册', href: '/commands' }, { title: '源码下载', href: '/download' }])}
+          ${col('云栖 — Yunqi', [{ title: '支持我们', href: '/sponsor' }, { title: '个人中心', href: '/profile' }])}
+        </nav>
+        <div class="qg-foot-base">
+          <small>© ${new Date().getFullYear()} 云栖小站 YunqiMC · 保留所有权利</small>
+          <span class="big">一座云上的家</span>
+          <a href="#main-content" data-cursor="↑" id="qgToTop">回到顶部 ↑</a>
+        </div>
+      `;
+    }
     const top = document.getElementById('qgToTop');
     top.addEventListener('click', event => {
       event.preventDefault();

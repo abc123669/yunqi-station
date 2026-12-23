@@ -1,0 +1,74 @@
+/* ═══ 对外契约兼容层（只映射变量，不定义视觉） ═══
+   供问卷自定义 HTML/CSS、年报 annual/css/main.css、后台模板与未迁移页面 CSS 读取。
+   每个别名均经全站盘点确认被实际引用。 */
+@layer compat {
+  :root, html[data-theme="dark"], html.dark, html[data-theme="light"] {
+    --yq-bg: var(--q-bg);
+    --yq-bg-secondary: rgb(var(--q-fg-rgb) / .045);
+    --yq-surface: var(--q-panel);
+    --yq-overlay: var(--q-overlay);
+    --yq-primary: var(--q-accent);
+    --yq-primary-hover: var(--q-accent-hover);
+    --yq-primary-soft: rgb(var(--q-accent-rgb) / .1);
+    --yq-accent: var(--q-accent);
+    --yq-accent-ink: var(--q-accent-ink);
+    --yq-accent-soft: rgb(var(--q-accent-rgb) / .12);
+    --yq-on-primary: var(--q-on-accent);
+    --yq-text: var(--q-fg);
+    --yq-text-secondary: var(--q-dim);
+    --yq-text-muted: var(--q-faint);
+    --yq-border: var(--q-line);
+    --yq-border-strong: var(--q-line-2);
+    --yq-divider: var(--q-line-3);
+    --yq-success: var(--q-jade);
+    --yq-success-soft: color-mix(in srgb, var(--q-jade) 12%, transparent);
+    --yq-warning: var(--q-amber);
+    --yq-warning-soft: color-mix(in srgb, var(--q-amber) 14%, transparent);
+    --yq-danger: var(--q-danger);
+    --yq-danger-soft: rgb(var(--q-accent-rgb) / .12);
+    --yq-info: var(--q-fg);
+
+    --yq-font-body: var(--q-serif);
+    --yq-font-display: var(--q-zh);
+    --yq-font-mono: var(--q-mono);
+    --yq-heading-tracking: .02em;
+    --yq-text-xs: var(--q-text-xs);
+    --yq-text-sm: var(--q-text-sm);
+    --yq-text-base: var(--q-text-base);
+    --yq-text-lg: var(--q-text-lg);
+    --yq-text-xl: var(--q-text-xl);
+
+    --yq-radius-xs: var(--q-radius-xs);
+    --yq-radius-sm: var(--q-radius-sm);
+    --yq-radius-md: var(--q-radius-md);
+    --yq-radius-lg: var(--q-radius-lg);
+    --yq-radius-full: var(--q-radius-full);
+
+    --yq-space-1: 4px;
+    --yq-space-2: 8px;
+    --yq-space-3: 12px;
+    --yq-space-4: 16px;
+    --yq-space-5: 20px;
+    --yq-space-6: 24px;
+    --yq-space-8: 32px;
+    --yq-space-10: 40px;
+    --yq-space-12: 48px;
+    --yq-space-16: 64px;
+
+    --yq-container-max: var(--q-container);
+    --yq-grid-gap: 24px;
+    --yq-control-h-sm: 34px;
+    --yq-control-touch: 44px;
+    --yq-motion-fast: .3s var(--q-ease);
+    --yq-motion-base: .5s var(--q-ease);
+    --yq-motion-slow: .8s var(--q-ease);
+    --yq-z-modal: var(--q-z-modal);
+    --yq-z-toast: var(--q-z-toast);
+    --page-gutter: var(--q-gutter);
+
+    /* server.js 内联后台模板与 admin-legacy.css 兼容别名 */
+    --accent: var(--q-accent);
+    --text-secondary: var(--q-dim);
+    --glass-border: var(--q-line);
+  }
+}

@@ -2,14 +2,13 @@
 <html lang="zh-CN" data-theme-default="dark">
 <head>
 <meta charset="UTF-8">
-<script src="/js/theme.js?v=20261201s"></script>
+<script src="/js/theme.js?v=3663aae722"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
 <title>游戏聊天 - 云栖小站</title>
 <meta name="description" content="云栖小站服务器在线聊天 — 与其他玩家实时交流。">
 <meta name="theme-color" content="#0b1016">
-<link rel="stylesheet" href="/css/style.css?v=20261201s">
-<link rel="stylesheet" href="/css/site.css?v=20261201s">
-<script defer src="/js/site-shell.js?v=20261201s"></script>
+<link rel="stylesheet" href="/css/yunqi.css?v=185d43d9d2">
+<script defer src="/js/site-shell.js?v=1b6f4f1910"></script>
 <link rel="preload" href="/fonts/yunqi-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -194,12 +193,23 @@
 }
 </style>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
-<link rel="stylesheet" href="/css/qiguang.css?v=20261201s">
-<script defer src="/js/qiguang.js?v=20261201s"></script>
+<script defer src="/js/qiguang.js?v=2f84ccba4f"></script>
 </head>
 <body class="site-page" data-page="chat">
 <header class="site-header" data-site-header>
-  <noscript><nav class="site-nav yq-liquid" aria-label="主导航"><a class="site-brand" href="/">云栖小站</a><a href="/community">圈子</a><a href="/profile">个人中心</a></nav></noscript>
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  <div class="site-menu-backdrop" hidden></div>
+  <nav class="site-nav yq-liquid" aria-label="主导航">
+    <a class="site-brand" href="/"><span class="yunqi-seal" aria-hidden="true">栖</span><span class="qg-brand-meta">云栖小站<small>Yunqi MC · Java</small></span></a>
+    <div class="site-nav-links"><a class="site-nav-link" href="/"><span>首页</span></a><div class="site-nav-group"><button class="site-nav-link is-current" type="button" aria-expanded="false" aria-controls="siteNavGroup1">社区<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="site-chevron"><path d="m6 9 6 6 6-6"/></svg></button><div id="siteNavGroup1" class="site-dropdown yq-liquid" inert><a class="site-menu-link" href="/community"><span class="n" aria-hidden="true">01</span><span>圈子</span><span class="en" aria-hidden="true">Community</span></a><a class="site-menu-link" href="/surveys"><span class="n" aria-hidden="true">02</span><span>问卷投票</span><span class="en" aria-hidden="true">Surveys</span></a><a class="site-menu-link" href="/chat" aria-current="page"><span class="n" aria-hidden="true">03</span><span>聊天</span><span class="en" aria-hidden="true">Live Chat</span></a><a class="site-menu-link" href="/gallery"><span class="n" aria-hidden="true">04</span><span>作品展示</span><span class="en" aria-hidden="true">Gallery</span></a></div></div><div class="site-nav-group"><button class="site-nav-link" type="button" aria-expanded="false" aria-controls="siteNavGroup2">服务器<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="site-chevron"><path d="m6 9 6 6 6-6"/></svg></button><div id="siteNavGroup2" class="site-dropdown yq-liquid" inert><a class="site-menu-link" href="/monitor"><span class="n" aria-hidden="true">05</span><span>监控</span><span class="en" aria-hidden="true">Monitor</span></a><a class="site-menu-link" href="/leaderboard"><span class="n" aria-hidden="true">06</span><span>排行榜</span><span class="en" aria-hidden="true">Leaderboard</span></a><a class="site-menu-link" href="/collection"><span class="n" aria-hidden="true">07</span><span>收录</span><span class="en" aria-hidden="true">Collection</span></a><a class="site-menu-link" href="https://shop.yunqimc.cn/" target="_blank" rel="noopener"><span class="n" aria-hidden="true">08</span><span>商城</span><span class="en" aria-hidden="true">Shop ↗</span></a></div></div><div class="site-nav-group"><button class="site-nav-link" type="button" aria-expanded="false" aria-controls="siteNavGroup3">游戏指南<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="site-chevron"><path d="m6 9 6 6 6-6"/></svg></button><div id="siteNavGroup3" class="site-dropdown yq-liquid" inert><a class="site-menu-link" href="/rules"><span class="n" aria-hidden="true">09</span><span>规则</span><span class="en" aria-hidden="true">Rules</span></a><a class="site-menu-link" href="/commands"><span class="n" aria-hidden="true">10</span><span>命令手册</span><span class="en" aria-hidden="true">Commands</span></a><a class="site-menu-link" href="/download"><span class="n" aria-hidden="true">11</span><span>源码下载</span><span class="en" aria-hidden="true">Download</span></a></div></div><a class="site-nav-link" href="/sponsor"><span>支持我们</span></a></div>
+    <div class="site-nav-tools">
+      <a class="qg-live" href="/monitor" id="qgLive" aria-label="服务器状态：正在连接"><span class="qg-dot" aria-hidden="true"></span><span class="qg-live-text">连接中</span></a>
+      <a class="site-nav-link site-profile" href="/profile" aria-label="个人中心"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1"/></svg></a>
+      <button class="site-icon" id="themeToggle" type="button" aria-label="切换深浅主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+      <button class="site-icon site-mobile-toggle" id="hamburger" type="button" aria-label="菜单" aria-controls="mobileMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="site-menu-icon"><path d="M4 9h16M4 15h16"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="site-close"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="site-mobile yq-liquid" id="mobileMenu" inert><a class="site-menu-link" href="/"><span class="n" aria-hidden="true">01</span><span>首页</span><span class="en" aria-hidden="true">Home</span></a><section class="site-mobile-group"><p>社区 — Community</p><div class="site-mobile-items"><a class="site-menu-link" href="/community"><span class="n" aria-hidden="true">02</span><span>圈子</span><span class="en" aria-hidden="true">Community</span></a><a class="site-menu-link" href="/surveys"><span class="n" aria-hidden="true">03</span><span>问卷投票</span><span class="en" aria-hidden="true">Surveys</span></a><a class="site-menu-link" href="/chat" aria-current="page"><span class="n" aria-hidden="true">04</span><span>聊天</span><span class="en" aria-hidden="true">Live Chat</span></a><a class="site-menu-link" href="/gallery"><span class="n" aria-hidden="true">05</span><span>作品展示</span><span class="en" aria-hidden="true">Gallery</span></a></div></section><section class="site-mobile-group"><p>服务器 — Server</p><div class="site-mobile-items"><a class="site-menu-link" href="/monitor"><span class="n" aria-hidden="true">06</span><span>监控</span><span class="en" aria-hidden="true">Monitor</span></a><a class="site-menu-link" href="/leaderboard"><span class="n" aria-hidden="true">07</span><span>排行榜</span><span class="en" aria-hidden="true">Leaderboard</span></a><a class="site-menu-link" href="/collection"><span class="n" aria-hidden="true">08</span><span>收录</span><span class="en" aria-hidden="true">Collection</span></a><a class="site-menu-link" href="https://shop.yunqimc.cn/" target="_blank" rel="noopener"><span class="n" aria-hidden="true">09</span><span>商城</span><span class="en" aria-hidden="true">Shop ↗</span></a></div></section><section class="site-mobile-group"><p>游戏指南 — Guide</p><div class="site-mobile-items"><a class="site-menu-link" href="/rules"><span class="n" aria-hidden="true">10</span><span>规则</span><span class="en" aria-hidden="true">Rules</span></a><a class="site-menu-link" href="/commands"><span class="n" aria-hidden="true">11</span><span>命令手册</span><span class="en" aria-hidden="true">Commands</span></a><a class="site-menu-link" href="/download"><span class="n" aria-hidden="true">12</span><span>源码下载</span><span class="en" aria-hidden="true">Download</span></a></div></section><a class="site-menu-link" href="/sponsor"><span class="n" aria-hidden="true">13</span><span>支持我们</span><span class="en" aria-hidden="true">Sponsor</span></a><a class="site-menu-link" href="/profile"><span class="n" aria-hidden="true">14</span><span>个人中心</span><span class="en" aria-hidden="true">Profile</span></a></div>
+  </nav>
 </header>
 <main class="site-main" id="main-content" tabindex="-1">
 
@@ -369,7 +379,7 @@ fetch('/api/auth/me')
 
 connect();
 </script>
-<script src="/js/app.js?v=20261201s"></script>
+<script src="/js/app.js?v=a684453f69"></script>
 
 </main>
 </body>

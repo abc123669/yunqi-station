@@ -1,0 +1,87 @@
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-h) + 1rem);
+  }
+  body { margin: 0; }
+  h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
+  ul, ol { margin: 0; padding: 0; }
+  a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  img, svg, video, canvas { display: block; max-width: 100%; }
+  img { height: auto; -webkit-user-drag: none; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  table { border-collapse: collapse; }
+}
+
+@layer base {
+  html {
+    background: var(--q-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: rgb(var(--q-fg-rgb) / .22) transparent;
+    scrollbar-width: thin;
+  }
+  html::-webkit-scrollbar { width: 9px; height: 9px; }
+  html::-webkit-scrollbar-thumb {
+    background: rgb(var(--q-fg-rgb) / .2);
+    border: 3px solid var(--q-bg);
+    border-radius: 9px;
+  }
+  html::-webkit-scrollbar-thumb:hover { background: var(--q-accent); }
+  html::-webkit-scrollbar-track { background: transparent; }
+
+  body, .site-page {
+    background: transparent;
+    color: var(--q-fg);
+    font-family: var(--q-serif);
+    font-size: 16px;
+    line-height: 1.75;
+    letter-spacing: .02em;
+    font-feature-settings: "palt" 0;
+  }
+
+  ::selection { background: var(--q-accent); color: var(--q-on-accent); }
+  input, textarea, select, button { font-family: var(--q-sans); letter-spacing: .01em; }
+  code, kbd, samp, pre { font-family: var(--q-mono); }
+  :focus-visible { outline: 1px solid var(--q-accent); outline-offset: 3px; }
+
+  /* 水墨山水画布 */
+  #qg-canvas {
+    position: fixed;
+    left: 0; top: 0;
+    width: 100vw; height: 100vh; height: 100lvh;
+    z-index: 0;
+    display: block;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    image-rendering: auto;
+  }
+  html.qg-gl #qg-canvas { opacity: 1; }
+
+  /* 无 WebGL / 玻璃关闭：静态「天光 + 远山 + 云海」渐变 */
+  html:not(.qg-gl) body {
+    background:
+      radial-gradient(42vmax 26vmax at 79% 21%, rgb(var(--q-mist-rgb) / .16) 0%, transparent 70%),
+      radial-gradient(120% 46% at 50% 108%, rgb(var(--q-fg-rgb) / .09) 0%, transparent 70%),
+      linear-gradient(180deg, rgb(var(--q-bg-rgb)) 0%, color-mix(in srgb, var(--q-bg) 88%, var(--q-mist)) 100%) fixed;
+    background-color: var(--q-bg);
+  }
+  .qg-grain, .site-scene { display: none; }
+
+  /* 跨页原生 View Transitions + 主题交叉淡化 */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: .26s;
+    animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+  }
+  html.qg-theme-x::view-transition-old(root),
+  html.qg-theme-x::view-transition-new(root) {
+    animation-duration: .6s;
+  }
+}
