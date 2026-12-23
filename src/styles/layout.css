@@ -57,15 +57,21 @@
     transition: background-color .4s var(--q-ease), border-color .4s var(--q-ease);
   }
   .site-nav[data-scrolled="true"] {
-    background: rgb(var(--q-bg-rgb) / .86);
-    border-bottom-color: var(--q-line);
+    background: var(--q-glass-light-bg);
+    border-bottom-color: var(--q-glass-rim);
+    box-shadow: inset 0 -1px 0 var(--q-line-3);
   }
-  @media (min-width: 52.01rem) and (hover: hover) {
-    .site-nav[data-scrolled="true"] {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html:not([data-glass="off"]):not([data-glass="light"]) .site-nav[data-scrolled="true"] {
       background: var(--q-glass-heavy-bg);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: var(--q-glass-blur);
+      backdrop-filter: var(--q-glass-blur);
+      box-shadow: var(--q-glass-shadow);
     }
+  }
+  html[data-glass="off"] .site-nav[data-scrolled="true"] {
+    background: var(--q-panel-solid);
+    box-shadow: none;
   }
 
   .site-brand, .site-nav-tools, .site-nav-links { display: flex; align-items: center; }
@@ -93,7 +99,7 @@
     border-radius: 3px;
     background: var(--q-accent);
     color: #fff4ea;
-    font: 400 1.18rem/1 var(--q-zh);
+    font: 400 1.2rem/1 var(--q-wenkai);
     letter-spacing: 0;
     box-shadow: inset 0 0 0 1.5px rgb(251 243 232 / .5), inset 0 0 0 3px var(--q-accent);
     transform: rotate(-3deg);
@@ -178,22 +184,31 @@
   .qg-live.is-online .qg-dot, .q-pulse { background: var(--q-jade); animation: q-pulse 2.6s ease-in-out infinite; }
   @keyframes q-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 
-  /* 下拉面板 */
+  /* 下拉面板（重玻璃：滚动背景静态后恢复真液态玻璃） */
   .site-dropdown {
     position: absolute;
     inset-block-start: calc(100% + 14px);
     inset-inline-start: 0;
     min-inline-size: 15.5rem;
     padding: 8px;
-    background: var(--q-panel-hi);
-    border: 1px solid var(--q-line);
-    box-shadow: var(--q-shadow-lg);
+    background: var(--q-glass-light-bg);
+    border: 1px solid var(--q-glass-rim);
+    border-radius: var(--q-radius-sm);
+    box-shadow: var(--q-glass-shadow);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     clip-path: inset(0 0 100% 0);
     transition: clip-path .6s var(--q-ease2), opacity .3s, visibility .6s;
   }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html:not([data-glass="off"]):not([data-glass="light"]) .site-dropdown {
+      background: var(--q-glass-heavy-bg);
+      -webkit-backdrop-filter: var(--q-glass-blur);
+      backdrop-filter: var(--q-glass-blur);
+    }
+  }
+  html[data-glass="off"] .site-dropdown { background: var(--q-panel-solid); box-shadow: var(--q-shadow-lg); }
   .site-dropdown[data-open="true"] {
     opacity: 1;
     visibility: visible;
@@ -324,10 +339,10 @@
     color: var(--q-dim);
   }
   .qg-foot-base .big {
-    font-family: var(--q-zh);
+    font-family: var(--q-wenkai);
     text-transform: none;
-    font-size: 13px;
-    letter-spacing: .6em;
+    font-size: 14px;
+    letter-spacing: .55em;
     color: var(--q-fg);
   }
   .qg-foot-base a:hover { color: var(--q-accent); }
@@ -350,7 +365,7 @@
       inset: 0;
       height: 100dvh;
       padding: calc(var(--nav-h) + 20px) 22px max(28px, env(safe-area-inset-bottom));
-      background: var(--q-bg);
+      background: var(--q-glass-light-bg);
       clip-path: inset(0 0 100% 0);
       visibility: hidden;
       pointer-events: none;
@@ -359,6 +374,14 @@
       overflow-y: auto;
       overscroll-behavior: contain;
     }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      html:not([data-glass="off"]):not([data-glass="light"]) .site-mobile {
+        background: var(--q-glass-heavy-bg);
+        -webkit-backdrop-filter: var(--q-glass-blur);
+        backdrop-filter: var(--q-glass-blur);
+      }
+    }
+    html[data-glass="off"] .site-mobile { background: var(--q-bg); }
     .site-mobile[data-open="true"] {
       clip-path: inset(0 0 0 0);
       visibility: visible;

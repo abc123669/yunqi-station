@@ -64,3 +64,36 @@
   - 核心自定义属性：249 → **37 个核心令牌**（含 compat 共 113 个），首页零死 token。
 - 16 页面（桌面/手机）自动巡检：全部横向溢出 **0**、静态导航/页脚 **1/1** 无重复注入、正文色一致、JS 运行异常 **0**。
 - 视觉截图核对：首页（桌面夜/昼、手机夜）、社区、画廊截图与基线保持同一副面孔；修复了初版压缩器误改 `:not()` 空格及 `.yq-liquid` 规则影响 `.site-dropdown` 定位的两处问题。
+
+---
+
+## P3 质感：三档真液态玻璃回归 + 思源宋体切片零缺字 + 霞鹜文楷落款回归（已完成）
+
+### 已完成内容
+1. **三档真液态玻璃回归（延续原设计克制极简、宣纸/黛蓝气质）**：
+   - 已彻底消除原 `qiguang.css` 全局禁用 `backdrop-filter: none !important` 的规则，在背景按需静态渲染的基础上，于 [tokens.css](file:///workspace/yunqi-station-redesign/src/styles/tokens.css)、[layout.css](file:///workspace/yunqi-station-redesign/src/styles/layout.css)、[components-core.css](file:///workspace/yunqi-station-redesign/src/styles/components-core.css)、[components-ext.css](file:///workspace/yunqi-station-redesign/src/styles/components-ext.css)、[home.css](file:///workspace/yunqi-station-redesign/src/styles/pages/home.css) 实现可控三档玻璃（联动 `html[data-glass="full" | "light" | "off"]`，低端触屏机默认 `light`）：
+     - **重玻璃（full 档浮层）**：滚动后导航条 `.site-nav[data-scrolled="true"]`、下拉面板 `.site-dropdown`、移动全屏菜单 `.site-mobile`、对话框 `.yq-dialog`/`.modal`/`.drawer`、`.toast`/`.yq-toast`、首页 01 连接卡片 `.hm-join-side`、`.glass-heavy`/`.glass-surface` → `backdrop-filter: blur(16px) saturate(1.24)` + 1px 细高光边 + 顶部 1px 内柔光 + 克制柔影，并禁止重玻璃容器内部子元素叠加第二层模糊。
+     - **轻玻璃（内容卡片与 `light` 档）**：`.card`/`.yq-card`/`.bento-card`/`.card-lite`/`.q-panel` 及 `data-glass="light"` 下的浮层 → 半透明实底 + 1px 发丝边 + 极淡内顶微光，不做背景模糊，保障滚动顺滑。
+     - **关闭（`off` 档与 `@supports not (backdrop-filter)`）**：回退不透明实底 `var(--q-panel-solid)`，无模糊与高光。
+2. **思源宋体 `unicode-range` 切片：保持 100% 原宋体观感、静态文案 0 缺字、首访字节暴降 75%**：
+   - 新增开发期切片脚本 [tools/slice-fonts.py](file:///workspace/yunqi-station-redesign/tools/slice-fonts.py)（调用本机 `fontTools` 从同源 `/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc` 简体中文索引 2 切分，与原 `yunqi-serif.woff2` 字体族及度规完全一致；产物已全部入库至 `public/fonts/serif/`，线上部署无需 Python/fontTools）。
+   - 仅保留 `vert` 竖排特性、禁掉 `locl`/`palt` 避免异体字膨胀、启用 `desubroutinize` 提升 WOFF2 压缩率，并利用 CSS Fonts 规范逆序匹配将 10 个 GB2312 一级常用汉字动态兜底片以紧凑区间 `U+MIN-MAX` 置于前段，将全站静态文案与首屏核心片置于后段：
+     - `yunqi-serif-00.woff2`（首屏核心与导航，92 字）：**22.0 KB**（替换原 369 KB 单体 `preload`，所有 HTML 预加载已自动切换）。
+     - `yunqi-serif-01.woff2`（首页其余静态字，170 字）：**43.0 KB**。
+     - `yunqi-serif-02..05.woff2`（全站其余内页静态文案，800 字）：彻底补齐基线全部缺字（**静态文案缺字 = 0**）。
+     - `yunqi-serif-06..15.woff2`（GB2312 一级常用汉字其余 2,741 字）：动态内容（公告、圈子帖子、聊天、玩家名）出现生僻字时按需自动补片，告别混排。
+   - 新增回退字体 `@font-face { font-family: 'Yunqi Serif Fallback'; ... }` 度规对齐，维持 CLS = 0。
+3. **霞鹜文楷恢复原本设计用途（不改大标题宋体观感）**：
+   - 从原 `public/fonts/yunqi-wenkai.woff2` 切出仅 **2.5 KB** 的核心印章落款片 `yunqi-wenkai-seal.woff2`（覆盖「栖 / 一座云上的家 / 云栖小站」），在 `.yunqi-seal` 印章、首页竖排落款 `.hm-vert-main` 与页脚品牌字 `.qg-foot-base .big` 恢复霞鹜文楷东方手书笔意；全站标题与正文仍 100% 保持原思源宋体观感。
+
+### 改动文件
+- 新增：`tools/slice-fonts.py`、`src/styles/fonts.css`、`public/fonts/serif/yunqi-serif-00..15.woff2`、`public/fonts/serif/yunqi-wenkai-seal.woff2`
+- 更新：`src/styles/{tokens,layout,components-core,components-ext}.css`、`src/styles/pages/home.css`、`tools/build.mjs`、构建产物 `public/css/*.css` 与 26 个 HTML 文件的预加载链接
+
+### 验收实测
+- 后端测试：`node backend.test.cjs`（8/8 通过）、`node annual-api.test.cjs`（1/1 通过）。
+- 字体实测（Chrome Network 禁用缓存）：
+  - 首页首访（桌面 & 手机均一致）：共下载 5 个字体片，总计 **99,355 B（97.0 KB）**，相比基线 **395,060 B 降低 74.9%**（远优于 ≤ 120 KB 目标），零误下动态兜底片。
+  - 全站静态文案缺字：**160 → 0**（实测画廊「作品展示」等原缺字标题已全部以思源宋体统一渲染）。
+- 真液态玻璃实测：
+  - `data-glass="full"` 下，滚动后 `.site-nav`、`.site-dropdown`、首页 `.hm-join-side` 的计算 `backdropFilter` 均为 **`blur(16px) saturate(1.24)`**；在夜·黛蓝与昼·宣纸截图上均呈现克制通透的东方磨砂玻璃质感。

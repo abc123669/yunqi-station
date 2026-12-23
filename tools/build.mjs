@@ -48,6 +48,7 @@ function minifyCss(css) {
 function buildCss() {
   const baseParts = [
     'layers.css',
+    'fonts.css',
     'tokens.css',
     'base.css',
     'layout.css',
@@ -309,6 +310,8 @@ function processHtmlFiles() {
 
     if (rel === 'index.html') next = syncHeroBlock(next);
     next = consolidateCoreCssLinks(next, rel);
+    /* 首屏字体预加载：从 369 KB 单体切换为 22 KB 首屏核心切片 */
+    next = next.replace(/href="\/fonts\/yunqi-serif\.woff2"/g, 'href="/fonts/serif/yunqi-serif-00.woff2"');
 
     const route = routeForFile(rel);
     if (next.includes('data-site-header')) {

@@ -55,10 +55,6 @@
     transition: background-color .4s var(--q-ease), color .4s var(--q-ease), border-color .4s var(--q-ease);
   }
   a.q-chip:hover, button.q-chip:hover, .q-chip.is-hover:hover { background: var(--q-fg); color: var(--q-bg); border-color: var(--q-fg); }
-  .q-panel {
-    position: relative; border: 1px solid var(--q-line); border-radius: var(--q-radius-sm);
-    background: var(--q-panel); padding: clamp(20px, 2.4vw, 34px);
-  }
   .q-ticks::before, .q-ticks::after {
     content: ''; position: absolute; width: 9px; height: 9px; pointer-events: none;
     border-color: var(--q-accent); border-style: solid; opacity: .75;
@@ -145,9 +141,38 @@
   .admin-sidebar .side-link.active { background: rgb(var(--q-accent-rgb) / .1); color: var(--q-accent); }
   .admin-main { flex: 1; padding: 32px; min-width: 0; }
 
-  .card, .yq-card, .bento-card, .card-lite, .glass, .glass-heavy, .surface-glass, .glass-surface, .yq-liquid:not(.site-nav):not(.site-mobile):not(.site-dropdown):not(.yq-dialog) {
+  /* ── 轻玻璃卡片（内容卡 / 统计块：半透明实底 + 发丝边 + 极淡内顶高光，不模糊） ── */
+  .card, .yq-card, .bento-card, .card-lite, .glass, .surface-glass, .yq-liquid:not(.site-nav):not(.site-mobile):not(.site-dropdown):not(.yq-dialog) {
     position: relative; border-radius: var(--q-radius-sm); border: 1px solid var(--q-line);
-    background: var(--q-panel); padding: 24px; transition: border-color .4s var(--q-ease);
+    background: var(--q-glass-light-bg); padding: 24px;
+    box-shadow: inset 0 1px 0 rgb(var(--q-fg-rgb) / .06);
+    transition: border-color .4s var(--q-ease), background-color .4s var(--q-ease);
+  }
+  .q-panel {
+    position: relative; border: 1px solid var(--q-line); border-radius: var(--q-radius-sm);
+    background: var(--q-glass-light-bg); padding: clamp(20px, 2.4vw, 34px);
+    box-shadow: inset 0 1px 0 rgb(var(--q-fg-rgb) / .06);
+  }
+  /* ── 重玻璃浮层（对话框 / 模态 / 抽屉 / 重要浮层：full 档真模糊 + 高光边；light 无模糊；off 实底） ── */
+  .glass-heavy, .glass-surface {
+    position: relative; isolation: isolate; border-radius: var(--q-radius-sm);
+    border: 1px solid var(--q-glass-rim); background: var(--q-glass-light-bg);
+    padding: 24px; box-shadow: var(--q-glass-shadow);
+    transition: border-color .4s var(--q-ease), background-color .4s var(--q-ease);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html:not([data-glass="off"]):not([data-glass="light"]) :is(.glass-heavy, .glass-surface, .yq-dialog, .modal, .drawer, .dropdown-menu, .yq-toast) {
+      background: var(--q-glass-heavy-bg);
+      border-color: var(--q-glass-rim);
+      box-shadow: var(--q-glass-shadow);
+      -webkit-backdrop-filter: var(--q-glass-blur);
+      backdrop-filter: var(--q-glass-blur);
+    }
+  }
+  /* 禁止重玻璃容器内部再叠加第二层模糊（不误伤 .site-nav 内部的 .site-dropdown / .site-mobile） */
+  :is(.glass-heavy, .glass-surface, .yq-dialog, .modal, .drawer, .site-dropdown, .site-mobile) * {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .card:hover, .yq-card:hover, .bento-card:hover, .card-lite:hover { border-color: var(--q-line-2); }
   .card-header {
@@ -157,8 +182,9 @@
   .card-header svg { width: 1rem; height: 1rem; color: var(--q-accent); }
   .bento-card .bento-value { font-size: var(--q-text-xl); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--q-fg); }
   .bento-card .bento-label { font-size: var(--q-text-sm); color: var(--q-faint); }
-  html[data-glass="off"] :is(.card, .yq-card, .bento-card, .card-lite, .glass, .glass-heavy, .glass-surface, .yq-liquid) {
+  html[data-glass="off"] :is(.card, .yq-card, .bento-card, .card-lite, .q-panel, .glass, .glass-heavy, .glass-surface, .yq-liquid, .yq-dialog, .modal, .drawer, .dropdown-menu, .yq-toast) {
     background: var(--q-panel-solid);
+    box-shadow: none;
   }
 
   .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
