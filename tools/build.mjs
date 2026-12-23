@@ -333,7 +333,14 @@ function processHtmlFiles() {
       updated++;
     }
   }
-  return { total: targets.length, updated };
+  /* 同步更新 surveys/views/survey-admin.html 中的资源内容哈希 */
+  const svAdmin = path.join(ROOT, 'surveys', 'views', 'survey-admin.html');
+  if (fs.existsSync(svAdmin)) {
+    const orig = fs.readFileSync(svAdmin, 'utf8');
+    const next = rewriteAssetHashes(orig);
+    if (next !== orig) { fs.writeFileSync(svAdmin, next, 'utf8'); updated++; }
+  }
+  return { total: targets.length + (fs.existsSync(svAdmin) ? 1 : 0), updated };
 }
 
 /* ─── 主流程 ────────────────────────────────────────────────────────── */

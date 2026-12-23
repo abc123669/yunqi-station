@@ -94,7 +94,7 @@
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 3.4vh; }
   .hm-now { line-height: 2.1; text-transform: none; letter-spacing: .05em; }
   .hm-now .zh { font-family: var(--q-zh); font-size: 13px; letter-spacing: .1em; }
-  .hm-now .dim { opacity: .55; }
+  .hm-now .dim { opacity: .72; }
   .hm-now strong { font-weight: 400; color: var(--q-fg); }
   .hs-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 10px; vertical-align: middle; background: var(--q-faint); }
   .hs-dot.is-online { background: var(--q-jade); animation: q-pulse 2.6s ease-in-out infinite; }
@@ -182,7 +182,7 @@
   .hm-poem .hl { color: var(--q-accent); }
   .hm-poem-side { max-width: 25em; }
   .hm-poem-side .q-mono { display: block; margin-bottom: 4vh; }
-  .hm-poem-side h3 { font: italic 300 clamp(1.7rem, 3vw, 3.2rem)/1.15 'Yunqi Latin', Georgia, serif; letter-spacing: -.02em; }
+  .hm-poem-side h2, .hm-poem-side h3 { font: italic 300 clamp(1.7rem, 3vw, 3.2rem)/1.15 'Yunqi Latin', Georgia, serif; letter-spacing: -.02em; }
   .hm-poem-side p { font: 400 1.05rem/2.15 var(--q-zh); letter-spacing: .06em; margin-top: 4vh; color: var(--q-dim); }
 
   /* ─── 风景 ─────────────────────────────────────────────────────────── */

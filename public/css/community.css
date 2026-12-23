@@ -82,7 +82,7 @@
   border-top: 1px solid var(--q-line);
   min-width: 0;
   position: relative;
-  transition: border-color .5s var(--q-ease) !important;
+  transition: border-color .5s var(--q-ease);
 }
 .post-item:last-child {
   border-bottom: 1px solid var(--q-line);
@@ -97,7 +97,7 @@
   background: var(--q-accent);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform .8s var(--q-ease2) !important;
+  transition: transform .8s var(--q-ease2);
 }
 .post-item:hover::after {
   transform: scaleX(1);
@@ -140,19 +140,19 @@
   gap: 16px;
 }
 .like-btn {
-  min-height: 36px !important;
-  padding: 0 12px !important;
-  border-color: var(--q-line) !important;
-  color: var(--q-dim) !important;
+  min-height: 36px;
+  padding: 0 12px;
+  border-color: var(--q-line);
+  color: var(--q-dim);
   gap: 6px;
 }
 .like-btn:hover:not(:disabled) {
-  color: var(--q-bg) !important;
+  color: var(--q-bg);
 }
 .like-btn[aria-pressed="true"] {
-  color: var(--q-accent) !important;
-  border-color: rgb(var(--q-accent-rgb) / .55) !important;
-  background: rgb(var(--q-accent-rgb) / .08) !important;
+  color: var(--q-accent);
+  border-color: rgb(var(--q-accent-rgb) / .55);
+  background: rgb(var(--q-accent-rgb) / .08);
 }
 .like-btn svg {
   width: 14px;
@@ -216,7 +216,7 @@
 .community-top strong {
   font: 500 14px / 1.4 var(--q-sans);
   overflow-wrap: anywhere;
-  transition: color .4s !important;
+  transition: color .4s;
 }
 .community-top a span {
   font-family: var(--q-sans);
@@ -290,8 +290,8 @@
     position: static;
   }
   .like-btn {
-    min-height: 44px !important;
-    padding: 0 14px !important;
+    min-height: 44px;
+    padding: 0 14px;
   }
   .post-item {
     grid-template-columns: 38px minmax(0, 1fr);

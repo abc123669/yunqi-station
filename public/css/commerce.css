@@ -59,11 +59,11 @@
   position: relative;
 }
 .vip-card.svip {
-  border-color: rgb(var(--q-accent-rgb) / .45) !important;
+  border-color: rgb(var(--q-accent-rgb) / .45);
 }
 .vip-card.super {
-  border-color: var(--q-accent) !important;
-  background: linear-gradient(180deg, rgb(var(--q-accent-rgb) / .08), var(--q-panel) 55%) !important;
+  border-color: var(--q-accent);
+  background: linear-gradient(180deg, rgb(var(--q-accent-rgb) / .08), var(--q-panel) 55%);
 }
 .vip-tier {
   font: 400 10.5px / 1 var(--q-mono);

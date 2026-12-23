@@ -137,47 +137,45 @@ def main():
     home_all = {ord(c) for c in home_text if is_cjk_or_punct(ord(c))} & avail
     slice1 = home_all - slice0
 
-    # 3. 扫描全站全部静态文件，按汉字出现频次排序后分 4 片
-    freq = Counter()
-    scan_patterns = [
-        "public/*.html",
-        "public/admin/*.html",
-        "public/annual/*.html",
-        "public/dev/*.html",
-        "public/js/*.js",
-        "public/annual/js/*.js",
-        "surveys/views/*.html",
-        "server.js",
+    # 3. 按页面顺序聚簇扫描全站其余静态汉字，让同一内页的新字尽量落在同一切片，大幅减少内页下载片数
+    ordered_groups = [
+        ["public/community.html", "public/js/community.js", "public/chat.html"],
+        ["public/gallery.html", "public/shop.html", "public/sponsor.html"],
+        ["public/leaderboard.html", "public/monitor.html", "public/collection.html", "public/stats.html", "public/js/stats.js"],
+        ["public/rules.html", "public/download.html", "public/404.html", "public/verify.html"],
+        ["public/commands-player.html", "public/commands-vip.html", "public/commands-admin.html"],
+        ["public/login.html", "public/js/login.js", "public/profile.html", "public/js/calendar.js", "public/annual/index.html", "public/annual/js/app.js", "public/annual/js/scroll.js", "public/annual/js/qr.js"],
+        ["public/surveys.html", "public/survey.html", "public/js/survey-page.js", "public/js/survey-renderer.js", "public/js/surveys-list.js"],
+        ["public/admin.html", "public/admin/index.html", "public/admin/login.html", "public/dev/design-system.html", "surveys/views/survey-admin.html", "public/js/survey-admin.js", "public/js/app.js", "public/js/qiguang.js", "public/js/theme.js", "server.js"],
     ]
-    for pat in scan_patterns:
-        for fp in glob.glob(str(ROOT / pat)):
-            if fp.endswith("demo-3d.html"):
+    site_all = set(home_all)
+    site_slices = []
+    seen_site = set(home_all)
+    for files in ordered_groups:
+        grp_chars = set()
+        for rel in files:
+            fp = ROOT / rel
+            if not fp.exists():
                 continue
-            txt = Path(fp).read_text("utf8", errors="ignore")
-            vis = extract_visible_html(txt) if fp.endswith(".html") else strip_js_comments(txt)
+            txt = fp.read_text("utf8", errors="ignore")
+            vis = extract_visible_html(txt) if rel.endswith(".html") else strip_js_comments(txt)
             for ch in vis:
                 cp = ord(ch)
                 if cp in avail and is_cjk_or_punct(cp):
-                    freq[cp] += 1
-            for ch in (txt if fp.endswith(".html") else strip_js_comments(txt)):
+                    site_all.add(cp)
+                    if cp not in seen_site:
+                        grp_chars.add(cp)
+            for ch in (txt if rel.endswith(".html") else strip_js_comments(txt)):
                 cp = ord(ch)
                 if cp in avail and 0x4E00 <= cp <= 0x9FFF:
-                    freq[cp] += 1
+                    site_all.add(cp)
+                    if cp not in seen_site:
+                        grp_chars.add(cp)
+        if grp_chars:
+            seen_site |= grp_chars
+            site_slices.append(grp_chars)
 
-    site_all = set(freq.keys()) | home_all
-    site_rest = [cp for cp, _ in freq.most_common() if cp not in home_all]
-    # 拆成 4 个静态内页片（每片 ~180-220 字，高频内页字优先集中在前片）
-    n_site_chunks = 4
-    s_chunk = (len(site_rest) + n_site_chunks - 1) // n_site_chunks
-    site_slices = [
-        set(site_rest[i * s_chunk : (i + 1) * s_chunk])
-        for i in range(n_site_chunks)
-        if site_rest[i * s_chunk : (i + 1) * s_chunk]
-    ]
-
-    covered_static = slice0 | slice1
-    for s in site_slices:
-        covered_static |= s
+    covered_static = set(seen_site)
     site_cjk = {c for c in site_all if 0x4E00 <= c <= 0x9FFF}
     old_missing = site_cjk - old_cmap
     new_missing = site_cjk - covered_static

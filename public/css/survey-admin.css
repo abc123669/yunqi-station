@@ -499,9 +499,9 @@ body.sv-admin-body {
 
 /* 代码编辑区（自定义 CSS / HTML） */
 .sva-code {
-  font-family: var(--q-mono) !important;
-  font-size: 12.5px !important;
-  line-height: 1.65 !important;
+  font-family: var(--q-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
   tab-size: 2;
   min-height: 140px;
   resize: vertical;

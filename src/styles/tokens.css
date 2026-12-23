@@ -17,9 +17,9 @@
     --q-line-2: rgb(var(--q-fg-rgb) / .26);
     --q-line-3: rgb(var(--q-fg-rgb) / .07);
 
-    --q-dim: rgb(var(--q-fg-rgb) / .72);
-    --q-faint: rgb(var(--q-fg-rgb) / .54);
-    --q-ink-2: rgb(var(--q-fg-rgb) / .46);
+    --q-dim: rgb(var(--q-fg-rgb) / .74);
+    --q-faint: rgb(var(--q-fg-rgb) / .62);
+    --q-ink-2: rgb(var(--q-fg-rgb) / .48);
 
     --q-mist: #93a7b4;
     --q-mist-rgb: 147 167 180;
@@ -79,9 +79,9 @@
     --q-line-2: rgb(var(--q-fg-rgb) / .3);
     --q-line-3: rgb(var(--q-fg-rgb) / .075);
 
-    --q-dim: rgb(var(--q-fg-rgb) / .74);
-    --q-faint: rgb(var(--q-fg-rgb) / .58);
-    --q-ink-2: rgb(var(--q-fg-rgb) / .42);
+    --q-dim: rgb(var(--q-fg-rgb) / .76);
+    --q-faint: rgb(var(--q-fg-rgb) / .64);
+    --q-ink-2: rgb(var(--q-fg-rgb) / .44);
 
     --q-mist: #5f7684;
     --q-mist-rgb: 95 118 132;

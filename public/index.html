@@ -21,13 +21,14 @@
 <title>云栖小站 — Minecraft 服务器</title>
 <meta name="description" content="云栖小站—Paper 1.21 东方意境 MMORPG 生存服务器：自由生存 · 公平 PVP · 结伴建筑">
 <meta name="theme-color" content="#0b1016">
-<link rel="stylesheet" href="/css/home-bundle.css?v=9ee53e6e67">
+<link rel="stylesheet" href="/css/home-bundle.css?v=df63bfeea7">
 <script defer src="/js/site-shell.js?v=1b6f4f1910"></script>
 <link rel="preload" href="/fonts/serif/yunqi-serif-00.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/yunqi-latin-it.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/cloud-icon.png">
 <script defer src="/js/qiguang.js?v=2f84ccba4f"></script>
-<script defer src="/js/home.js?v=5e910e5b50"></script>
+<script defer src="/js/app.js?v=a684453f69"></script>
+<script defer src="/js/home.js?v=3359ec95bc"></script>
 </head>
 <body class="site-page" data-page="index">
 
@@ -190,7 +191,7 @@
     <div class="hm-poem" id="hmPoem" aria-hidden="true"><span>云</span><span>开</span><br><span>见</span><span class="hl">栖</span></div>
     <div class="hm-poem-side rv">
       <span class="q-mono"><span class="q-accent">云开见栖</span> &nbsp;玩法简介 — How we play</span>
-      <h3>“A home above the clouds.”</h3>
+      <h2>“A home above the clouds.”</h2>
       <p class="guide-text">生存 · PVP · 技能 · 结伴建筑，无强制任务，自由探索。拨开云海，你会看到一个方块砌成的东方山野：可以独自开荒，也可以和同好一起造城。</p>
     </div>
   </section>
@@ -274,261 +275,5 @@
   </div>
 </footer>
 
-<script src="/js/app.js?v=a684453f69"></script>
-<script>
-(function(){
-'use strict';
-var ST=3e4, DEFAULT_ADDR='mc.yunqimc.cn';
-function $(id){return document.getElementById(id)}
-
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-
-/* ── 公开地址：优先 /api/config（window.YQ_CONFIG），兜底常量 ─────────── */
-function pubCfg(){
-  var c=window.YQ_CONFIG||{};
-  var addr=String(c.publicAddress||'').trim().replace(/:\d+$/,'');
-  var copy=String(c.copyText||'').trim().replace(/:\d+$/,'');
-  if(!addr)addr=DEFAULT_ADDR;
-  if(!copy)copy=addr;
-  return {addr:addr,copy:copy};
-}
-
-var KNOWN_ADDRS=['mc.yunqimc.cn','mc.yqmc.top'];
-
-function renderAddress(){
-  var cfg=pubCfg(), sel=$('serverSelect');
-  if(!sel)return;
-  var list=[cfg.addr];
-  KNOWN_ADDRS.forEach(function(a){ if(list.indexOf(a)<0)list.push(a); });
-  sel.innerHTML=list.map(function(a){return '<option value="'+esc(a)+'">'+esc(a)+'</option>'}).join('');
-  sel.value=cfg.addr;
-  $('joinAddr').textContent=sel.value;
-  if ($('footAddr')) $('footAddr').textContent=sel.value;
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderAddress);
-else renderAddress();
-
-$('serverSelect').addEventListener('change',function(){
-  $('joinAddr').textContent=this.value;
-  if ($('footAddr')) $('footAddr').textContent=this.value;
-});
-
-/* ── 复制：复制当前显示地址（默认与展示一致） ───────────────────────── */
-$('copyBtn').addEventListener('click',function(){
-  var txt=$('serverSelect').value;
-  function done(ok){
-    var btn=$('copyBtn'),old='复制地址';
-    btn.textContent=ok?'已复制':'复制失败';
-    setTimeout(function(){btn.textContent=old},1600);
-    if(window.toast)window.toast(ok?('已复制 '+txt):'复制失败，请手动复制');
-  }
-  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
-    navigator.clipboard.writeText(txt).then(function(){done(true)},function(){fallback()});
-  }else fallback();
-  function fallback(){
-    try{
-      var ta=document.createElement('textarea');
-      ta.value=txt;ta.setAttribute('readonly','');
-      ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';
-      document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);
-      var ok=document.execCommand&&document.execCommand('copy');
-      document.body.removeChild(ta);done(!!ok);
-    }catch(e){done(false)}
-  }
-});
-/* 巨型地址本身也可点击复制 */
-$('joinAddr').addEventListener('click',function(){ $('copyBtn').click(); });
-
-/* ── 状态 ─────────────────────────────────────────────────────────── */
-function cleanName(raw){
-  var s=String(raw==null?'':raw).replace(/[§&]\s*[0-9a-fk-orA-FK-OR]/g,'')
-    .replace(/\\u00a7/gi,'').replace(/[<>]/g,'').trim();
-  return s;
-}
-function isValidPlayer(s){
-  if(!s||s.length>32)return false;
-  if(/players?\s*online/i.test(s))return false;
-  if(/^\d+\s*\/\s*\d+$/.test(s))return false;
-  if(/^[\s\d\/.\-:]+$/.test(s))return false;
-  return /^[A-Za-z0-9_\u00C0-\u024F\u4e00-\u9fff\u3400-\u4dbf.\-]{2,32}$/.test(s);
-}
-function playerChips(list){
-  var clean=[];
-  (Array.isArray(list)?list:[]).forEach(function(p){
-    var n=cleanName(p&&p.name);
-    if(isValidPlayer(n))clean.push(n);
-  });
-  clean=clean.filter(function(n,i){return clean.indexOf(n)===i});
-  if(!clean.length)return '<div class="empty-mini">暂无玩家在线</div>';
-  return clean.slice(0,12).map(function(n){
-    return '<span class="pc-chip"><img src="https://api.mineatar.io/face/'+encodeURIComponent(n)+'" alt="" loading="lazy" onerror="this.remove()"><span>'+esc(n)+'</span></span>';
-  }).join('');
-}
-function setNum(id,v){
-  var el=$(id);
-  if(typeof v==='number'&&isFinite(v)&&window.qgCount){window.qgCount(el,v,0,1600);return;}
-  el.textContent=v;
-}
-
-/* ── 状态：单一状态机（pending / online / offline，任何时刻只渲染一种语义） ── */
-function applyStatus(state, d){
-  var pill=$('statusPill'), ptext=$('statusText');
-  var hdot=$('statusDot'), hlabel=$('statusLabel'), pc=$('playerCount'), vs=$('versionStat');
-  if(pill)pill.classList.remove('is-online','is-offline','is-pending');
-  if(hdot)hdot.classList.remove('is-online','is-offline','is-pending');
-
-  if(state==='pending'){
-    if(pill)pill.classList.add('is-pending');
-    if(ptext)ptext.textContent='连接中';
-    if(hdot)hdot.classList.add('is-pending');
-    if(hlabel)hlabel.textContent='正在连接服务器…';
-    if(pc&&pc.textContent==='')pc.textContent='—';
-    return;
-  }
-
-  if(state==='online'){
-    if(pill)pill.classList.add('is-online');
-    if(ptext)ptext.textContent='在线';
-    if(hdot)hdot.classList.add('is-online');
-    if(hlabel)hlabel.textContent='服务器运行中';
-    if(pc)pc.textContent=d.players; if(vs)vs.textContent=d.version||'—';
-    setNum('stPlayers',Number(d.players)||0);
-    setNum('stMax',d.maxPlayers==null?'—':Number(d.maxPlayers));
-    $('statusVersion').textContent=d.version||'—';
-    var motd=String(d.motd||'').split('\n')[0].trim();
-    $('statusMotd').textContent=motd||'欢迎回到云栖小站';
-    $('playerListDisplay').innerHTML=playerChips(d.playerList);
-    return;
-  }
-
-  /* offline / error：人数与版本一律 — */
-  if(pill)pill.classList.add('is-offline');
-  if(ptext)ptext.textContent='离线';
-  if(hdot)hdot.classList.add('is-offline');
-  if(hlabel)hlabel.textContent='服务器暂时无法连接，请稍后再试';
-  if(pc)pc.textContent='—'; if(vs)vs.textContent='—';
-  $('stPlayers').textContent='—'; $('stMax').textContent='—'; $('statusVersion').textContent='—';
-  $('statusMotd').textContent='状态服务暂不可用，请稍后再试。';
-  $('playerListDisplay').innerHTML='<div class="empty-mini">—</div>';
-}
-
-function renderStatus(d){
-  if(!d){ applyStatus('offline'); return; }
-  applyStatus(d.online?'online':'offline', d);
-}
-
-/* 状态：与导航共用 site-shell.js 的单例轮询（window.yqStatus：30 秒一次、页面隐藏即暂停），
-   一次加载只请求一次 /api/status；单例不可用时退回自取 */
-applyStatus('pending');
-function loadStatus(){
-  fetch('/api/status',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(renderStatus).catch(function(){applyStatus('offline')});
-}
-function startStatus(){
-  if(window.yqStatus){ window.yqStatus.subscribe(function(d){ renderStatus(d); }); return; }
-  loadStatus();
-  setInterval(function(){ if(!document.hidden)loadStatus(); },ST);
-}
-
-/* ── 公告：可展开的行列表 ─────────────────────────────────────────── */
-var PIN='<svg class="ann-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11l-2.5 3.5L17 12H6"/></svg>';
-function loadAnn(){
-  fetch('/api/announcements',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(list){
-      var el=$('announceDisplay');
-      if(!Array.isArray(list)||!list.length){el.innerHTML='<li class="empty-mini">暂无公告</li>';return}
-      el.innerHTML=list.slice(0,5).map(function(a,i){
-        var no=String(i+1).padStart(2,'0'), id='annDetail'+i, has=!!a.content;
-        return '<li class="q-row ann-item'+(a.pinned?' pinned':'')+'">'+
-          '<button class="q-row-head" type="button"'+(has?' aria-expanded="false" aria-controls="'+id+'"':' disabled')+' data-cursor="'+(has?'展开':'')+'">'+
-            '<span class="q-row-no">( '+no+' )</span>'+
-            '<span class="q-row-title ann-title">'+(a.pinned?PIN:'')+esc(a.title)+'</span>'+
-            '<span class="q-row-meta">'+(a.pinned?'置顶公告':'服务器公告')+'</span>'+
-            '<span class="q-row-tag ann-meta">'+esc(a.date||'')+'</span>'+
-            (has?'<span class="q-plus" aria-hidden="true"></span>':'<span></span>')+
-          '</button>'+
-          (has?'<div class="q-row-detail" id="'+id+'"><div><div class="inner"><p class="ann-body">'+esc(a.content)+'</p></div></div></div>':'')+
-        '</li>';
-      }).join('');
-      if(window.qgReveal)window.qgReveal(el.children);
-    }).catch(function(){$('announceDisplay').innerHTML='<li class="empty-mini">暂无公告</li>'});
-}
-$('announceDisplay').addEventListener('click',function(e){
-  var head=e.target.closest('.q-row-head'); if(!head||head.disabled)return;
-  var row=head.parentElement, open=!row.classList.contains('open');
-  Array.prototype.forEach.call(this.querySelectorAll('.q-row.open'),function(r){r.classList.remove('open');r.firstChild.setAttribute('aria-expanded','false');r.firstChild.dataset.cursor='展开';});
-  if(open){row.classList.add('open');head.setAttribute('aria-expanded','true');head.dataset.cursor='收起';}
-});
-
-/* ── 社区动态 ─────────────────────────────────────────────────────── */
-function rel(t){
-  var s=Math.max(0,(Date.now()-t)/1000);
-  if(s<60)return'刚刚';
-  if(s<3600)return Math.floor(s/60)+' 分钟前';
-  if(s<86400)return Math.floor(s/3600)+' 小时前';
-  var d=new Date(t);
-  return (d.getMonth()+1)+'月'+d.getDate()+'日';
-}
-function loadFeed(){
-  fetch('/api/community/posts?page=1&limit=20',{cache:'no-store'})
-    .then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(d){
-      var list=(d&&Array.isArray(d.list))?d.list:[];
-      var el=$('communityFeed');
-      if(!list.length){el.innerHTML='<li class="empty-mini">暂无动态</li>';return}
-      el.innerHTML=list.slice(0,4).map(function(p,i){
-        return '<li class="feed-item"><span class="feed-no">'+String(i+1).padStart(2,'0')+'</span><div class="feed-head"><span class="feed-name">'+esc(p.nickname)+'</span>'+
-          '<span class="feed-time">'+esc(rel(p.time))+'</span>'+
-          '<span class="feed-likes">♥ '+esc(p.likes||0)+'</span></div>'+
-          '<a class="feed-text" href="/community?post='+encodeURIComponent(p.id)+'">'+esc(p.content)+'</a></li>';
-      }).join('');
-    }).catch(function(){$('communityFeed').innerHTML='<li class="empty-mini">暂无动态</li>'});
-}
-
-/* ── 玩家作品 ─────────────────────────────────────────────────────── */
-function loadWorks(){
-  var el=$('worksDisplay');
-  function all(){
-    return fetch('/api/showcase/all?page=1&limit=3',{cache:'no-store'})
-      .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return (d&&d.images)||[]});
-  }
-  fetch('/api/showcase/featured',{cache:'no-store'})
-    .then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(d){var imgs=(d&&d.images)||[];if(!imgs.length)return all();return imgs;})
-    .catch(function(){return all()})
-    .then(function(imgs){
-      if(!imgs.length){el.innerHTML='<div class="empty-mini">暂无精选作品</div>';return}
-      el.innerHTML=imgs.slice(0,3).map(function(im){
-        return '<a class="work-thumb" href="/gallery" title="查看图库" data-cursor="图库"><img src="'+esc(im.src)+'" alt="玩家作品" loading="lazy" onerror="this.parentNode.remove()"></a>';
-      }).join('');
-    }).catch(function(){el.innerHTML='<div class="empty-mini">暂无精选作品</div>'});
-}
-
-/* ── 排行榜 ───────────────────────────────────────────────────────── */
-function loadRank(){
-  fetch('/api/leaderboard',{cache:'no-store'})
-    .then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(d){
-      var boards=[d.by_play_time,d.by_kills,d.by_damage].filter(function(b){return Array.isArray(b)&&b.length});
-      var el=$('rankList');
-      if(!boards.length){el.innerHTML='<li class="empty-mini">暂无排行数据</li>';return}
-      var top=boards[0].slice(0,3);
-      el.innerHTML=top.map(function(e,i){
-        var name=e.name||e.nickname||e.player||'—';
-        var val=e.play_time_str||e.value||e.score||e.kills||'';
-        return '<li class="rank-row"><span class="rank-no">'+String(i+1).padStart(2,'0')+'</span>'+
-          '<span class="rank-name">'+esc(name)+'</span>'+
-          (val?'<span class="rank-val">'+esc(val)+'</span>':'')+'</li>';
-      }).join('');
-    }).catch(function(){$('rankList').innerHTML='<li class="empty-mini">暂无排行数据</li>'});
-}
-
-/* ── 启动 ─────────────────────────────────────────────────────────── */
-loadAnn();loadFeed();loadWorks();loadRank();
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startStatus);
-else startStatus();
-if(window.yqLoadConfig)window.yqLoadConfig(renderAddress);
-})();
-</script>
 </body>
 </html>

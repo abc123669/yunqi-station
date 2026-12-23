@@ -97,3 +97,33 @@
   - 全站静态文案缺字：**160 → 0**（实测画廊「作品展示」等原缺字标题已全部以思源宋体统一渲染）。
 - 真液态玻璃实测：
   - `data-glass="full"` 下，滚动后 `.site-nav`、`.site-dropdown`、首页 `.hm-join-side` 的计算 `backdropFilter` 均为 **`blur(16px) saturate(1.24)`**；在夜·黛蓝与昼·宣纸截图上均呈现克制通透的东方磨砂玻璃质感。
+
+---
+
+## P4 逐页迁移与专项优化（已完成）
+
+### 已完成内容
+1. **首页内联脚本抽离与 A11y 提升（[index.html](file:///workspace/yunqi-station-redesign/public/index.html)、[home.js](file:///workspace/yunqi-station-redesign/public/js/home.js)）**：
+   - 将 `index.html` 末尾约 12 KB 内联业务逻辑脚本（服务器地址选择、剪贴板复制、状态状态机与 `yqStatus` 单例订阅、公告展开、社区动态、玩家作品、排行榜）完整抽离至 `public/js/home.js`（`defer` 执行，享受 `immutable` 一年长缓存与 `br` 压缩），同时将 `app.js` 调整为 `defer` 避免阻塞解析。
+   - 修复首页 A11y 隐患：将「云开见栖」间奏中跳级的 `<h3>` 修正为 `<h2>`（保持原有视觉样式），微调弱文字令牌（`--q-faint` 夜 0.62 / 昼 0.64、`.hm-now .dim` 0.72）以稳过 WCAG AA 4.5:1 对比度。
+2. **彻底解决 `profile.html` 未登录双倍下载（基线 31 请求 / 1.41 MB）**：
+   - 在 [server.js](file:///workspace/yunqi-station-redesign/server.js) 静态托管之前新增 `/profile` 与 `/profile.html` 登录态守卫（基于原有 `req.session.communityUser`，不触及任何 `/api` 路由）：未登录访问直接 `302` 重定向至 `/login?next=/profile`，彻底消除「先下完一整套个人中心资源再跳转登录页」的浪费。
+   - 在 [profile.html](file:///workspace/yunqi-station-redesign/public/profile.html) 中将 Cloudflare Turnstile（~90 KB 外部脚本）由首屏强制加载改为点击「审批设备」弹窗时按需动态加载。
+3. **按页面聚簇的字体切片优化（[tools/slice-fonts.py](file:///workspace/yunqi-station-redesign/tools/slice-fonts.py)）**：
+   - 将全站内页 800 余个静态汉字按页面分组聚簇切分为 8 个紧凑切片（`yunqi-serif-02..09.woff2`，每片 5–37 KB），让访问社区、画廊、排行、商城、登录、规则等内页时只加载本页所需极少量切片，显著降低内页字节数；首页字体保持 **95.1 KB**，静态文案缺字 **0**。
+4. **清理剩余页面 CSS 的 `!important` 与后台/问卷模板收敛**：
+   - 清理 `public/css/community.css`（13 处）、`commands.css`（3 处）、`commerce.css`（3 处）、`survey-admin.css`（3 处）的全部冗余 `!important`。
+   - 将 [surveys/views/survey-admin.html](file:///workspace/yunqi-station-redesign/surveys/views/survey-admin.html) 与 `server.js` 内联的 3 个后台模板（图片管理、公告管理、圈子管理）收敛至合并后的单一基础样式与首屏核心字体片 `preload`（并继续保留旧路径 `/css/style.css`、`/css/site.css`、`/css/qiguang.css` 兼容）。
+
+### 改动文件
+- `public/index.html`、`public/js/home.js`、`public/profile.html`、`server.js`
+- `public/css/{community,commands,commerce,survey-admin}.css`
+- `src/styles/{tokens,fonts}.css`、`src/styles/pages/home.css`
+- `surveys/views/survey-admin.html`、`tools/slice-fonts.py`、`tools/build.mjs`
+- 构建产物 `public/fonts/serif/*.woff2`、`public/css/{yunqi,home-bundle,home,style}.css` 及各 HTML 哈希引用
+
+### 验收实测
+- 后端测试：`node backend.test.cjs`（8/8 通过）、`node annual-api.test.cjs`（1/1 通过）。
+- `/profile` 与 `/profile.html` 未登录实测：`HTTP/1.1 302 Found → Location: /login?next=/profile`。
+- 19 个页面（含 `/`、`/community`、`/gallery`、`/shop`、`/leaderboard`、`/rules`、`/download`、`/login.html`、`/stats`、`/surveys`、`/chat`、`/sponsor`、`/profile.html`、`/collection`、`/monitor`、`/annual`、`/admin.html`、`/commands-player`、`/admin/login.html`）实测：全部横向溢出 **0**、JS 异常 **0**、`/api/status` 均 **1 次**。
+- 扣除本地 Chrome 扩展脚本后，首页桌面真实网络传输仅 **~237 KB**（基线 743 KB，降幅 **68%**）。
