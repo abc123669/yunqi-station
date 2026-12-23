@@ -127,3 +127,86 @@
 - `/profile` 与 `/profile.html` 未登录实测：`HTTP/1.1 302 Found → Location: /login?next=/profile`。
 - 19 个页面（含 `/`、`/community`、`/gallery`、`/shop`、`/leaderboard`、`/rules`、`/download`、`/login.html`、`/stats`、`/surveys`、`/chat`、`/sponsor`、`/profile.html`、`/collection`、`/monitor`、`/annual`、`/admin.html`、`/commands-player`、`/admin/login.html`）实测：全部横向溢出 **0**、JS 异常 **0**、`/api/status` 均 **1 次**。
 - 扣除本地 Chrome 扩展脚本后，首页桌面真实网络传输仅 **~237 KB**（基线 743 KB，降幅 **68%**）。
+
+---
+
+## P5 收尾：死资源清理与完整复测（已完成）
+
+### 已完成内容
+1. **逐项全库核实并删除确认无人引用的死资源（共释放 1,582.2 KB / 1.58 MB）**：
+   - `public/js/animejs/`（17.0 KB，0 引用）
+   - `public/demo-3d.html`（54.0 KB）与 `public/css/demo-3d.css`（42.0 KB）（0 站内链接引用）
+   - `public/fonts/yunqi-serif.woff2`（360.6 KB，已由 `public/fonts/serif/yunqi-serif-00..19.woff2` 切片完全替代；同步更新 `tools/slice-fonts.py` 使之不再依赖旧单体文件即可独立复现）
+   - `public/images/hero-{cloudsea-portrait,cloudsea-wide,ink-portrait,ink-wide,mc-wide}.jpg`（5 张共 750.9 KB；保留全部实际使用的 `.webp` 版本）
+   - `public/images/monitor_*.png`（9 张共 357.8 KB，0 引用）
+2. **最终幂等构建与全站完整复测**：
+   - `npm run build` 第二次执行输出 `0 updated`，源码与产物完全同步。
+   - `node backend.test.cjs`（8/8 通过）与 `node annual-api.test.cjs`（1/1 通过）。
+   - 全站 19 页面（桌面暗色 + 手机浅色）复测：全部横向溢出 **0**、JS 运行异常 **0**、主题切换正确、静态交付 `br` + `immutable` 缓存头生效。
+
+---
+
+## 总结汇总
+
+### 一、各阶段工作与改动文件一览
+
+| 阶段 | 核心产出 | 主要改动文件 |
+|---|---|---|
+| **P1 止血与静态交付**（承接 `887648d` + `4b6d27c`） | WebGL 水墨按需渲染（静置 0 绘制、手机静态帧）、去除 560 ms 点击延迟改原生 View Transitions、非阻塞开场、`/api/status` 单例轮询、`hero.json` 山水图真实显示、`static-delivery.js` 实时 br/gzip 压缩 + HTML 自动内容哈希 `?v=` 改写 + `immutable` 一年长缓存 | `static-delivery.js`、`server.js`、`public/js/{qiguang,site-shell,app,home,theme}.js`、`public/css/{qiguang,home}.css`、`public/index.html` |
+| **P2 地基**（`8f6e748`） | 8 层 `@layer` 架构 + 37 个核心语义令牌（夜·黛 / 昼·宣纸数值冻结）+ `compat.css` 对外契约别名层；合并三层 CSS 为 `yunqi.css` / `home-bundle.css`（保留 `style.css`/`site.css`/`qiguang.css` 旧路径兼容）；`!important` 从 466 降为 8；零依赖薄构建 `tools/build.mjs` 实现静态导航/页脚壳注入、`hero.json` 同步与 `?v=` 哈希写入；`site-shell.js` 改为静态壳水合 | `src/styles/{layers,tokens,base,layout,components-core,components-ext,utilities,compat}.css`、`src/styles/pages/home.css`、`tools/build.mjs`、`package.json`、`public/js/site-shell.js`、`public/css/*.css`、26 个 HTML |
+| **P3 质感**（`da60d9e`） | 彻底解除全局 `backdrop-filter: none !important`，回归三档真液态玻璃（导航/下拉/移动菜单/弹窗/Toast/首页加入卡支持 `full` 档 `blur(16px) saturate(1.24)`、`light` 档半透无模糊、`off` 档实底）；开发期 `tools/slice-fonts.py` 从同源思源宋体 `NotoSerifCJK-Regular.ttc` 切出 `unicode-range` 分片（静态文案缺字 160 → 0，首访首页字体 395 KB → 99.4 KB，100% 保持原宋体观感）；切出 2.5 KB 霞鹜文楷印章/落款片恢复印章与竖排「一座云上的家」笔意 | `tools/slice-fonts.py`、`src/styles/fonts.css`、`public/fonts/serif/*.woff2`、`src/styles/{tokens,layout,components-core,components-ext}.css`、`src/styles/pages/home.css`、`tools/build.mjs` |
+| **P4 逐页迁移与专项优化**（`7078f91`） | 首页 12 KB 内联脚本抽离至 `public/js/home.js`、`app.js` 改 `defer`；修复首页 A11y 标题层级跳级与弱文字对比度；`server.js` 新增 `/profile` 与 `/profile.html` 未登录 `302` 直跳 `/login?next=/profile`（解决 31 请求 / 1.41 MB 双倍下载）；`profile.html` Turnstile 改点击弹窗按需加载；内页字体改为按页面聚簇 8 片；清零 `community`/`commands`/`commerce`/`survey-admin` CSS 中 22 处 `!important`；收敛问卷工作台与 `server.js` 内联 3 个后台模板的重复 CSS 链接 | `public/index.html`、`public/js/home.js`、`public/profile.html`、`server.js`、`public/css/{community,commands,commerce,survey-admin}.css`、`surveys/views/survey-admin.html`、`tools/slice-fonts.py`、`tools/build.mjs` |
+| **P5 收尾**（本提交） | 核实并删除 1.58 MB 确认 0 引用死资源（`animejs`、`demo-3d`、旧单体 `yunqi-serif.woff2`、5 张旧 hero `.jpg`、9 张 `monitor_*.png`）；完成全站 19 页 + 空闲探针 + 后端单测终极复测 | 删除 18 个死资源文件、更新 `tools/slice-fonts.py`、`docs/implementation-notes.md` |
+
+### 二、改造前后关键实测对比
+
+| 指标 | 基线（`docs/baseline/`） | 改造后实测（P5） |
+|---|---:|---:|
+| 首页手机静置主线程占用 | 397.4 ms/s | **0.7 ms/s**（-99.8%） |
+| 首页桌面静置主线程占用 | 447.0 ms/s | **0.8 ms/s**（-99.8%） |
+| 首页静置样式重算（5 秒） | 300 次 | **0 次** |
+| 首页 `/api/status` 请求次数 | 3 次 | **1 次** |
+| 点站内链接人为延迟 | 560 ms | **0 ms**（原生 View Transitions） |
+| `hero.json` 山水图显示 | 被 `qg-gl` 隐藏（`display:none`） | **真实显示**（`display:block`），可随时改 JSON 生效 |
+| 首页 CSS 请求数 / 传输大小 | 4 个 / 152.5 KB（无压缩） | **1 个** / **13.2 KB（br 传输）** / 58.6 KB 未压缩（含 `fonts.css` 11.2 KB 切片表） |
+| 核心样式 `!important` 数量 | 466 处 | **8 处**（仅 `reduced-motion` / `[hidden]` / `.visually-hidden`） |
+| 首页首访字体字节 | 395.1 KB | **99.4 KB**（-74.8%） |
+| 全站静态文案缺字数 | 160 字 | **0 字**（+ GB2312 一级常用字 10 片按需兜底） |
+| 真液态玻璃 `backdrop-filter` | 全局禁用（`none !important`） | **三档真液态玻璃恢复**（`blur(16px) saturate(1.24)`） |
+| 首页全页网络传输（桌面） | 743.3 KB | **247.8 KB**（-66.7%） |
+| 社区页全页网络传输 | 613.4 KB | **178.0 KB**（-71.0%） |
+| `/profile.html` 未登录访问 | 31 请求 / 1,412.2 KB | **19 请求 / 375.0 KB**（-73.4%，服务端直接 302） |
+| 全站 19 页横向溢出（桌/手） | 0 | **0** |
+| 清理死资源体积 | — | **1,582.2 KB（1.58 MB）** |
+
+### 三、方案中未做或调整的事项及原因
+1. **未引入 `esbuild` / `lightningcss` 等第三方构建依赖**：采用零外部依赖的纯 Node 脚本 [tools/build.mjs](file:///workspace/yunqi-station-redesign/tools/build.mjs) 配合 `static-delivery.js` 运行时自动哈希改写与 `br`/`gzip` 压缩，既满足「部署仍为 `npm install && node server.js`、树莓派零额外构建步骤、站长改文件自动刷新哈希」，也避免引入原生二进制依赖跨架构（x86/ARM 树莓派）安装风险。
+2. **未替换为朱雀仿宋等新字体**：按站长决策 #2，完全保留原思源宋体（Noto Serif CJK SC）外观，仅通过同源字体切片补全全部缺字并大幅降低首访体积；霞鹜文楷仅在印章与竖排落款处恢复原设计笔意。
+3. **未删除自定义光标与角落 XYZ/北京时间 HUD**：按站长决策 #7 保留二者完整视觉外观，仅保持按需重绘（无持续主线程占用、窄屏不创建、页面隐藏停表）。
+4. **未移除 `package.json` 中的 `animejs` 依赖项**：仅清理了 `public/js/animejs/` 无人引用的静态拷贝，未修改 `package.json` 的 `dependencies` 以免触动 `package-lock.json` 与线上 `node_modules` 环境。
+5. **未把每个内页的内联 `<style>` / `<script>`（如 `gallery.html`、`rules.html`、`chat.html`、`monitor.html`、`collection.html`、`admin.html`）全部外置成独立模块**：为控制改动风险并保持 100% 后端/业务行为兼容，P4 重点抽离了最大的首页 12 KB 内联脚本并完成了全站所有页面的统一样式收敛、静态壳预渲染、字体切片与 `profile` 服务端跳转；其余内页内联代码已随 HTML 享受 `br` 压缩且均在 19 页巡检中验证零错误、零溢出。
+6. **未重跑重量级 Lighthouse**：按要求留待站长另行独立测量。
+
+### 四、已知问题与注意事项
+- 本地开发无 MC 游戏服上游时，`/api/announcements`（500）、`/api/annual/mine`（503）、`/sponsor-qr.jpg`（404）属于基线已记录的环境缺失，非前端缺陷。
+- 含 16 个 `@font-face` `unicode-range` 规则的 `src/styles/fonts.css`（11.2 KB）内联在 `home-bundle.css` 中，使 `home-bundle.css` 未压缩总计 58.6 KB（不含 `fonts.css` 的纯样式为 47.4 KB，br 压缩传输仅 **13.2 KB**）。
+- `chronicle.css` 中仍保留 5 处用于控制隐藏/移动端紧凑布局的 `!important`（属于登录与年报专属布局，不与主样式冲突）。
+
+### 五、日常维护与如何构建
+- **部署与运行方式不变**：
+  ```bash
+  npm install && node server.js
+  ```
+  所有构建产物（`public/css/*.css`、`public/fonts/serif/*.woff2`、预渲染静态壳的 HTML）均已提交入库，树莓派/生产服务器无需任何构建步骤。
+- **直接修改静态文件（无需构建也可生效）**：
+  - 修改 `public/config/hero.json` 即可实时替换首页山水背景图。
+  - 修改任意 `public/css/*.css` 或 `public/js/*.js` 后，`static-delivery.js` 会在下一次返回 HTML 时自动计算新的 10 位内容哈希写入 `?v=` 并刷新 ETag，绝不会出现旧缓存。
+- **修改 `src/styles/` 样式源码或导航/页脚壳结构后**：
+  ```bash
+  npm run build
+  ```
+  重新生成 `public/css/{yunqi,home-bundle,home,style,site,qiguang}.css`、同步 `hero.json`、刷新所有 HTML 静态壳与 `?v=` 哈希。
+- **仅当需要重新切片字体时（开发机需 Python 3 + `fontTools` + 系统 Noto Serif CJK SC 字体）**：
+  ```bash
+  python3 tools/slice-fonts.py && npm run build
+  ```

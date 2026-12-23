@@ -117,8 +117,8 @@ def main():
 
     ttc = TTCollection(SRC_TTC)
     avail = set(ttc.fonts[TTC_INDEX].getBestCmap().keys())
-    old_serif = TTFont(str(ROOT / "public" / "fonts" / "yunqi-serif.woff2"))
-    old_cmap = set(old_serif.getBestCmap().keys())
+    old_path = ROOT / "public" / "fonts" / "yunqi-serif.woff2"
+    old_cmap = set(TTFont(str(old_path)).getBestCmap().keys()) if old_path.exists() else set()
 
     # 1. 首屏核心片（首页首屏可见标题、导航、开场、状态、核心标点）
     core_text = (
