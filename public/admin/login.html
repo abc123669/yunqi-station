@@ -166,7 +166,6 @@ function setLoginLoading(on) {
   st.hidden = !on;
 }
 
-/* 提交逻辑保持原样：POST /manage/login（urlencoded），成功跳 /manage/dashboard */
 async function doLogin() {
   if (authBusy) return;
   var pw = document.getElementById('pwInput').value;

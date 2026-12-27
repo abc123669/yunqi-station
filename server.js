@@ -18,7 +18,6 @@ const session = require('express-session');
 
 // ─── SQLite 数据库 ───
 const Database = require('better-sqlite3');
-// 确保 data 目录存在（首次部署自动创建）
 const dataDir = path.join(__dirname, 'data');
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 const db = new Database(path.join(dataDir, 'yunqi.db'));
@@ -67,14 +66,12 @@ db.exec(`
 // ─── 人机验证临时存储（内存） ───
 const verifyStore = new Map();
 const VERIFY_TTL = 10 * 60 * 1000; // 10分钟过期
-// 定时清理过期
 setInterval(() => {
   const now = Date.now();
   for (const [k, v] of verifyStore) {
     if (now - v.ts > VERIFY_TTL) verifyStore.delete(k);
   }
 
-  // 清理过期设备验证请求（超过30分钟）
   db.prepare('DELETE FROM device_requests WHERE approved=0 AND time < ?').run(now - 30 * 60 * 1000);
 }, 60000);
 
@@ -135,7 +132,6 @@ const upload = multer({
   }
 });
 
-// 管理员密码（可改）
 const ADMIN_PW = process.env.ADMIN_PW;
 
 // ─── MC Ping ───
@@ -210,7 +206,7 @@ async function proxyUpstream(path, res, fallback) {
   }
 }
 
-// 后台定时预热上游数据，避免访客撞上冷缓存（首屏就要等 5 秒很难看）
+// 后台定时预热上游数据，避免访客撞上冷缓存
 for (const p of Object.keys(UPSTREAM_TTL)) {
   const warm = async () => {
     try {
@@ -254,7 +250,7 @@ function getRemaining(now) {
   if (isInSchedule(now)) {
     const end = new Date(now);
     end.setHours(config.schedule.closeHour, config.schedule.closeMinute, 59, 999);
-    // If Sunday and past close hour, next is Friday
+    // 周日打烊后，下次开服为周五
     if (now.getDay() === 0 && now.getHours() >= config.schedule.closeHour) {
       return { status: 'offline', nextOpen: getNextOpenTime(now) };
     }
@@ -273,8 +269,6 @@ function formatTimeDiff(target) {
   return `${days}天${hours}小时${mins}分`;
 }
 
-// ─── MC Ping 封装 ───
-
 // ─── 玩家列表清洗 ───
 // MC 状态 sample 里可能混入服务端文案（如 "§7Players online: §f5§f100"），
 // 必须去除格式控制符并剔除非玩家条目，否则会被当成玩家名展示。
@@ -282,7 +276,6 @@ const MC_COLOR_RE = /[§&][0-9a-fk-orA-FK-OR]/g;
 
 function stripMcCodes(str) {
   if (typeof str !== 'string') return '';
-  // 先去掉 §x / &x 格式码；再清掉残留的孤立 § / & 控制字符
   return str.replace(MC_COLOR_RE, '').replace(/[§&]/g, '').trim();
 }
 
@@ -305,11 +298,9 @@ function parsePlayerSample(sample) {
     const rawName = typeof p.name === 'string' ? p.name : '';
     const name = stripMcCodes(rawName);
     const id = typeof p.id === 'string' ? p.id.trim() : '';
-    // 过滤：空名 / 含残留格式码 / 服务端状态文案
     if (!name) continue;
     if (/[§&]/.test(name)) continue;          // 仍有未清理的控制符
     if (isServerStatusText(name)) continue;
-    // 过滤：缺失或全零 UUID
     if (!id) continue;
     if (/^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(id)) continue;
     players.push({ name, id });
@@ -329,7 +320,6 @@ async function doPing(host, port) {
   return parts.join("");
   }
 
-  // Try mcping first, then TCP fallback
   if (mcPing) {
     const result = await new Promise((resolve) => {
       try {
@@ -354,7 +344,6 @@ async function doPing(host, port) {
   });
   if (result) return result;
   }
-  // TCP fallback
   return new Promise((resolve) => {
     const net = require('net');
     const s = new net.Socket();
@@ -406,7 +395,6 @@ async function pingAllServers() {
   if (!good.length) return { online: false };
   return { online: true, ...good[0], allAddrs: good };
 }
-// 带重试版本：首次失败后等2秒再ping一次
 async function pingWithRetry() {
   let result = await pingAllServers();
   if (!result.online) {
@@ -425,7 +413,6 @@ async function refreshStatus() {
 
   let data;
   if (result.online) {
-    // prefer mcping results over TCP fallback
     let best;
     if (result.allAddrs) {
       const real = result.allAddrs.filter(a => !a.tcpFallback);
@@ -464,7 +451,6 @@ async function refreshStatus() {
   }
   statusCache = { data, time: Date.now() };
 }
-// 立即执行一次，之后每 30 秒刷新
 refreshStatus();
 setInterval(refreshStatus, config.server.cacheTTL);
 
@@ -494,7 +480,7 @@ app.get('/admin', (req, res) => {
 // ─── 管理员登录页 ───
 app.get('/admin/login', (req, res) => {
   if (req.session && req.session.admin) return res.redirect('/admin/upload');
-  // 统一使用 public/admin/login.html（Yunqi Design System 2.0 登录页）
+  // 统一使用 public/admin/login.html
   res.sendFile(path.join(__dirname, 'public', 'admin', 'login.html'));
 });
 
@@ -630,12 +616,10 @@ app.post('/api/upload', requireLogin, upload.array('images', 20), async (req, re
       const inPath = f.path;
       const outName = f.filename.replace(/\.[^.]+$/, '.webp');
       const outPath = path.join(uploadDir, outName);
-      // Compress to WebP, max 1920px, 80% quality
       await sharp(inPath)
         .resize(1920, 1080, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 80 })
         .toFile(outPath);
-      // Remove original
       if (inPath !== outPath) fs.unlinkSync(inPath);
       S.insertSC.run('/uploads/' + outName, Date.now());
     }
@@ -672,7 +656,6 @@ function writeAnnounces(list) {
 
 // ─── 公告管理 API ───
 
-// 添加公告
 app.post('/api/admin/announcements', requireLogin, (req, res) => {
   const { title, content } = req.body;
   if (!title || !title.trim()) return res.json({ ok: false, error: '标题不能为空' });
@@ -684,7 +667,6 @@ app.post('/api/admin/announcements', requireLogin, (req, res) => {
   res.json({ ok: true });
 });
 
-// 修改公告
 app.put('/api/admin/announcements/:id', requireLogin, (req, res) => {
   const id = parseInt(req.params.id);
   const { title, content } = req.body;
@@ -697,7 +679,6 @@ app.put('/api/admin/announcements/:id', requireLogin, (req, res) => {
   res.json({ ok: true });
 });
 
-// 删除公告
 app.delete('/api/admin/announcements/:id', requireLogin, (req, res) => {
   const id = parseInt(req.params.id);
   const list = readAnnounces();
@@ -708,7 +689,6 @@ app.delete('/api/admin/announcements/:id', requireLogin, (req, res) => {
   res.json({ ok: true });
 });
 
-// 置顶 / 取消置顶
 app.post('/api/admin/announcements/:id/pin', requireLogin, (req, res) => {
   const id = parseInt(req.params.id);
   const list = readAnnounces();
@@ -762,7 +742,7 @@ app.put('/api/admin/community/:id', requireLogin, (req, res) => {
   res.json({ ok: true });
 });
 
-// ─── 社区数据（已迁移至 SQLite） ───
+// ─── 社区数据（SQLite） ───
 // 所有数据操作使用 S 对象中的预编译语句
 
 // ─── 密码加密 ───
@@ -814,8 +794,6 @@ function uaCheck(req, res, next) {
 // ═══════════════════════════════════════════
 // Auth API
 // ═══════════════════════════════════════════
-
-// ─── 注册 ───
 
 // ─── 待同步注册（MC 服 stats-api 拉取，需 token） ───
 app.get('/api/auth/pending-sync', (req, res) => {
@@ -994,18 +972,15 @@ app.get('/api/auth/me', (req, res) => {
 });
 
 
-// ─── 用户个人信息 ───
 // ─── 数据看板 API ───
 app.get('/api/stats/history', (req, res) => {
   try {
-    // Daily registrations from users table
     const regs = db.prepare(`
       SELECT date(created_at / 1000, 'unixepoch', 'localtime') as date,
              COUNT(*) as count
       FROM users GROUP BY date ORDER BY date
     `).all();
 
-    // Global stats snapshots
     const snaps = db.prepare('SELECT * FROM stats_history ORDER BY time ASC').all();
     const snapshots = snaps.map(s => ({
       label: new Date(s.time * 1000).toLocaleDateString('zh-CN', {month:'short',day:'numeric',hour:'2-digit'}),
@@ -1015,13 +990,11 @@ app.get('/api/stats/history', (req, res) => {
       blocks_mined: s.total_blocks_mined,
     }));
 
-    // Latest snapshot (or zeros)
     const latest = snaps.length > 0 ? snaps[snaps.length - 1] : {
       total_users: regs.reduce((s, r) => s + r.count, 0),
       total_damage_dealt: 0, total_damage_taken: 0,
       total_blocks_placed: 0, total_blocks_mined: 0
     };
-    // Use game account count from snapshot (AuthMe), fallback to community sum
     if (!latest.total_users || latest.total_users < regs.reduce((s, r) => s + r.count, 0)) {
       latest.total_users = regs.reduce((s, r) => s + r.count, 0);
     }
@@ -1326,10 +1299,8 @@ app.get("/monitor", async (req, res) => {
       data = await getMonitorData();
     }
     
-    // 读取 HTML 模板
     let html = fs.readFileSync(path.join(__dirname, 'public', 'monitor.html'), 'utf-8');
     
-    // 注入数据到 HTML
     const payload = JSON.stringify(data).replaceAll('<', '\\u003c');
     html = html.replace('<!-- monitor-data -->', () =>
       `<script type="application/json" id="monitorData">${payload}</script>`);
@@ -1342,7 +1313,6 @@ app.get("/monitor", async (req, res) => {
 
 // ─── 获取监控数据 ───
 async function getMonitorData() {
-  // 1. MC 服务器状态
   const mcServers = [];
   for (const srv of config.mcServers) {
     const result = await doPing(srv.host, srv.port);
@@ -1381,10 +1351,8 @@ async function getMonitorData() {
     }
   }
 
-  // 2. 服务可用性
   const services = await checkServices();
 
-  // 3. 在线人数趋势
   const playerCount = mcServers.length > 0 ? (mcServers[0].players || 0) : 0;
   playerTrendCache.push({
     time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
@@ -1392,7 +1360,6 @@ async function getMonitorData() {
   });
   if (playerTrendCache.length > MAX_TREND_POINTS) playerTrendCache.shift();
 
-  // 4. 计算总体可用性
   const allServices = [...mcServers.map(s => ({ name: s.name, status: s.online ? 'up' : 'down' })), ...services];
   const totalServices = allServices.length;
   const healthyServices = allServices.filter(s => s.status === 'up').length;
@@ -1448,8 +1415,7 @@ async function getRconTps(host, port, password, command) {
 
 // ─── 服务可用性检测 ───
 async function checkServices() {
-  // 只列「本站链路 + 实际在跑」的服务；停用的旧服务（PVP 25567 / MCSM 23333 /
-  // 排行榜 8092 / 聊天记录 8085 / 聊天桥 3001）已移除，避免拉低可用率分母。
+  // 只统计当前在跑的服务，避免拉低可用率分母。
   const services = [
     { name: '官网', url: 'http://127.0.0.1:4999', type: 'http' },
     { name: 'Stats API', url: process.env.STATS_API_URL || 'http://your-server.example.com:8321/api/stats/global', type: 'http' },
@@ -1505,7 +1471,6 @@ function checkTcp(host, port) {
   });
 }
 
-// ─── 404 兜底（标准中间件，无通配符） ───
 // ─── squaremap 在线地图跳转 ───
 app.get("/map", (req, res) => {
   res.redirect(process.env.MAP_PUBLIC_URL || "https://map.example.com");
@@ -1722,10 +1687,6 @@ app.get('/api/device-request', (req, res) => {
   }
   res.json({ ok: false, status: 'pending' });
 });
-
-
-
-// ─── 启动（HTTP + WebSocket） ───
 
 // ─── 服务器收录 API ───
 const COLLECTION_FILE = path.join(__dirname, 'data', 'collection.json');

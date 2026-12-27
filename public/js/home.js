@@ -98,6 +98,5 @@
     window.QG.hoverTint = row ? [.9, .45, .3] : null; // 只轻染天光，不改变山的浓淡（不干扰阅读）
   });
 
-  /* 「加入云栖」：原来的方块粒子字已移除（视觉上是一堆小方块，且每帧逐粒子绘制）。
-     现在是一行大字 + 一缕缓慢飘过的云气（纯 CSS transform 动画，见 home.css .hm-join-mark） */
+  /* 「加入云栖」：一行大字 + 缓慢飘过的云气（纯 CSS transform，见 home.css .hm-join-mark） */
 })();
